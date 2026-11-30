@@ -322,7 +322,7 @@ table.mlib td{padding:3px 4px}
 .selbar .btn{background:transparent;color:var(--bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bg) 35%,transparent)}
 .selbar select{border-radius:8px;border:0;padding:4px 6px;margin-left:4px;color:var(--ink);background:var(--surface)}
 .sheet td.s2:has(.bdot){min-width:230px;width:230px}
-tr.ghost td:not(.tgl):not(.hari){opacity:.75}
+tr.ghost td:not(.tgl):not(.hari):not(.rn)>:not(.fillh){opacity:.75} /* the content only: a see-through frozen cell would show the columns scrolling under it */
 .sheet .stk{position:sticky;z-index:1}
 .sheet th.stk{z-index:4}
 .sheet .s0{left:0;min-width:54px;width:54px}
@@ -531,12 +531,6 @@ table.sheet{table-layout:fixed;width:auto;min-width:0;font-size:12px}
 .sheet-wrap.thc{--th-bg:var(--thc);--th-ink:var(--thc-ink);--th-line:color-mix(in srgb,var(--thc) 78%,var(--thc-ink))}
 :root[data-theme="dark"] .sheet-wrap.thc{--th-bg:color-mix(in srgb,var(--thc) 74%,#000)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sheet-wrap.thc{--th-bg:color-mix(in srgb,var(--thc) 74%,#000)}}
-.shell.sidec .side,.shell.sidec.mini .side{background:var(--side)!important;color:var(--side-ink);border-radius:20px!important;box-shadow:var(--sh-card)!important;padding:12px 0!important}
-.shell.sidec .navb svg{stroke:var(--side-muted)}.shell.sidec .navb[aria-current="page"] svg{stroke:var(--ink)}
-.shell.sidec .navb:hover{background:color-mix(in srgb,var(--side-ink) 12%,transparent)}
-.shell.sidec .side h3{background:color-mix(in srgb,var(--side-ink) 22%,transparent)}
-:root[data-theme="dark"] .shell.sidec .side{background:color-mix(in srgb,var(--side) 72%,#000)!important}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .shell.sidec .side{background:color-mix(in srgb,var(--side) 72%,#000)!important}}
 .colrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
 .colrow input[type=color]{width:34px;height:26px;border:1px solid var(--line);border-radius:6px;padding:0;background:none;cursor:pointer}
 .colrow .linkb{font-size:12px}
@@ -959,7 +953,12 @@ body.ro [data-go="pengaturan"],body.ro [data-newc]{display:none!important}/* ===
 .online{display:flex;align-items:center;padding-left:6px}
 .oav{width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:600;margin-left:-8px;border:2px solid var(--bg);cursor:default}
 .oav.more{background:var(--surface);color:var(--ink)}
-.actw .alist{display:flex;flex-direction:column;gap:2px;max-height:520px;overflow:auto;margin:0 -6px}
+.actw .alist{display:flex;flex-direction:column;gap:2px;margin:0 -6px}
+.actf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.actf .seg button{padding:7px 11px}
+.actd{display:flex;gap:4px;flex:1 1 190px;min-width:0}.actd button{flex:none;width:34px;min-height:34px;border:0;border-radius:10px;background:var(--raised);color:var(--ink);font-size:16px}.actd button:disabled{opacity:.4;cursor:default}
+.actf input,.actf select{min-width:0;min-height:34px;border:1px solid var(--line);border-radius:10px;background:var(--raised);color:var(--ink);padding:4px 9px;font-size:12.5px}.actd input{flex:1}.actf select{flex:1 1 150px}
+.aday{position:sticky;top:0;z-index:1;padding:9px 6px 5px;font-size:11.5px;font-weight:600;color:var(--muted);background:var(--surface)}
+.actb .btn.full{width:100%;justify-content:center;background:var(--raised);margin-top:10px}.actb .atx{overflow-wrap:anywhere}
 .aitem{display:flex;gap:10px;align-items:flex-start;text-align:left;border:0;background:transparent;border-radius:10px;padding:7px 6px;color:var(--ink);cursor:pointer;width:100%}
 .aitem:hover{background:var(--raised)}
 .aav{width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:600;flex:none;margin-top:1px}
@@ -1021,14 +1020,97 @@ body.ro [data-go="pengaturan"],body.ro [data-newc]{display:none!important}/* ===
 .card.picsum{max-width:560px}.pictbl td{padding:8px}.pictbl .num{text-align:right;font-variant-numeric:tabular-nums;width:1%;white-space:nowrap;font-weight:700}
 .pictbl th.num{font-weight:400}.pictbl tfoot td{font-weight:800;border-top:2px solid var(--ink)}
 .pictbl tr.pgrp td{border-top:2px solid var(--line)}.pictbl td[rowspan]{vertical-align:top}
-.pich{font-size:13px;margin:16px 0 4px}</style>
+.pich{font-size:13px;margin:16px 0 4px}
+/* ==== glass sidebar (icons, or icons + names), square 3D logos, press effects ==== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0}
+.shell .side{--g:var(--raised);--gl:rgba(255,255,255,.5);color:var(--side-ink);z-index:30;overflow:visible;padding:14px 0;border-radius:22px;
+  border:1px solid color-mix(in srgb,#fff 38%,transparent);
+  background:linear-gradient(155deg,rgba(255,255,255,.26),rgba(255,255,255,.05) 30%,transparent 55%),linear-gradient(180deg,color-mix(in srgb,var(--g) 88%,transparent),color-mix(in srgb,var(--g) 74%,transparent));
+  -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 1px 0 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.14),0 18px 40px -18px rgba(30,20,12,.55)}
+.shell.sidec .side{--g:var(--side);--gl:color-mix(in srgb,var(--side-ink) 20%,transparent)}
+:root[data-theme="dark"] .shell .side{--gl:rgba(255,255,255,.14);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 18px 40px -18px #000}
+:root[data-theme="dark"] .shell.sidec .side{--side-ink:#F3F6F4!important;--side-muted:#C9C2BA!important;--g:color-mix(in srgb,var(--side) 60%,#000)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .shell .side{--gl:rgba(255,255,255,.14);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 18px 40px -18px #000}
+  :root:not([data-theme="light"]) .shell.sidec .side{--side-ink:#F3F6F4!important;--side-muted:#C9C2BA!important;--g:color-mix(in srgb,var(--side) 60%,#000)}}
+.side .side-scroll{position:relative}
+.shell .side h3{background:color-mix(in srgb,var(--side-ink) 24%,transparent);flex:none}
+.side .navb{position:relative;z-index:1;flex:none;color:var(--side-ink);background:transparent!important;box-shadow:none!important;transition:transform .22s cubic-bezier(.3,1.5,.5,1)}
+.side .navb svg{stroke:var(--side-ink);opacity:.82;transition:transform .22s cubic-bezier(.3,1.5,.5,1),opacity .2s}.side .navb[aria-current="page"] svg{stroke:var(--side-ink);opacity:1}
+.side .navb:active{transform:scale(.9)}
+.navpill{position:absolute;left:0;top:0;z-index:0;opacity:0;border-radius:14px;pointer-events:none;background:linear-gradient(160deg,color-mix(in srgb,var(--gl) 100%,rgba(255,255,255,.2)),var(--gl));border:1px solid rgba(255,255,255,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 18px -8px rgba(0,0,0,.5);transition:transform .42s cubic-bezier(.3,1.25,.4,1),width .32s,height .32s,opacity .2s}
+:root[data-theme="dark"] .navpill{border-color:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 18px -8px #000}
+.side .side-foot .navb{border-radius:14px;border:1px solid transparent}
+.side .side-foot .navb[aria-current="page"]{background:var(--gl)!important;border-color:rgba(255,255,255,.4)}
+.side .privlink{color:var(--side-ink)!important;border-color:color-mix(in srgb,var(--side-ink) 45%,transparent)!important;flex:none}
+/* square 3D tiles for every logo */
+.side .navb .dot,.av,.bnm .av,.side .logo .mark,.uplogo .mark{position:relative;border-radius:8px;border:0;overflow:hidden;
+  box-shadow:0 1px 0 color-mix(in srgb,var(--c,#8A7A6B) 45%,#D9D2C8),0 3px 0 color-mix(in srgb,var(--c,#8A7A6B) 65%,#2A2019),0 9px 14px -4px rgba(20,12,6,.45);transition:transform .24s cubic-bezier(.3,1.5,.5,1),box-shadow .24s}
+.side .navb .dot{width:34px;height:34px}.side .logo .mark{width:46px;height:46px;border-radius:11px}.band .av{border-radius:12px}.bnm .av{width:34px;height:34px}.uplogo .mark{border-radius:13px}
+.side .navb .dot img,.av img{border-radius:0!important;display:block}
+.side .navb .dot::after,.av::after,.side .logo .mark::after,.uplogo .mark::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,0) 42%,rgba(0,0,0,.1));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 1px 0 0 rgba(255,255,255,.35),inset 0 -2px 3px rgba(0,0,0,.2)}
+@media (hover:hover){.side .navb:hover .dot,.side .navb:hover svg,tr[data-go]:hover .av{transform:translateY(-2px)}.side .navb:hover svg{opacity:1}}
+.side .navb:active .dot{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 65%,#2A2019),0 3px 6px -2px rgba(20,12,6,.5)}
+/* press effect on buttons, tabs, cards and menus */
+.btn,.ibtn,.seg button,.month button,.mnav button,.theme button,.kcard,.dc,.ti,.cmenu button,.sidetog{transition:transform .2s cubic-bezier(.3,1.5,.5,1),background .2s,box-shadow .2s,color .2s}
+.btn:active,.ibtn:active,.seg button:active,.month button:active,.mnav button:active,.theme button:active,.dc:active{transform:scale(.92)}
+.kcard:active,.ti:active,.cmenu button:active{transform:scale(.975)}
+tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+@media (min-width:861px){
+  .shell{grid-template-columns:76px minmax(0,1fr);gap:26px;transition:grid-template-columns .32s cubic-bezier(.3,.8,.3,1)}
+  .shell.open{grid-template-columns:240px minmax(0,1fr)}
+  /* soft colour behind the glass, only inside the sidebar's own column */
+  .shell::before{content:"";position:fixed;left:0;top:0;bottom:0;width:100px;pointer-events:none;transition:width .32s;
+    background:radial-gradient(120px 180px at 20% 14%,color-mix(in srgb,var(--promo,#E0A050) 60%,transparent),transparent 72%),radial-gradient(130px 220px at 90% 58%,color-mix(in srgb,var(--accent) 42%,transparent),transparent 74%),radial-gradient(120px 170px at 10% 94%,color-mix(in srgb,var(--promo,#E0A050) 44%,transparent),transparent 72%);
+    -webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent);opacity:.75}
+  .shell.open::before{width:264px}
+  .side .logo{align-self:stretch;align-items:center}
+  .side .side-scroll{align-self:stretch;overflow-x:hidden;padding:6px 0 10px}
+  .sidetog{position:absolute;right:-15px;top:34px;width:20px;height:34px;padding:0;border-radius:0 9px 9px 0;background:var(--accent);color:var(--on-accent);box-shadow:3px 4px 10px -3px rgba(0,0,0,.45);z-index:2}
+  .sidetog:hover{background:color-mix(in srgb,var(--accent) 86%,#fff)}
+  .sidetog::before{content:"";position:absolute;inset:-6px -8px -6px -2px}
+  .sidetog svg{width:11px;height:11px;fill:currentColor;stroke:none;transition:transform .32s}
+  .shell.open .sidetog svg{transform:rotate(180deg)}
+  .shell.open .side .navb{width:calc(100% - 24px);justify-content:flex-start;gap:12px;padding:0 10px;height:48px}
+  .shell.open .side .navb>svg{margin:0 7px}
+  .shell.open .side .navb .nm{display:block!important;animation:nmin .34s ease-out}
+  .shell.open .side .navb .nm b{font-weight:500;font-size:12.5px;white-space:normal;line-height:1.2}.side .logo .mark span{color:var(--ink)}.shell.open .side .navb .nm small{display:none}
+  .shell.open .side .navb .ct{display:block!important;color:var(--side-ink);background:color-mix(in srgb,var(--side-ink) 14%,transparent)}
+  .shell.open .side h3{width:auto;height:auto;align-self:stretch;margin:8px 22px 0;background:none;font-size:10px;color:var(--side-ink);opacity:.75}
+  .shell.open .side-foot{align-self:stretch;padding:10px 12px 0}.shell.open .side .side-foot .navb{width:100%}
+}
+@keyframes nmin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+
+/* ==== phone: glass bar at the bottom (the pages and the table are the same as on a PC) ==== */
+@media (max-width:860px){
+  .shell{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  .shell .side{position:fixed;top:auto;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));height:68px;width:auto;padding:0 8px;flex-direction:row;align-items:center;gap:6px;overflow:hidden;z-index:40;border-radius:22px;
+    background:linear-gradient(170deg,rgba(255,255,255,.26),transparent 60%),color-mix(in srgb,var(--g) 80%,transparent)}
+  .side .logo,.sidetog{display:none}
+  .side .side-scroll{flex:1;min-width:0;height:100%;flex-direction:row;align-items:center;gap:4px;padding:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+  .side .navb{width:48px;height:50px}
+  .shell .side h3{display:block;width:1px;height:28px;margin:0 4px}
+  .side .side-foot{flex-direction:row;padding:0 0 0 6px;gap:4px;border-left:1px solid color-mix(in srgb,var(--side-ink) 22%,transparent)}
+  .toast,.selbar,#zoomPill{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .toast{width:max-content;max-width:calc(100% - 28px);border-radius:16px}
+  .hbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.sheet-wrap{max-height:calc((100vh - 170px) / var(--z,1))}
+}
+/* ==== freeze line ==== */
+.sheet-wrap.fzhot{--frz:var(--accent)}.sheet-wrap.fzhot tbody,.sheet-wrap.fzhot tbody *,body.fzdrag,body.fzdrag *{cursor:ew-resize!important}body.fzdrag{user-select:none;-webkit-user-select:none}
+.fzline{position:fixed;z-index:80;width:4px;margin-left:-3px;background:var(--accent);border-radius:3px;pointer-events:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}.fzline[hidden]{display:none}
+.fzline span{position:absolute;left:10px;top:60px;white-space:nowrap;background:var(--ink);color:var(--bg);padding:5px 11px;border-radius:9px;font-size:12px;font-weight:600}
+.mfz{padding:0 16px 6px;font-size:12px;color:var(--warn)}
+@media (prefers-reduced-motion:reduce){.shell.open .side .navb .nm{animation:none!important}}</style>
 
 </head>
 <body>
 <div class="shell">
   <aside class="side" aria-label="Navigasi">
     <div class="logo"><div class="mark" id="logoMark"><span>INDO</span></div><b class="sr">CONTENT PLAN INDO GROUP</b>
-      <button class="sidetog" id="sideTog" hidden aria-hidden="true" tabindex="-1"></button></div>
+    </div>
+    <button class="sidetog" id="sideTog" aria-expanded="false" aria-label="Lebarkan sidebar" title="Lebarkan sidebar (Ctrl+\)"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l5 4-5 4z"/></svg></button>
     <div class="side-scroll" id="nav"></div>
     <div class="side-foot"><a class="privlink" href="privacy.html" title="Kebijakan Privasi" aria-label="Kebijakan Privasi">i</a>
       <button class="navb" data-go="pengaturan" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="nm"><b>Pengaturan</b></span></button>
@@ -1169,13 +1251,25 @@ document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset
 document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.themek;if(!k||!S.isOwner)return;S.theme=Object.assign({},S.theme,{[k]:e.target.value});applyColors();render();toast("Warna disimpan")});
 document.addEventListener("click",e=>{if(!S.isOwner)return;const p=e.target.closest("[data-themep]");if(p){S.theme=Object.assign({},THEME_PRESETS[p.dataset.themep]||{});applyColors();render();toast("Tema "+p.dataset.themep+" dipakai");return}
   const x=e.target.closest("[data-themex]");if(x){const t=Object.assign({},S.theme);delete t[x.dataset.themex];S.theme=t;applyColors();render()}});
+/* phones and narrow windows: the menu is a bar at the bottom */
+const PHQ=window.matchMedia("(max-width:860px)"),isPh=()=>PHQ.matches;
+const calm=()=>window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* the glass highlight behind the open menu item; it slides because the menu itself is only rebuilt when its content changes */
+function movePill(){const nav=document.getElementById("nav"),p=nav&&nav._pill;if(!p)return;const c=nav.querySelector('[aria-current="page"]');
+  if(!c){p.style.opacity="0";return}
+  p.style.width=c.offsetWidth+"px";p.style.height=c.offsetHeight+"px";p.style.transform=`translate(${c.offsetLeft}px,${c.offsetTop}px)`;p.style.opacity="1"}
+function drawNav(html){const nav=document.getElementById("nav");
+  if(!nav._pill){nav._pill=document.createElement("span");nav._pill.className="navpill";nav._pill.setAttribute("aria-hidden","true");if(window.ResizeObserver)new ResizeObserver(movePill).observe(nav)}
+  if(nav._h!==html){const x=nav.scrollLeft,y=nav.scrollTop;nav._h=html;nav.innerHTML=html;nav.prepend(nav._pill);nav.scrollLeft=x;nav.scrollTop=y;void nav._pill.offsetWidth}
+  nav.querySelectorAll(".navb").forEach(x=>x.dataset.go===S.view?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));movePill();
+  if(nav._v!==S.view){nav._v=S.view;const c=nav.querySelector('[aria-current="page"]');if(c&&isPh())nav.scrollTo({left:c.offsetLeft-(nav.clientWidth-c.offsetWidth)/2,behavior:calm()?"auto":"smooth"})}}
 function renderNav(){
   const ic={home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'};
-  const item=b=>`<button class="navb" data-go="${b.code}" title="${esc(b.name)}" ${S.view===b.code?'aria-current="page"':""}><span class="dot" style="--c:${b.color}">${logoUrl(b.logo)?`<img src="${logoUrl(b.logo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`:esc(b.abbr)}</span><span class="nm"><b>${esc(b.name)}</b>${b.sub?`<small>${esc(b.sub)}</small>`:""}</span><span class="ct num">${stats(b)[0]}</span></button>`;
-  document.getElementById("nav").innerHTML=`<button class="navb" data-go="beranda" ${S.view==="beranda"?'aria-current="page"':""}>${ic.home}<span class="nm"><b>Beranda</b></span></button>
-    <button class="navb" data-go="lama" ${S.view==="lama"?'aria-current="page"':""}><svg viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4z M14 3v6h6 M8 13h8 M8 17h8"/></svg><span class="nm"><b>Sheet lama</b></span></button>
-    <h3>TikTok</h3>${S.brands.map(item).join("")}<h3>Instagram</h3>${S.channels.map(item).join("")}`;
-  const mini=document.querySelector(".shell").classList.contains("mini");document.getElementById("monthLbl").textContent=mini?BULAN[+S.ym.slice(5)-1].slice(0,3)+" "+S.ym.slice(2,4):ymLabel(S.ym);
+  const item=b=>`<button class="navb" data-go="${b.code}" title="${esc(b.name)}" aria-label="${esc(b.name)}"><span class="dot" style="--c:${b.color}">${logoUrl(b.logo)?`<img src="${logoUrl(b.logo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`:esc(b.abbr)}</span><span class="nm"><b>${esc(b.name)}</b>${b.sub?`<small>${esc(b.sub)}</small>`:""}</span><span class="ct num">${stats(b)[0]}</span></button>`;
+  drawNav(`<button class="navb" data-go="beranda" title="Beranda" aria-label="Beranda">${ic.home}<span class="nm"><b>Beranda</b></span></button>
+    <button class="navb" data-go="lama" title="Sheet lama" aria-label="Sheet lama"><svg viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4z M14 3v6h6 M8 13h8 M8 17h8"/></svg><span class="nm"><b>Sheet lama</b></span></button>
+    <h3>TikTok</h3>${S.brands.map(item).join("")}<h3>Instagram</h3>${S.channels.map(item).join("")}`);
+  document.getElementById("monthLbl").textContent=ymLabel(S.ym);
   document.querySelector('.side-foot [data-go="pengaturan"]').toggleAttribute("aria-current",S.view==="pengaturan");
   if(S.view==="pengaturan")document.querySelector('.side-foot [data-go="pengaturan"]').setAttribute("aria-current","page");
   document.getElementById("logoMark").innerHTML=logoUrl(S.logo)?`<img src="${logoUrl(S.logo)}" alt="Logo Indo Group">`:"<span>INDO</span>";
@@ -1349,7 +1443,7 @@ function agoTxt(t){const d=Date.now()-t,m=Math.round(d/60000),dt=new Date(t),hm=
 async function teamStart(){if(S.teamOn)return;S.teamOn=true;let t=null;
   try{t=window.claude&&window.claude.use?await window.claude.use("team"):null}catch(_){t=null}
   if(t){DB.team=t;const tick=async()=>{if(document.hidden)return;try{const j=await t.ping(pageName(),S.team.actRev);S.team.online=j.online||[];
-        if(j.acts){S.team.acts=j.acts;S.team.actRev=j.actRev;if(S.view==="beranda"&&!sheetBusy()&&!document.querySelector(".modal"))render()}renderOnline()}catch(_){}};
+        if(j.acts){S.team.actRev=j.actRev;setActs(j.acts)}renderOnline()}catch(_){}};
     S.team.tick=tick;tick();setInterval(tick,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()})}
   else await claudeTeamStart();
   refreshNick()}
@@ -1359,8 +1453,7 @@ async function claudeTeamStart(){if(!DB.db||!DB.user||typeof DB.user.id!=="funct
   if(S.ro)return;
   const beat=()=>{if(!document.hidden)DB.db.doc("presence/"+uid).set({n:S.team.nick||"Tim",p:pageName(),t:Date.now()}).catch(()=>{})};beat();setInterval(beat,20000);
   DB.db.collection("presence").onSnapshot(q=>{const now=Date.now();S.team.online=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>now-x.t<60000).map(x=>({id:x.id,name:x.n,page:x.p,me:x.id===uid}));renderOnline()},()=>{});
-  DB.db.collection("activity").onSnapshot(q=>{const cut=Date.now()-30*864e5,all_=q.docs.map(d=>Object.assign({id:d.id},d.data()));S.team.acts=all_.filter(a=>a.t>cut).sort((a,b)=>b.t-a.t).slice(0,200);
-    if(S.view==="beranda"&&!sheetBusy()&&!document.querySelector(".modal"))render();
+  DB.db.collection("activity").onSnapshot(q=>{const cut=Date.now()-ACT_DAYS*864e5,all_=q.docs.map(d=>Object.assign({id:d.id},d.data()));S.team.acts=all_.filter(a=>a.t>cut).sort((a,b)=>b.t-a.t);drawAct();
     if(!S.prunedActs){S.prunedActs=true;all_.filter(a=>a.t<=cut).slice(0,40).forEach(a=>DB.db.doc("activity/"+a.id).delete().catch(()=>{}))}},()=>{});
   DB.team={kind:"db",log:async items=>{for(const it of items){const prev=it.rowId&&S.team.acts.find(a=>a.by===uid&&a.rowId===it.rowId&&a.col===it.col&&a.code===it.code&&Date.now()-a.t<300000);
       await DB.db.doc("activity/"+(prev?prev.id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,7))).set(Object.assign({},it,{t:Date.now(),by:uid,nick:S.team.nick||"Tim"}))}}}}
@@ -1380,7 +1473,7 @@ async function saveNick(n){n=n.replace(/[<>]/g,"").slice(0,24);
   try{if(DB.team&&DB.team.kind==="server")n=await DB.team.setNick(n);else if(DB.db&&!S.ro&&S.team.uid)await DB.db.doc("people/"+S.team.uid).set({nick:n});else lsSet("cp-nick",n)}
   catch(e){toast("Nama panggilan belum tersimpan: "+(e.message||e.code));return}
   S.team.nick=n;lsSet("cp-nick",n);lsSet(nickKey(),n);toast("Halo, "+n+"!");S.greeted=false;render();if(S.team.tick)S.team.tick()}
-document.addEventListener("click",e=>{if(e.target.closest("[data-chnick]"))askNick(true);if(e.target.closest("[data-actall]")){S.actAll=true;render()}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-chnick]"))askNick(true)});
 /* who else has the dashboard open, like Google Sheets: Google profile photo (initial when there is none), name, email, page */
 const picOk=u=>/^https:\/\/[a-z0-9.-]*googleusercontent\.com\//i.test(String(u||""));
 function avHtml(x,cls){const c=nameColor(x.name+x.id),ini=esc(String(x.name||"?").charAt(0).toUpperCase());
@@ -1395,8 +1488,68 @@ function renderOnline(){const el=document.getElementById("online");if(!el)return
 function joinToast(x){const t=document.createElement("div");t.className="jtoast";t.setAttribute("role","status");
   t.innerHTML=`${avHtml(x,"jav")}<span><b>${esc(x.name||"Seseorang")}</b> bergabung${x.page?` · ${esc(x.page)}`:""}</span>`;
   document.querySelectorAll(".jtoast").forEach((o,i)=>{o.style.top=(64+(i+1)*54)+"px"});document.body.appendChild(t);setTimeout(()=>t.remove(),5000)}
-function actCard(){const all_=S.team.acts||[],show=S.actAll?all_:all_.slice(0,20);
-  return `<article class="panel actw"><div class="phead"><div><h2>Aktivitas</h2><p>Perubahan oleh tim · 30 hari terakhir</p></div></div>${show.length?`<div class="alist">${show.map(a=>{const b=byCode(a.code);return `<button class="aitem" ${b?`data-go="${esc(a.code)}" ${a.rowId?`data-jump="${esc(a.rowId)}"`:""} ${a.ym?`data-jym="${esc(a.ym)}"`:""}`:""}><span class="aav" style="--c:${nameColor(a.nick+a.by)}">${esc(String(a.nick||"?").charAt(0).toUpperCase())}</span><span class="atx"><span><b>${esc(a.nick||"Tim")}</b> ${esc(a.text)}${b&&!String(a.col||"").startsWith("view:")?` · ${esc(b.ig?"Instagram":b.name)}`:""}</span><small>${esc(agoTxt(a.t))}</small></span></button>`}).join("")}</div>`:`<p class="sub" style="margin:0">Belum ada aktivitas. Perubahan di tabel akan muncul di sini.</p>`}${!S.actAll&&all_.length>20?`<button class="btn full" data-actall style="margin-top:10px">Lihat semua (${all_.length})</button>`:""}</article>`}
+/* ---- activity card: newest first, 20 at a time, optionally one day and/or one person.
+   GitHub version: the newest 200 arrive live (ping), older and filtered ones are asked from the server page by page.
+   Claude version: every record is already here, so filtering happens locally. */
+const ACT_DAYS=90,ACT_N=20;
+S.af={day:"",who:"",n:ACT_N};S.actOld=[];S.aq=null;S.actSeq=0;S.actBusy=false;S.actErr="";S.actEnd=false;S.actPpl=null;
+const actKey=a=>[a.t,a.by,a.code,a.rowId,a.col,a.text].join("|"),actUnion=(...ls)=>{const m=new Map();ls.forEach(l=>(l||[]).forEach(a=>{const k=actKey(a);if(!m.has(k))m.set(k,a)}));return [...m.values()].sort((a,b)=>b.t-a.t)};
+const actSrv=()=>!!(DB.team&&typeof DB.team.acts==="function"&&!S.actNoSrv),actDay=n=>{const t=new Date();return isoOf(new Date(t.getFullYear(),t.getMonth(),t.getDate()+n))},actFk=()=>S.af.day+"|"+S.af.who;
+/* the live list moved on: what fell off its end is kept, unless so much happened meanwhile that there is a gap */
+function setActs(list){const old=S.team.acts||[],ts=list.map(a=>a.t),tail=ts.length?Math.min(...ts):0;
+  if(list.length>=200&&old.length&&tail>Math.max(...old.map(a=>a.t))){S.actOld=[];S.actEnd=false;S.actSeq++;S.actBusy=false}
+  else if(list.length>=200)S.actOld=actUnion(S.actOld,old.filter(a=>a.t<=tail));
+  S.team.acts=list;drawAct();
+  if(actSrv()&&!S.actBusy&&S.aq&&S.aq.fk===actFk()&&(!S.af.day||S.af.day===actDay(0)))actLoad(true,true)}
+function actState(){const f=S.af,all_=actUnion(S.team.acts,S.actOld);
+  if(!f.day&&!f.who)return {items:all_,more:actSrv()&&(S.team.acts||[]).length>=200&&!S.actEnd};
+  if(actSrv())return S.aq&&S.aq.fk===actFk()?S.aq:{items:[],more:false,wait:true};
+  return {items:all_.filter(a=>(!f.day||isoOf(new Date(a.t))===f.day)&&(!f.who||a.by===f.who)),more:false}}
+async function actLoad(reset,quiet){const f=S.af,fk=actFk(),filt=fk!=="|",seq=++S.actSeq,have=filt?(S.aq&&S.aq.fk===fk?S.aq.items:[]):actState().items,q={limit:reset?Math.min(500,Math.max(ACT_N,quiet?have.length:0)):ACT_N};
+  if(!reset&&have.length)q.before=have[have.length-1].t;
+  if(f.day){const d=parseISO(f.day);q.from=d.getTime();q.to=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()}
+  if(f.who)q.who=f.who;
+  S.actErr="";S.actBusy=true;if(!quiet)drawAct();
+  try{const j=await DB.team.acts(q);if(seq!==S.actSeq)return;
+    if(filt)S.aq={fk,items:reset?actUnion(j.items):actUnion(have,j.items),more:!!j.more};
+    else{S.actOld=actUnion(S.actOld,j.items);S.actEnd=!j.more}}
+  catch(e){if(seq!==S.actSeq)return;if(e&&e.code==="bad_request")S.actNoSrv=true;else if(!quiet)S.actErr="Aktivitas belum bisa dimuat. "+((e&&e.message)||"Coba lagi.")}
+  S.actBusy=false;drawAct()}
+function actMore(){const s=actState(),f=S.af;S.actErr="";if(!s.wait)f.n+=ACT_N;if(s.wait)actLoad(true);else if(f.n>s.items.length&&s.more)actLoad(false);drawAct()}
+function setActF(o){const was=actFk();Object.assign(S.af,o);if(actFk()===was)return;S.af.n=ACT_N;S.actErr="";S.actSeq++;S.actBusy=false;S.aq=null;if(actSrv()&&actFk()!=="|")actLoad(true);else drawAct()}
+function actPeople(){const m=new Map();actUnion(S.team.acts,S.actOld).forEach(a=>{if(a.by&&!m.has(a.by))m.set(a.by,a.nick||"Tim")});(S.actPpl||[]).forEach(p=>m.set(p.by,p.nick));return [...m.entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1])))}
+async function loadActPeople(){if(S.actPpl||S.actPplOn||!actSrv())return;S.actPplOn=true;try{const j=await DB.team.acts({people:true,limit:0});S.actPpl=j.people||[];drawAct()}catch(e){if(e&&e.code==="bad_request"){S.actNoSrv=true;drawAct()}else setTimeout(()=>{S.actPplOn=false},60000)}}
+function actDayTxt(iso){const d=parseISO(iso),w=HARI[d.getDay()]+", "+d.getDate()+" "+BULAN[d.getMonth()];return iso===actDay(0)?"Hari ini · "+w:iso===actDay(-1)?"Kemarin · "+w:w+(d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():"")}
+const actOpts=()=>{const l=actPeople(),w=S.af.who;if(w&&!l.some(p=>p[0]===w))l.push([w,S.af.whoN||"Nama terpilih"]);return `<option value="">Semua orang</option>`+l.map(([id,n])=>`<option value="${esc(id)}" ${id===w?"selected":""}>${esc(n)}</option>`).join("")};
+function actBody(){const f=S.af,s=actState(),show=s.items.slice(0,f.n),more=s.more||s.items.length>show.length;let day="";
+  const rows=show.map(a=>{const b=byCode(a.code),iso=isoOf(new Date(a.t)),view=String(a.col||"").startsWith("view:"),h=iso!==day?`<div class="aday">${esc(actDayTxt(day=iso))}</div>`:"";
+    return h+`<button class="aitem" ${b?`data-go="${esc(a.code)}" ${a.rowId&&!view?`data-jump="${esc(a.rowId)}"`:""} ${a.ym?`data-jym="${esc(a.ym)}"`:""}`:""}><span class="aav" style="--c:${nameColor(a.nick+a.by)}">${esc(String(a.nick||"?").charAt(0).toUpperCase())}</span><span class="atx"><span><b>${esc(a.nick||"Tim")}</b> ${esc(a.text)}${b&&!view?` · ${esc(b.ig?"Instagram":b.name)}`:""}</span><small>${esc(agoTxt(a.t))}</small></span></button>`}).join("");
+  const none=S.actBusy||s.wait&&!S.actErr?"Memuat aktivitas…":S.actErr?"":f.day||f.who?"Tidak ada aktivitas untuk pilihan ini.":"Belum ada aktivitas. Perubahan di tabel akan muncul di sini.";
+  return (show.length?`<div class="alist">${rows}</div>`:none?`<p class="sub" style="margin:0">${none}</p>`:"")+(S.actErr?`<p class="sub" role="alert" style="margin:10px 0 0;color:var(--late)">${esc(S.actErr)}</p>`:"")
+    +(S.actErr&&s.wait?`<button class="btn full" data-actmore>Coba lagi</button>`:more?`<button class="btn full" data-actmore ${S.actBusy?"disabled":""}>${S.actBusy?"Memuat…":"Lihat selengkapnya"}</button>`:show.length>ACT_N?`<p class="sub" style="margin:10px 0 0;text-align:center">Semua aktivitas sudah tampil (${show.length})</p>`:"")
+    +(show.length>ACT_N?`<button class="btn full" data-actless>Ringkas lagi</button>`:"")
+    +(S.actNoSrv?`<p class="sub" style="margin:10px 0 0">Server belum diperbarui, jadi hanya 200 aktivitas terbaru yang bisa dilihat.</p>`:"")}
+function actCard(){const f=S.af;setTimeout(loadActPeople,1500);
+  return `<article class="panel actw"><div class="phead"><div><h2>Aktivitas</h2><p>Perubahan oleh tim · maksimal ${ACT_DAYS} hari terakhir</p></div></div>
+    <div class="actf"><div class="seg" role="group" aria-label="Tanggal aktivitas">${[["","Semua"],[actDay(0),"Hari ini"],[actDay(-1),"Kemarin"]].map(([v,l])=>`<button data-actday="${v}" aria-pressed="${f.day===v}">${l}</button>`).join("")}</div>
+      <div class="actd"><button data-actstep="-1" aria-label="Hari sebelumnya" ${f.day&&f.day<=actDay(1-ACT_DAYS)?"disabled":""}>‹</button><input type="date" id="actDate" value="${f.day}" min="${actDay(1-ACT_DAYS)}" max="${actDay(0)}" aria-label="Pilih tanggal aktivitas"><button data-actstep="1" aria-label="Hari berikutnya" ${!f.day||f.day>=actDay(0)?"disabled":""}>›</button></div>
+      <select id="actWho" aria-label="Pilih nama">${actOpts()}</select></div>
+    <div class="actb" aria-live="polite">${actBody()}</div></article>`}
+/* redraw only this card, and leave a date or name that is being chosen alone */
+function drawAct(){const w=document.querySelector(".actw");if(!w)return;const a=document.activeElement,f=S.af,keep=a&&w.contains(a)?["actmore","actless"].find(k=>a.dataset[k]!==undefined):"";
+  w.querySelector(".actb").innerHTML=actBody();if(keep){const n=w.querySelector("[data-"+keep+"]");if(n)n.focus({preventScroll:true})}
+  const bs=w.querySelectorAll("[data-actday]");[["",0],[actDay(0),1],[actDay(-1),2]].forEach(([v,i])=>{bs[i].dataset.actday=v;bs[i].setAttribute("aria-pressed",String(f.day===v))});
+  const d=w.querySelector("#actDate"),s=w.querySelector("#actWho");d.min=actDay(1-ACT_DAYS);d.max=actDay(0);if(a!==d&&d.value!==f.day)d.value=f.day;
+  if(a!==s){const o=actOpts();if(s._o!==o){s._o=o;s.innerHTML=o}s.value=f.who}
+  w.querySelector('[data-actstep="-1"]').disabled=!!f.day&&f.day<=d.min;w.querySelector('[data-actstep="1"]').disabled=!f.day||f.day>=d.max}
+document.addEventListener("click",e=>{const x=e.target.closest(".actw [data-actmore],.actw [data-actless],.actw [data-actday],.actw [data-actstep]");if(!x)return;
+  if(x.dataset.actmore!==undefined)return actMore();
+  if(x.dataset.actless!==undefined){S.af.n=ACT_N;drawAct();const w=document.querySelector(".actw");if(w)w.scrollIntoView({block:"nearest"});return}
+  if(x.dataset.actday!==undefined)return setActF({day:x.dataset.actday});
+  const d=parseISO(S.af.day||actDay(0)),n=isoOf(new Date(d.getFullYear(),d.getMonth(),d.getDate()+ +x.dataset.actstep));if(n>=actDay(1-ACT_DAYS)&&n<=actDay(0))setActF({day:n})});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="actDate"){if(!t.value||(t.value>=t.min&&t.value<=t.max))setActF({day:t.value})} /* a half-typed year is ignored */
+  else if(t.id==="actWho"){const o=t.selectedOptions[0];t.blur();setActF({who:t.value,whoN:o?o.textContent:""})}});
 /* activity from what this person changed: compares the saved month with the one about to be written */
 const SKIPK=new Set(["fmt","rh","mg","id","d"]);
 const emptyV=v=>v==null||v===""||v===false||(Array.isArray(v)&&!v.length)||(typeof v==="object"&&!Array.isArray(v)&&!Object.keys(v).length);
@@ -1574,7 +1727,10 @@ const COLRN=40;
 const DEFW={tgl:50,hari:72,dropdown:140,link:170,check:64,motif:220,long:240,shot:100,brand:180,number:100,date:130,time:100,text:130};
 function defW(col){if(col.key==="scr")return 300;if(col.key==="st")return 150;if(col.key==="slot")return col.type==="dropdown"?104:64;if(col.key==="jam")return col.type==="time"?104:84;if(col.key==="week")return 104;return DEFW[col.type]||130}
 function colW(kind,col,dense){const u=S.colW[kind]&&S.colW[kind][col.key];return u||Math.round(defW(col)*(dense?.85:1))}
-function frzOf(b){const v=S.frz[b.code];if(v!=null)return v;const cols=colsOf(b);if(b.ig){const i=cols.findIndex(c=>c.key==="brand");return i>=0?i+1:2}const j=cols.findIndex(c=>c.key==="jam");return j>=0&&j<=4?j+1:2}
+/* frozen columns: S.frz["k:CODE"] = key of the last frozen column ("" = none), so the limit stays on its column when others are added or moved.
+   Not set: TikTok up to the pillar column, Instagram up to Brand (or its older setting, S.frz[CODE] = a number of columns; not used for TikTok any more). */
+function frzOf(b){const cols=colsOf(b),at=k=>cols.findIndex(c=>c.key===k)+1,v=S.frz["k:"+b.code];if(v==="")return 0;if(v&&at(v))return at(v);
+  if(b.ig)return S.frz[b.code]!=null?S.frz[b.code]:at("brand")||2;const p=at("pil"),j=at("jam");return p&&p<=9?p:j&&j<=5?j:2}
 /* row layout of one brand tab (unfiltered): row numbers and formula references use it, also from other tabs (=OLIVER!E5) */
 function layoutOf(b,rows){const cols=colsOf(b),nd=daysIn(S.ym),G={rows:[null,{head:true}],cols,code:b.code},lay=[];let n=1;const hid=new Set(); /* dates never disappear any more: every date always keeps one empty row (old hideG is ignored) */
   for(let d=1;d<=nd;d++){const its=rows.filter(r=>r.d===d),wd=dow(d),sunKey=b.code+"|"+S.ym+"|"+d;
@@ -1932,7 +2088,8 @@ function render(){
   const rl=document.getElementById("roLogin");if(rl&&window.CP_AUTH&&window.CP_AUTH.mountButton&&!window.CP_AUTH.mountButton(rl))rl.innerHTML="<button class='btn dark' data-cplogin>Masuk dengan Google</button>"; if(document.querySelector(".findp")){if(curB())runFind(false);else closeFind()}
   m.querySelectorAll(".press[tabindex]").forEach(c=>c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.classList.add("pressed");setTimeout(()=>{c.classList.remove("pressed");go(c.dataset.go)},140)}}));
 }
-function go(v){const sc=document.getElementById("selCount");if(sc)sc.hidden=true;if(v==="pengaturan"&&S.ro)v="beranda";S.view=v;S.cs=null;closeMenus();const h=v==="beranda"?"beranda":v==="pengaturan"?"pengaturan":v==="lama"?"lama":"b-"+v;if(location.hash.slice(1)!==h)history.replaceState(null,"","#"+h);render();if(!S.jump)window.scrollTo({top:0,behavior:"smooth"})}
+function go(v){const sc=document.getElementById("selCount");if(sc)sc.hidden=true;if(v==="pengaturan"&&S.ro)v="beranda";const moved=S.view!==v;S.view=v;S.cs=null;closeMenus();const h=v==="beranda"?"beranda":v==="pengaturan"?"pengaturan":v==="lama"?"lama":"b-"+v;if(location.hash.slice(1)!==h)history.replaceState(null,"","#"+h);render();if(!S.jump)window.scrollTo({top:0,behavior:"smooth"});
+  const mn=document.getElementById("main");if(moved&&!calm()&&mn.animate)mn.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:280,easing:"cubic-bezier(.2,.8,.3,1)"})}
 
 /* ---- events ---- */
 document.addEventListener("click",e=>{
@@ -2625,6 +2782,7 @@ function headMenu(key,x,y){const b=curB(),cols=colsOf(b),col=cols.find(c=>c.key=
     (fixed?MI("hfilt","Filter kolom ini…")+MS:MI("hasc","Urutkan A → Z")+MI("hdesc","Urutkan Z → A")+MI("hfilt","Filter kolom ini…")+MS)+
     (col.type==="tgl"?"":MI("hleft","Sisipkan 1 kolom di kiri","",fixed))+MI("hright","Sisipkan 1 kolom di kanan","",col.type==="tgl")+(col.type==="tgl"?"":MI("hleft0","Sisipkan kolom kosong di kiri","",fixed))+MI("hright0","Sisipkan kolom kosong di kanan","",col.type==="tgl")+MS+
     MI("hedit",fixed?"Ganti nama kolom":"Edit kolom (nama, jenis, pilihan)…")+(fixed?"":MI("hml","Geser ke kiri","",i<=2)+MI("hmr","Geser ke kanan","",i>=cols.length-1)+MI("hdel",multi.length>1?`Hapus ${multi.length} kolom`:"Hapus kolom"))+MS+
+    MI("frz:"+esc(key),(frzOf(b)===i+1?"✓ ":"")+"Bekukan sampai kolom ini")+(frzOf(b)?MI("frz:","Lepas semua kolom beku"):"")+MS+
     (fixed?"":MI("hhide",multi.length>1?`Sembunyikan ${multi.length} kolom`:"Sembunyikan kolom"))+MI("hunhide",`Tampilkan kolom tersembunyi${cols.some(c=>c.hidden)?" ("+cols.filter(c=>c.hidden).length+")":""}`,"",!cols.some(c=>c.hidden))+MI("hcf","Format bersyarat…")+(b.ig?"":MI("hcopyfmt","Salin format tabel ke brand lain…"))+(S.isOwner?MI("hthc","Warna bar judul (warna brand)…"):"")+MS+
     MI("hrestore",`Kembalikan kolom bawaan${miss.length?" ("+miss.length+")":""}`,"",!miss.length)+MI("hreset","Kembalikan susunan kolom awal");
   placeMenu(m,x,y)}
@@ -2652,7 +2810,7 @@ document.addEventListener("click",async e=>{
   if(a.startsWith("pal:")){const rc=it.getBoundingClientRect();closeMenus();openPal(a.slice(4),rc.left,rc.bottom+4);return}
   if(a.startsWith("bd:")){closeMenus();applyBorder(a.slice(3));return}
   if(a.startsWith("mg:")){closeMenus();mergeCells(a.slice(3));return}
-  if(a.startsWith("frz:")){closeMenus();setFreeze(+a.slice(4));return}
+  if(a.startsWith("frz:")){closeMenus();setFreeze(a.slice(4));return}
   if(a.startsWith("frzr:")){closeMenus();setFreezeRows(+a.slice(5));return}
   if(a.startsWith("nf:")){closeMenus();applyFmt("nf",a.slice(3));return}
   if(a.startsWith("dp:")){closeMenus();applyFmt("dp",a.slice(3));return}
@@ -2763,7 +2921,7 @@ function guideHtml(ig){
     <div><b>Tambah konten</b>Setiap tanggal punya baris kosong paling bawah. Isi salah satu kolomnya (misalnya pilih ${ig?"Brand":"Pilar"}), baris baru langsung jadi. Atau klik kanan → Sisipkan 1 baris di atas/bawah.</div>
     <div><b>Pilih & edit sel</b>Klik sel lalu langsung ketik untuk mengganti isinya. Klik dua kali, F2 atau Enter untuk mengedit di dalam sel, atau edit lewat bar fx di atas tabel. Klik nomor baris atau huruf kolom untuk memilih satu baris/kolom.</div>
     <div><b>Copy / Paste / Isi otomatis</b>Ctrl+C, Ctrl+X, Ctrl+V atau klik kanan, bisa dari dan ke Google Sheets/Excel. Tarik titik biru di pojok pilihan untuk mengisi sel di bawahnya (angka 1, 2 jadi 3, 4, 5…).</div>
-    <div><b>Toolbar</b>Format teks, warna, border, gabungkan sel, rata, wrap/potong teks, link, catatan, filter, fungsi (=SUM, =COUNTIF…), cari & ganti (Ctrl+F) dan bekukan kolom.</div>
+    <div><b>Toolbar</b>Format teks, warna, border, gabungkan sel, rata, wrap/potong teks, link, catatan, filter, fungsi (=SUM, =COUNTIF…), cari & ganti (Ctrl+F) dan bekukan kolom (bisa juga lewat klik kanan judul kolom, atau geser garis tebal pembatasnya).</div>
     <div><b>Ukuran</b>Baris otomatis setinggi teksnya. Tarik garis di bawah nomor baris atau di samping huruf kolom untuk mengubah ukuran, klik dua kali garisnya untuk kembali otomatis.</div>
     <div><b>Hapus & urungkan</b>Delete menghapus isi sel terpilih. Ctrl+Z mengurungkan, Ctrl+Y mengulangi. Alt+Enter membuat baris baru di dalam sel.</div>
   </div></details>`;
@@ -2874,11 +3032,18 @@ document.addEventListener("contextmenu",e=>{const s=e.target.closest(".side");if
   colorPop("Warna sidebar",S.sideCustom?S.sideColor:"",c=>setColor(c?"side":"sideoff",c||""),S.sideCustom?"Kembali ke bawaan":"",e.clientX,e.clientY)});
 function thColorPop(x,y){const b=curB();if(!b)return;const i=all().indexOf(b);
   colorPop("Warna bar judul · "+b.name,b.thOn?b.color:"",c=>setColor(c?"th"+i:"thoff"+i,c||b.color),b.thOn?"Kembali cokelat (bawaan)":"",x,y)}
-function setFreeze(n){const b=curB();if(!b)return;S.frz[b.code]=n;render();toast(n?`${n} kolom pertama dibekukan`:"Kolom tidak dibekukan")}
+function setFreeze(k){const b=curB(),col=k&&colByKey(k);if(!b||(k&&!col)||!canWrite())return;pushUndo(true);S.frz["k:"+b.code]=k;render();
+  const w=document.querySelector(".sheet-wrap[data-code]"),cut=w&&w._frzCut;toast((k?`Kolom dibekukan sampai ${col.label}`:"Kolom tidak dibekukan")+(cut?` · layar ini baru cukup sampai ${cut}`:""),"Urungkan",undo)}
+/* how far (px from the table's left edge) frozen columns may reach, so the other columns can always be scrolled */
+const frzMax=w=>w.classList.contains("fit")?Infinity:w.clientWidth-Math.min(240,w.clientWidth*.4);
 function setFreezeRows(n){const b=curB();if(!b)return;if(n)S.frzR[b.code]=n;else delete S.frzR[b.code];render();toast(n?`${n} baris pertama dibekukan`:"Baris tidak dibekukan")}
 const frzStyle=document.createElement("style");document.head.appendChild(frzStyle);
 function applyFreeze(){const w=document.querySelector(".sheet-wrap[data-code]");if(!w){frzStyle.textContent="";return}
-  const ths=[...w.querySelectorAll("thead tr.labels th.stk[data-k]")],rn=w.querySelector("thead tr.labels th.rn");let left=rn?rn.offsetWidth:COLRN,css="";
+  /* on a narrow screen the last frozen columns scroll along (class stkx) until there is room again; the saved limit does not change */
+  w.querySelectorAll(".stkx").forEach(x=>x.classList.replace("stkx","stk"));w._frzCut="";
+  let ths=[...w.querySelectorAll("thead tr.labels th.stk[data-k]")];const rn=w.querySelector("thead tr.labels th.rn"),max=frzMax(w);let left=rn?rn.offsetWidth:COLRN,css="";
+  {let x=left,n=0;while(n<ths.length&&(!n||x+ths[n].offsetWidth<=max)){x+=ths[n].offsetWidth;n++}
+    if(n<ths.length){w._frzCut=ths[n-1].querySelector(".thl").textContent;ths.slice(n).forEach(th=>w.querySelectorAll(`.stk[data-k="${CSS.escape(th.dataset.k)}"]`).forEach(c=>c.classList.replace("stk","stkx")));ths=ths.slice(0,n)}}
   ths.forEach(th=>{css+=`.sheet-wrap[data-code] .stk[data-k="${th.dataset.k}"]{left:${left}px}`;left+=th.offsetWidth});
   if(ths.length)css+=`.sheet-wrap[data-code] .stk[data-k="${ths[ths.length-1].dataset.k}"]{border-right:3px solid var(--frz)}`;
   /* frozen rows: the first N rows stay under the column titles */
@@ -2886,6 +3051,29 @@ function applyFreeze(){const w=document.querySelector(".sheet-wrap[data-code]");
   if(nr){const th=w.querySelector("thead"),trs=[...w.querySelectorAll("tbody tr[data-n]")].slice(0,nr);let top=th?th.offsetHeight:0;
     trs.forEach((tr,i)=>{const q=`.sheet-wrap[data-code] tbody tr[data-n="${tr.dataset.n}"]>td`;css+=`${q}{position:sticky;top:${top}px;z-index:4}${q}.stk{z-index:5}${q}.rn{z-index:6}`+(i===trs.length-1?`${q}{border-bottom:3px solid var(--frz)}`:"");top+=tr.offsetHeight})}
   frzStyle.textContent=css}
+/* drag the thick freeze line (in the rows, not in the titles: there the edge changes the column width) to another column edge, like Google Sheets */
+let fz=null;
+function fzHot(e){if(S.ro||!e.target.closest)return null;const w=e.target.closest(".sheet-wrap[data-code]");if(!w||!e.target.closest("tbody")||e.target.closest(".fillh,.rrz"))return null;
+  const a=w.querySelectorAll("thead tr.labels th.stk[data-k]"),h=a[a.length-1]||w.querySelector("thead tr.labels th.rn");return h&&Math.abs(e.clientX-h.getBoundingClientRect().right)<=4?w:null}
+function fzEnd(save){if(!fz)return;const o=fz;fz=null;o.line.remove();document.body.classList.remove("fzdrag");
+  if(save&&o.moved&&o.k!==o.k0&&S.view===o.view){setFreeze(o.k);return}
+  if(o.w.isConnected)o.w.scrollLeft=o.sx}
+function fzMove(e){if(Math.abs(e.clientX-fz.x0)>3)fz.moved=true;if(!fz.moved)return;
+  const p=fz.edges.reduce((a,c)=>Math.abs(c.x-e.clientX)<Math.abs(a.x-e.clientX)?c:a);fz.k=p.k;fz.line.style.left=p.x+"px";fz.line.hidden=false;fz.line.firstChild.textContent=p.k?"Beku sampai "+p.l:"Tanpa kolom beku"}
+window.addEventListener("mousedown",e=>{if(e.button!==0||fz)return;const w=fzHot(e);if(!w)return;e.preventDefault();e.stopImmediatePropagation();
+  const a=document.activeElement;if(a&&a!==document.body&&a.closest(".sheet"))a.blur(); /* saves a cell being typed in */
+  const W=w.isConnected?w:document.querySelector(".sheet-wrap[data-code]");if(!W)return;const st=W.querySelectorAll("thead tr.labels th.stk[data-k]"),k0=st.length?st[st.length-1].dataset.k:"",sx=W.scrollLeft;W.scrollLeft=0;
+  const r=W.getBoundingClientRect(),sc=r.width/W.offsetWidth||1,lim=r.left+frzMax(W)*sc,edges=[{k:"",l:"",x:W.querySelector("thead tr.labels th.rn").getBoundingClientRect().right}];
+  W.querySelectorAll("thead tr.labels th[data-k]").forEach((th,i)=>{const x=th.getBoundingClientRect().right;if(!i||x<=lim)edges.push({k:th.dataset.k,l:th.querySelector(".thl").textContent,x})});
+  const line=document.createElement("div");line.className="fzline";line.hidden=true;line.innerHTML="<span></span>";const top=Math.max(0,r.top);line.style.top=top+"px";line.style.height=Math.max(0,Math.min(innerHeight,r.bottom)-top)+"px";document.body.appendChild(line);
+  document.body.classList.add("fzdrag");fz={w:W,k0,k:k0,sx,edges,line,x0:e.clientX,view:S.view,moved:false}},true);
+window.addEventListener("mousemove",e=>{if(fz){if(!(e.buttons&1)){fzEnd(false);return}e.stopImmediatePropagation();e.preventDefault();fzMove(e);return}
+  const h=e.buttons?null:fzHot(e),o=document.querySelector(".sheet-wrap.fzhot");if(o!==h){if(o)o.classList.remove("fzhot");if(h)h.classList.add("fzhot")}},true);
+window.addEventListener("mouseup",e=>{if(!fz)return;e.preventDefault();e.stopImmediatePropagation();
+  /* the click that follows the drag must not open a link, dropdown or cell */
+  const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()};window.addEventListener("click",stop,{capture:true,once:true});setTimeout(()=>window.removeEventListener("click",stop,true),0);fzEnd(true)},true);
+window.addEventListener("keydown",e=>{if(fz&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();fzEnd(false)}},true);
+window.addEventListener("blur",()=>fzEnd(false));
 /* wrapping cells grow with their text; browsers without field-sizing get the height set here */
 const FS=!!(window.CSS&&CSS.supports&&CSS.supports("field-sizing","content"));
 function autoSizeOne(t){if(FS||!t||t.closest('[data-wr="clip"]'))return;t.style.height="auto";t.style.height=t.scrollHeight+"px"}
@@ -2911,10 +3099,11 @@ function toolPop(kind,x,y){closeMenus();const b=curB();if(!b)return;const t=fmtT
     FN_GROUPS.map(([g,list])=>`<div class="msub"><span>${g}</span>${list.map(n=>MI("fn:"+n,n)).join("")}</div>`).join("");
   if(kind==="nf")h=`<div class="mhead">Format angka</div>`+NF.map(([k,l,ex])=>{const cur=(f.nf==="num"||f.nf==="pct")&&f.dp===2?f.nf+"2":f.nf||"";return MI("nf:"+k,chk(cur===k)+l,ex)}).join("")+MS+MI("dp:-1","Kurangi angka desimal")+MI("dp:1","Tambah angka desimal");
   if(kind==="sort"){const col=S.cs&&S.cs.code===b.code?colByKey(S.cs.f.ck):null;h=`<div class="mhead">Urutkan ${col?`<small>${esc(col.label)}, di setiap tanggal</small>`:""}</div>`+MI("asc","Urutkan A → Z","",!col)+MI("desc","Urutkan Z → A","",!col)}
-  if(kind==="freeze"){const cols=colsOf(b),cur=frzOf(b),ci=S.cs&&S.cs.code===b.code?cols.findIndex(c=>c.key===S.cs.f.ck):-1,cr=S.frzR[b.code]||0;
+  if(kind==="freeze"){const cols=colsOf(b),cur=frzOf(b),cr=S.frzR[b.code]||0;
     const tr=S.cs&&S.cs.code===b.code?trOf(S.cs.f.rk):null,ri=tr?[...tr.parentElement.children].filter(x=>x.matches("tr[data-n]")).indexOf(tr):-1;
-    h=`<div class="mhead">Bekukan kolom <small>judul kolom selalu terlihat</small></div>`+MI("frz:0",chk(cur===0)+"Tidak ada kolom")+MI("frz:1",chk(cur===1)+"1 kolom ("+esc(cols[0].label)+")")+MI("frz:2",chk(cur===2)+"2 kolom (sampai "+esc(cols[1].label)+")")+(ci>=1?MI("frz:"+(ci+1),chk(cur===ci+1)+"Sampai kolom "+colLetter(ci)+" ("+esc(cols[ci].label)+")"):"")+
-      `<div class="mhead">Bekukan baris <small>di bawah judul</small></div>`+MI("frzr:0",chk(!cr)+"Tidak ada baris")+MI("frzr:1",chk(cr===1)+"1 baris")+MI("frzr:2",chk(cr===2)+"2 baris")+(ri>=2?MI("frzr:"+(ri+1),chk(cr===ri+1)+"Sampai baris "+tr.dataset.n):"")}
+    const vis=cols.filter(c=>!c.hidden),lastF=cols.slice(0,cur).filter(c=>!c.hidden).pop(),cut=(document.querySelector(".sheet-wrap[data-code]")||{})._frzCut;
+    h=`<div class="mhead">Bekukan kolom sampai… <small>${S.ro?"hanya Editor":"untuk semua tim"}</small></div>`+(cut?`<div class="mfz">Layar ini baru cukup sampai ${esc(cut)}</div>`:"")+MI("frz:",chk(!lastF)+"Tidak ada kolom","",S.ro)+
+      vis.map(c=>MI("frz:"+esc(c.key),chk(c===lastF)+esc(c.label),colLetter(cols.indexOf(c)),S.ro)).join("")+      `<div class="mhead">Bekukan baris <small>di bawah judul</small></div>`+MI("frzr:0",chk(!cr)+"Tidak ada baris")+MI("frzr:1",chk(cr===1)+"1 baris")+MI("frzr:2",chk(cr===2)+"2 baris")+(ri>=2?MI("frzr:"+(ri+1),chk(cr===ri+1)+"Sampai baris "+tr.dataset.n):"")}
   m.dataset.tool="1";m.innerHTML=h;placeMenu(m,x,y)}
 function insertFn(name){if(!canWrite())return;const R=rect();if(!R){toast("Pilih sel dulu");return}const col=colByKey(S.cs.f.ck);
   if(!col||!["text","long","number","link"].includes(col.type)){toast("Rumus bisa ditulis di kolom teks atau angka");return}
@@ -3248,12 +3437,12 @@ function copyFormatTo(src,t,parts,mode){
   if(parts.cols){const sc=colsOf(src);if(mode==="replace"){S.cols[t.code]=sc.map(c=>colFor(c,src.code,t.code,mode))}
     else{const tc=colsOf(t);sc.forEach((c,i)=>{if(tc.some(x=>x.key===c.key))return;let at=tc.length;for(let k=i-1;k>=0;k--){const j=tc.findIndex(x=>x.key===sc[k].key);if(j>=0){at=j+1;break}}tc.splice(at,0,colFor(c,src.code,t.code,mode))})}}
   if(parts.cf){const r=clone(S.cf[src.code]||[]);if(mode==="replace"){r.length?S.cf[t.code]=r:delete S.cf[t.code]}else{const cur=S.cf[t.code]||[],sig=new Set(cur.map(x=>JSON.stringify(x)));r.forEach(x=>{if(!sig.has(JSON.stringify(x)))cur.push(x)});if(cur.length)S.cf[t.code]=cur}}
-  if(parts.frz){if(mode==="replace"||S.frz[t.code]==null){S.frz[src.code]!=null?S.frz[t.code]=S.frz[src.code]:delete S.frz[t.code]}if(mode==="replace"||!S.frzR[t.code]){S.frzR[src.code]?S.frzR[t.code]=S.frzR[src.code]:delete S.frzR[t.code]}}
+  if(parts.frz){const sk="k:"+src.code,tk="k:"+t.code;if(mode==="replace"||S.frz[tk]==null){S.frz[sk]!=null?S.frz[tk]=S.frz[sk]:delete S.frz[tk]}if(mode==="replace"||!S.frzR[t.code]){S.frzR[src.code]?S.frzR[t.code]=S.frzR[src.code]:delete S.frzR[t.code]}}
   if(parts.color&&S.isOwner){if(mode==="replace"||!t.thOn){t.thOn=!!src.thOn;if(src.thOn)t.color=src.color}}}
 /* template: saved from one TikTok tab, used automatically when a new brand is added */
 function makeTemplate(src){const cols=colsOf(src),lists={};cols.forEach(c=>{if(String(c.list||"").startsWith("cx:"))lists[c.key]=getList(colList(c,src)).slice()});
-  S.tpl={from:src.name,at:new Date().toISOString().slice(0,10),cols:clone(cols),lists,cf:clone(S.cf[src.code]||[]),frz:S.frz[src.code]??null,frzR:S.frzR[src.code]||0}}
-function applyTemplate(code){const T=S.tpl;if(!T)return;S.cols[code]=T.cols.map(c=>colFor(c,"",code,"replace",T.lists));if(T.cf.length)S.cf[code]=clone(T.cf);if(T.frz!=null)S.frz[code]=T.frz;if(T.frzR)S.frzR[code]=T.frzR}
+  S.tpl={from:src.name,at:new Date().toISOString().slice(0,10),cols:clone(cols),lists,cf:clone(S.cf[src.code]||[]),frzK:S.frz["k:"+src.code]??null,frzR:S.frzR[src.code]||0}}
+function applyTemplate(code){const T=S.tpl;if(!T)return;S.cols[code]=T.cols.map(c=>colFor(c,"",code,"replace",T.lists));if(T.cf.length)S.cf[code]=clone(T.cf);if(T.frzK!=null)S.frz["k:"+code]=T.frzK;if(T.frzR)S.frzR[code]=T.frzR}
 function openCopyFmt(){const src=curB();if(!src){toast("Buka tabel brand dulu");return}if(src.ig){toast("Salin format tabel hanya untuk brand TikTok");return}if(!canWrite())return;closeMenus();
   const others=S.brands.filter(b=>b.code!==src.code);
   const sc=document.createElement("div");sc.className="scrim";const m=document.createElement("div");m.className="modal cfm";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","Salin format tabel");
@@ -3376,11 +3565,13 @@ document.addEventListener("input",e=>{if(e.target.id==="fmtColor"){if(fmtTargets
 document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();if(!["b","i","u"].includes(k))return;
   const a=document.activeElement;if(!(a&&a.closest&&a.closest(".sheet tbody td"))&&!gridActive())return;e.preventDefault();applyFmt(k)},true);
 
-/* ---- sidebar: fold to an icon rail (button or Ctrl+\), remembered per person on this device ---- */
-function setMini(on){document.querySelector(".shell").classList.toggle("mini",on);lsSet("cpig-mini",on?"1":"0");const t=document.getElementById("sideTog");if(t){t.setAttribute("aria-label",on?"Lebarkan sidebar":"Perkecil sidebar");t.title=(on?"Lebarkan":"Perkecil")+" sidebar (Ctrl+\\)";t.setAttribute("aria-expanded",String(!on))}renderNav();fitTables()}
-document.addEventListener("click",e=>{if(e.target.closest("#sideTog"))setMini(!document.querySelector(".shell").classList.contains("mini"))});
-document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&(e.key==="\\"||e.code==="Backslash")){e.preventDefault();setMini(!document.querySelector(".shell").classList.contains("mini"))}});
-
+/* ---- sidebar: icons only, or icons with names (small arrow or Ctrl+\), remembered on this device ---- */
+function setSide(on){document.querySelector(".shell").classList.toggle("open",on);lsSet("cpig-side",on?"1":"0");const t=document.getElementById("sideTog");t.setAttribute("aria-label",on?"Perkecil sidebar":"Lebarkan sidebar");t.title=(on?"Perkecil":"Lebarkan")+" sidebar (Ctrl+\\)";t.setAttribute("aria-expanded",String(on));setTimeout(()=>{movePill();fitTables();applyFreeze();syncHbar()},360)}
+const sideOpen=()=>document.querySelector(".shell").classList.contains("open");
+document.addEventListener("click",e=>{if(e.target.closest("#sideTog"))setSide(!sideOpen())});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&(e.key==="\\"||e.code==="Backslash")&&!isPh()){e.preventDefault();setSide(!sideOpen())}});
+/* a short "pop" of the icon when a menu item is chosen */
+document.addEventListener("click",e=>{const n=e.target.closest(".navb");if(!n||calm())return;const i=n.querySelector(".dot,svg");if(i&&i.animate)i.animate([{transform:"scale(1)"},{transform:"scale(.8)"},{transform:"scale(1.14)"},{transform:"scale(1)"}],{duration:380,easing:"ease-out"})});
 /* ---- keep column titles visible: pin the table to the top of the screen while its rows scroll ---- */
 document.addEventListener("wheel",e=>{if(e.ctrlKey)return;const w=e.target.closest&&e.target.closest(".sheet-wrap");if(!w)return;
   const bar=w.parentElement.querySelector(".gbar"),r=w.getBoundingClientRect(),top=bar?bar.getBoundingClientRect().height+14:10,down=e.deltaY>0,canScroll=down?w.scrollTop+w.clientHeight<w.scrollHeight-1:w.scrollTop>0;if(!canScroll)return;
@@ -3446,7 +3637,7 @@ function motifLibCard(){
 const DB={db:null,user:null,assets:null,mcp:null};
 function setSync(state,text){const el=document.getElementById("sync");if(el){el.className="sync "+state;el.querySelector("span").textContent=text}}
 function dbErr(e){const c=e&&e.code||"";if(c==="quota_exceeded")return "Kapasitas database penuh.";if(c==="invalid_argument")return "Perubahan ditolak. Akun Anda mungkin hanya punya akses lihat.";if(c==="resource_exhausted")return "Terlalu banyak perubahan sekaligus, coba lagi sebentar.";return (e&&e.message)||"Terjadi kesalahan."}
-function sheetBusy(){const a=document.activeElement;return !!(a&&a.closest&&a.closest(".sheet,.mlt"))}
+function sheetBusy(){const a=document.activeElement;return !!(a&&a.closest&&a.closest(".sheet,.mlt,#actDate,#actWho"))}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(S.needRender&&!sheetBusy()){S.needRender=false;render()}},80));
 
 /* ---- rows: stored per month as months/{ym}/tabs/{TAB}_w{week}; only changed weeks are written ---- */
@@ -3962,18 +4153,18 @@ function fitTables(){
   document.querySelectorAll(".sheet-wrap").forEach(w=>{
     const t=w.querySelector("table.sheet"); if(!t)return; t.style.zoom="";
     if(!w.classList.contains("fit"))return;
-    const have=w.clientWidth-2; let z=1;
-    for(let i=0;i<4;i++){const need=w.scrollWidth;if(need<=have+1)break;z=Math.max(.25,z*have/need);t.style.zoom=z.toFixed(3)}
+    const have=w.clientWidth-2,need=t.offsetWidth; if(have<50||need<=have)return; let z=have/need;
+    for(let i=0;i<12;i++){t.style.zoom=Math.max(.08,z).toFixed(4);if(z<=.08||w.scrollWidth<=w.clientWidth)break;z*=.985}
   });
 }
-window.addEventListener("resize",()=>{clearTimeout(window.__ft);window.__ft=setTimeout(fitTables,120)});
+window.addEventListener("resize",()=>{clearTimeout(window.__ft);window.__ft=setTimeout(()=>{fitTables();applyFreeze()},120)});
 document.addEventListener("click",e=>{const d=e.target.closest("[data-density]");if(!d)return;S.density=d.dataset.density;try{localStorage.setItem("cpig-density2",S.density)}catch(_){}const y=window.scrollY;render();window.scrollTo(0,y)});
 /* zoom: Ctrl + scroll, Ctrl + / - / 0 and pinch resize only the content right of the sidebar.
    Zooming out stops once every column is visible (fits the width); always starts at 100%. */
-let zoom=1; const ZMAX=2, ZMIN=.2;
+let zoom=1; const ZMAX=2, ZMIN=.08;
 const zEl=()=>document.querySelector(".content");
 function applyZoom(z){const c=zEl();if(!c)return;zoom=z;c.style.zoom=z;c.style.setProperty("--z",z)}
-function zFits(){const c=zEl();if(!c)return true;if(c.scrollWidth>c.clientWidth+2)return false;
+function zFits(){const c=zEl();if(!c)return true;if(c.scrollWidth>c.clientWidth*1.002+2)return false; /* tiny zoom: rounding adds a few px */
   for(const w of c.querySelectorAll(".sheet-wrap,.zfit"))if(w.offsetParent&&w.scrollWidth>w.clientWidth+2)return false;return true}
 function zFloor(){const z0=zoom;if(zFits())return z0;let lo=ZMIN,hi=z0;applyZoom(lo);if(!zFits()){applyZoom(z0);return ZMIN}
   for(let i=0;i<9;i++){const m=(lo+hi)/2;applyZoom(m);zFits()?lo=m:hi=m}applyZoom(z0);return Math.floor(lo*100)/100}
@@ -4012,7 +4203,7 @@ function applyTheme(t){document.documentElement.setAttribute("data-theme",t);tb.
 tb.forEach(b=>b.onclick=()=>applyTheme(b.dataset.themeSet));
 let saved=null;try{saved=localStorage.getItem("cpig-theme")}catch(_){}
 if(saved)applyTheme(saved);else tb.forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===cur()));
-if(lsGet("cpig-mini","0")==="1"){document.querySelector(".shell").classList.add("mini");const st=document.getElementById("sideTog");st.setAttribute("aria-label","Lebarkan sidebar");st.setAttribute("aria-expanded","false")}
+if(lsGet("cpig-side","0")==="1")setSide(true);
 applyFont(); applyColW(); render(); applyZoom(1); try{localStorage.removeItem("cpig-zoom")}catch(_){} boot();
 })();
 </script>

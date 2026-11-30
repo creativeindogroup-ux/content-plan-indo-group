@@ -249,6 +249,8 @@
     ping: (page, since) => api("ping", { gid, page, since, pic: (auth && auth.picture) || "" }),
     setNick: async nick => { const j = await api("nick", { nick }); if (auth) { auth.nick = j.nick; setAuth(auth); } return j.nick; },
     log: items => api("log", { items }),
+    /* aktivitas lengkap (bertahap, per tanggal, per orang) */
+    acts: q => api("acts", q),
     /* riwayat "melihat …" (semua yang login, termasuk Viewer) */
     view: (page, code, ym) => auth ? api("view", { page, code, ym }) : Promise.resolve(null),
     /* judul + gambar mini untuk kotak pratinjau link, dan nama file/folder Drive untuk chip */
