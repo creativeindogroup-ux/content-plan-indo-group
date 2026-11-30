@@ -47,7 +47,7 @@
     if (!API) throw mkErr("not_configured", "Alamat server (API_URL) belum diisi di config.js");
     let r, j;
     try {
-      r = await fetch(API, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action, token: token || (auth && auth.token) }, body || {})) });
+      r = await fetch(API, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action, token: token || (auth && auth.token), cv: Number(window.CP_CV) || 0 }, body || {})) });
     } catch (e) { throw mkErr("unavailable", "Server Google Apps Script tidak bisa dihubungi"); }
     try { j = await r.json(); } catch (e) { throw mkErr("unavailable", "Jawaban server tidak terbaca. Cek API_URL dan akses web app (Anyone)."); }
     if (!j.ok) {
@@ -120,6 +120,15 @@
   const colSnap = p => { const docs = [...store.keys()].filter(k => parent(k) === p).sort().map(docSnap); return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false } }; };
   const inPrefix = (path, prefix) => prefix.endsWith("/") ? (path.startsWith(prefix) && !path.slice(prefix.length).includes("/")) : path === prefix;
 
+  /* jawaban bisa datang tidak berurutan. wrote: rev simpanan terakhir dari perangkat ini per dokumen, supaya daftar yang
+     dibuat SEBELUM simpanan itu tidak mengembalikan isi lama; dan bila daftar sudah lebih baru, dokumennya diminta lagi */
+  const wrote = new Map();
+  function written(path, rev) {
+    rev = Number(rev) || 0; if (!rev) return; wrote.set(path, rev);
+    for (const [p, r] of prefRev) if (inPrefix(path, p) && r > rev) { redo.set(p, Math.min(rev - 1, redo.has(p) ? redo.get(p) : Infinity)); schedule(50); }
+  }
+  /* prefix yang harus diminta lagi mulai rev tertentu; dihapus hanya oleh permintaan yang memang membawanya */
+  const redo = new Map();
   let timer = null, due = 0, polling = false, again = false, fails = 0;
   /* keep the sooner of the pending poll and the new one */
   function schedule(ms, force) { const at = Date.now() + ms; if (timer && !force && due <= at) return; clearTimeout(timer); due = at; timer = setTimeout(() => { timer = null; poll(); }, ms); }
@@ -129,8 +138,10 @@
     if (!prefixes.length) return;
     polling = true;
     try {
-      const j = await api("list", { queries: prefixes.map(p => ({ prefix: p, since: prefRev.has(p) ? prefRev.get(p) : -1 })) });
+      const need = new Map(redo), since = p => Math.min(prefRev.has(p) ? prefRev.get(p) : -1, need.has(p) ? need.get(p) : Infinity);
+      const j = await api("list", { queries: prefixes.map(p => ({ prefix: p, since: since(p) })) });
       fails = 0;
+      for (const [p, v] of need) if (redo.get(p) === v) redo.delete(p);
       apply(j, prefixes);
     } catch (e) {
       fails++;
@@ -145,8 +156,8 @@
     const changed = new Set();
     if (!j.same) for (const r of j.res || []) {
       const keep = new Set(r.paths || []);
-      for (const k of [...store.keys()]) if (inPrefix(k, r.prefix) && !keep.has(k)) { store.delete(k); changed.add(k); }
-      for (const d of r.docs || []) { const s = JSON.stringify(d.data); if (store.get(d.path) !== s) { store.set(d.path, s); changed.add(d.path); } }
+      for (const k of [...store.keys()]) if (inPrefix(k, r.prefix) && !keep.has(k) && !((wrote.get(k) || 0) > j.rev)) { store.delete(k); changed.add(k); }
+      for (const d of r.docs || []) { if ((wrote.get(d.path) || 0) > j.rev) continue; const s = JSON.stringify(d.data); if (store.get(d.path) !== s) { store.set(d.path, s); changed.add(d.path); } }
     }
     prefixes.forEach(p => prefRev.set(p, j.rev));
     for (const s of subs) {
@@ -167,17 +178,20 @@
     const p = kind === "doc" ? path : path + "/";
     const j = await api("list", { queries: [{ prefix: p, since: -1 }] });
     const r = (j.res || [])[0] || { paths: [], docs: [] };
-    for (const d of r.docs) store.set(d.path, JSON.stringify(d.data));
-    return kind === "doc" ? docSnap(path) : colSnap(path);
+    /* hasilnya langsung dari jawaban server: simpanan bersama tidak diubah diam-diam (pelanggan lain tidak akan diberi tahu),
+       dan dokumen yang sudah tidak ada di server tidak ikut */
+    const snaps = r.docs.map(d => ({ id: d.path.split("/").pop(), path: d.path, exists: true, data: () => JSON.parse(JSON.stringify(d.data)) })).sort((x, y) => x.id < y.id ? -1 : 1);
+    if (kind === "doc") return snaps.find(d => d.path === path) || { id: path.split("/").pop(), exists: false, data: () => undefined };
+    return { docs: snaps, size: snaps.length, empty: !snaps.length, metadata: { fromCache: false } };
   }
   const db = {
     doc: path => ({
       id: path.split("/").pop(), path,
       get: () => getOnce("doc", path),
-      set: async v => { const s = JSON.stringify(v ?? {}); await api("set", { path, data: JSON.parse(s) }); store.set(path, s); },
-      delete: async () => { await api("delete", { path }); store.delete(path); },
+      set: async v => { const s = JSON.stringify(v ?? {}); const j = await api("set", { path, data: JSON.parse(s) }); store.set(path, s); written(path, j.rev); },
+      delete: async () => { const j = await api("delete", { path }); store.delete(path); written(path, j.rev); },
       /* hanya sel yang berubah: server menggabungkannya ke versi terbarunya lalu mengembalikan hasilnya */
-      patch: async (ops, hdr) => { const j = await api("patch", { path, ops, hdr }); if (j.doc) store.set(path, JSON.stringify(j.doc)); else store.delete(path); return j.doc || null; },
+      patch: async (ops, hdr) => { const j = await api("patch", { path, ops, hdr }); if (j.doc) store.set(path, JSON.stringify(j.doc)); else store.delete(path); written(path, j.rev); return j.doc || null; },
       onSnapshot: (cb, err) => subscribe("doc", path, cb, err)
     }),
     collection: path => ({

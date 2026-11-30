@@ -1141,6 +1141,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
+window.CP_CV=43; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1354,7 +1355,7 @@ function perCtl(){const p=S.per.mode,[a,b]=perRange();return `<div class="seg" r
 S.once={};
 async function loadMonthOnce(ym){if(S.data[ym]||S.once[ym]||!DB.db)return;S.once[ym]="loading";
   try{const q=await DB.db.collection(`months/${ym}/tabs`).get();const byTab={},metaM={};q.docs.forEach(d=>{const v=d.data();if(v.meta)metaM[v.code]=v.meta;(byTab[v.code]=byTab[v.code]||[]).push([v.week,v.rows||[]])});
-    if(!S.data[ym]){const m={};for(const [c,arr] of Object.entries(byTab))m[c]=JSON.parse(JSON.stringify(arr.sort((a,b)=>a[0]-b[0]).flatMap(x=>x[1])));S.data[ym]=m;S.meta[ym]=S.meta[ym]||metaM;const sv=S.saved[ym]||(S.saved[ym]={});q.docs.forEach(d=>{sv[d.id]=docSig(d.data())})}
+    if(!S.data[ym]){const m={};for(const [c,arr] of Object.entries(byTab))m[c]=JSON.parse(JSON.stringify(arr.sort((a,b)=>a[0]-b[0]).flatMap(x=>x[1])));S.data[ym]=m;S.meta[ym]=metaM;ingest(ym,q.docs);applyJournal(ym)}
     S.once[ym]=true}catch(_){S.once[ym]="err"}
   if(!sheetBusy())render()}
 function itemsIn(range,code){const [a,b]=range,out=[];let ym=a.slice(0,7),g=0;
@@ -1416,7 +1417,7 @@ async function newContent(code){if(!canWrite())return;const def=(code&&byCode(co
   if(ym===S.ym)pushUndo(true);const m=S.data[ym]||(S.data[ym]={}),rs=m[b.code]||(m[b.code]=[]);
   const r={id:rid(),d,pil:String(o.pil||"").trim()};const brief=String(o.brief||"").trim();if(b.ig){if(brief)r.ide=brief;if(o.brand)r.brand=o.brand}else if(brief)r.brief=brief;
   const li=rs.map(x=>x.d).lastIndexOf(d);rs.splice(li<0?rs.length:li+1,0,r);if(r.pil)addToList(b.ig?"pil:ig":"pil:tt",r.pil);
-  if(ym===S.ym)touch();else persistMonth(ym);
+  touch(ym);
   render();toast(`Konten baru di ${b.ig?"Instagram":b.name}, ${shortISO(o.date)}`,"Buka",()=>{if(ym!==S.ym){S.ym=ym;subMonth(ym)}S.jump=r.id;go(b.code)})}
 document.addEventListener("click",e=>{
   const nc=e.target.closest("[data-newc]");if(nc){newContent(nc.dataset.newc);return}
@@ -2089,7 +2090,7 @@ function render(){
   const w0=m.querySelector(".sheet-wrap"), keep=w0?[w0.scrollTop,w0.scrollLeft,S.lastView===S.view]:null;
   const waiting=()=>`<div class="top"><h1>CONTENT PLAN INDO GROUP<small>${esc(ymLabel(S.ym))}</small></h1></div><section class="card empty"><b>${S.err?"Data belum bisa dimuat":"Memuat content plan…"}</b><p>${esc(S.err||"Mengambil data "+ymLabel(S.ym)+" dari database.")}</p></section>`;
   if(S.ro&&S.view==="pengaturan")S.view="beranda";
-  m.innerHTML=(S.ro?`<div class="robar" role="status"><b>Mode baca saja</b><span>Anda bisa melihat, menyalin dan memfilter. ${window.CP_CONFIG?"Untuk mengedit, masuk dengan akun Google yang terdaftar sebagai Editor di tab AKSES.":"Untuk mengubah content plan, minta pemilik menambahkan email Anda sebagai Editor."}</span>${window.CP_CONFIG&&!(window.CP_AUTH&&window.CP_AUTH.me)?`<div id="roLogin" class="rologin"></div>`:""}</div>`:"")+(S.view==="lama"&&S.settingsReady?oldPage():S.view==="pengaturan"&&S.settingsReady?settings():(S.err||!S.settingsReady||(DB.db&&!S.loaded[S.ym]))?waiting():S.view==="beranda"&&!hasData()?empty():S.view==="beranda"?beranda():b?(b.ig?igPage(b):brandPage(b)):beranda());
+  m.innerHTML=heldBar()+(S.ro?`<div class="robar" role="status"><b>Mode baca saja</b><span>Anda bisa melihat, menyalin dan memfilter. ${window.CP_CONFIG?"Untuk mengedit, masuk dengan akun Google yang terdaftar sebagai Editor di tab AKSES.":"Untuk mengubah content plan, minta pemilik menambahkan email Anda sebagai Editor."}</span>${window.CP_CONFIG&&!(window.CP_AUTH&&window.CP_AUTH.me)?`<div id="roLogin" class="rologin"></div>`:""}</div>`:"")+(S.view==="lama"&&S.settingsReady?oldPage():S.view==="pengaturan"&&S.settingsReady?settings():(S.err||!S.settingsReady||(DB.db&&!S.loaded[S.ym]))?waiting():S.view==="beranda"&&!hasData()?empty():S.view==="beranda"?beranda():b?(b.ig?igPage(b):brandPage(b)):beranda());
   if(S.ro)m.querySelectorAll(".sheet input.cin,.sheet textarea.cin").forEach(x=>x.readOnly=true);
   S.lastView=S.view;logView();
   if(keep&&keep[2]){const w=m.querySelector(".sheet-wrap");if(w){w.scrollTop=keep[0];w.scrollLeft=keep[1]}}
@@ -3668,19 +3669,22 @@ function groupDocs(ym){const out={};for(const [code,rows] of Object.entries(S.da
    If someone else changed the same week while this device was offline, the user picks: merge per row, mine, or theirs. ---- */
 let persistT=null,persisting=false,retryT=null,retryN=0;
 S.pend={};S.srv={};S.pendSet=null;
-const JK="cpig-pend-",JSET="cpig-pend-settings",JTY="cpig-typing";
+const JK="cpig-simpan-",JSET="cpig-pend-settings",JTY="cpig-typing";
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(_){}};
 const jclone=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const tmo=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout",message:"Koneksi terputus"}),ms))]);
-function jSave(ym){const p=S.pend[ym];if(!p)return;try{localStorage.setItem(JK+ym,JSON.stringify({base:p.base,baseDocs:p.baseDocs,n:p.n,data:S.data[ym]||{},meta:S.meta[ym]||{},at:Date.now()}))}catch(_){}}
-function pendCount(){let n=0;for(const p of Object.values(S.pend))n+=p.n||0;if(S.pendSet)n+=S.pendSet.n||1;return n}
+function jSave(ym){const p=S.pend[ym];if(!p||S.jr[ym])return;const docs=groupDocs(ym),out={};
+  for(const id of new Set([...Object.keys(docs),...Object.keys(p.base)])){const d=docs[id];if((d?docSig(d):undefined)!==p.base[id])out[id]={b:p.baseDocs[id]||null,d:d||null}}
+  try{localStorage.setItem(JK+ym,JSON.stringify({f:2,t0:p.t0,n:p.n,tried:p.tried,docs:out,at:Date.now()}))}catch(_){if(!S.jWarn){S.jWarn=true;toast("Penyimpanan di perangkat ini penuh. Tunggu sampai status Tersimpan sebelum menutup dashboard")}}}
+function pendCount(){let n=0;for(const p of Object.values(S.pend))n+=p.n||0;if(S.pendSet)n+=S.pendSet.n||1;for(const j of Object.values(S.jr||{}))n+=j.n||1;return n}
 function hasPending(){return !!(persistT||persisting||Object.keys(S.pend).length||S.pendSet||lsGet(JTY,""))}
 function offlineMsg(){const n=pendCount();return (navigator.onLine===false?"Offline":"Koneksi terputus")+(n?` · ${n} perubahan aman di perangkat`:"")}
-function syncIdle(){if(!persistT&&!persisting&&!Object.keys(S.pend).length&&!S.pendSet)setSync("ok","Tersimpan")}
+function syncIdle(){if(!persistT&&!persisting&&!Object.keys(S.pend).length&&!S.pendSet&&!Object.keys(S.jr||{}).length)setSync("ok","Tersimpan")}
 function touch(ym){S.gcache={};if(S.ro)return;ym=typeof ym==="string"?ym:S.ym;
-  const p=S.pend[ym]||(S.pend[ym]={base:Object.assign({},S.saved[ym]||{}),baseDocs:jclone(S.srv[ym]||{}),n:0,v:0});
+  if(DB.db&&!S.srv[ym]){toast("Data bulan ini belum selesai dimuat, jadi perubahan terakhir belum disimpan. Tunggu sebentar, lalu ulangi");return} /* never save against an unknown server version */
+  const p=S.pend[ym]||(S.pend[ym]={base:Object.assign({},S.saved[ym]||{}),baseDocs:jclone(S.srv[ym]||{}),n:0,v:0,t0:Date.now()});
   p.n++;p.v++;jSave(ym);
-  clearTimeout(persistT);setSync("wait","Menyimpan…");persistT=setTimeout(()=>{persistT=null;persistMonth(ym)},500)}
+  clearTimeout(persistT);setSync("wait","Menyimpan…");persistT=setTimeout(()=>{persistT=null;Object.keys(S.pend).forEach(m=>persistMonth(m))},500)}
 function schedRetry(ms){clearTimeout(retryT);const d=ms||Math.min(30000,2000*Math.pow(2,retryN++));retryT=setTimeout(retryAll,d)}
 function retryAll(){retryT=null;Object.keys(S.pend).forEach(ym=>persistMonth(ym));if(S.pendSet)persistSettings()}
 function ingest(ym,qdocs){const saved=S.saved[ym]={},srv=S.srv[ym]={};qdocs.forEach(d=>{const v=d.data();saved[d.id]=docSig(v);srv[d.id]=jclone(v)})}
@@ -3712,7 +3716,7 @@ function applyOps(doc,ops,hdr){
   const rank={add:0,set:1,unset:1,del:2,meta:3,order:4},rk=o=>o&&rank[o.t]!==undefined?rank[o.t]:9;
   const list=(ops||[]).map((o,i)=>[o,i]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(x=>x[0]);
   for(const o of list){if(!o||!o.t)continue;
-    if(o.t==="add"&&o.row&&o.row.id){const r=o.row,i=at(r.id);if(i>=0){rows[i]=r;continue}
+    if(o.t==="add"&&o.row&&o.row.id){const r=o.row,i=at(r.id);if(i>=0){Object.assign(rows[i],r);continue} /* sent twice: never drop what others filled in meanwhile */
       let pos=-1;if(o.after){const a=at(o.after);if(a>=0)pos=a+1}
       if(pos<0&&!o.after){pos=rows.findIndex(x=>Number(x.d)>=Number(r.d));if(pos<0)pos=rows.length}
       if(pos<0){pos=0;rows.forEach((x,k)=>{if(Number(x.d)<=Number(r.d))pos=k+1})}
@@ -3768,58 +3772,121 @@ function conflictBox(items){const run=()=>new Promise(res=>{const sc=document.cr
   m.onclick=e=>{const a=e.target.closest("[data-cfall]");if(a){m.querySelectorAll("[data-cfi]").forEach(s=>s.value=a.dataset.cfall);done();return}if(e.target.closest("[data-cfok]"))done()};
   document.body.append(sc,m);m.querySelector("[data-cfok]").focus()});
   const p=cfQueue.then(run);cfQueue=p.catch(()=>{});return p}
+/* ---- Rule for everything below: p.baseDocs[id] is always the exact server version the local doc was made from.
+   Whenever a server version is put into the local data, the base moves with it IN THE SAME STEP (rebase). Otherwise the
+   difference between two server versions would look like this person's own edit and be sent back later. ---- */
+const hdrOf=(ym,id,src)=>{const mt=id.match(/^(.*)_w(\d+)$/);src=src||{};return {code:src.code||(mt?mt[1]:id.replace(/_meta$/,"")),week:src.week!=null?src.week:(mt?+mt[2]:0),ym}};
+const sameDocs=(x,y)=>{const s=d=>docEmpty(d)?"":JSON.stringify({rows:(d.rows||[]).slice().sort((a,c)=>(+a.d||0)-(+c.d||0)),meta:d.meta||null});return s(x)===s(y)};
+/* changes that waited a long time: a cell is only sent when the server still has the value the change started from.
+   ok = safe to send, held = someone else changed the same cell / row / list in the meantime */
+/* own(row, field, value): the server value is one this device sent itself (it arrived, only the answer was lost) */
+function freshOps(base,cur,ops,own){own=own||(()=>false);const J=JSON.stringify,M=d=>new Map(((d&&d.rows)||[]).map(r=>[r.id,r])),B=M(base),C=M(cur),ok=[],held=[];
+  const day=(d,n)=>((d&&d.rows)||[]).filter(r=>r.d===n&&B.has(r.id)&&C.has(r.id)).map(r=>r.id);
+  ops.forEach(o=>{
+    if(o.t==="set"||o.t==="unset"){const b=B.get(o.id),c=C.get(o.id);if(!c){held.push(o);return}const v=o.t==="set"?o.v:undefined;if(J(c[o.f])===J(v))return;(b&&J(c[o.f])===J(b[o.f])||own(o.id,o.f,c[o.f])?ok:held).push(o)}
+    else if(o.t==="add"){const c=C.get(o.row.id);if(!c)ok.push(o); /* already there: an earlier try did arrive, send only what differs */
+      else new Set([...Object.keys(c),...Object.keys(o.row)]).forEach(k=>{if(k==="id"||J(c[k])===J(o.row[k]))return;const mineIs=own(c.id,k,c[k]),has=o.row[k]!==undefined;
+        if(has)(c[k]===undefined||mineIs?ok:held).push({t:"set",id:c.id,f:k,v:jclone(o.row[k])});else if(mineIs)ok.push({t:"unset",id:c.id,f:k})})} /* fields only others filled in stay */
+    else if(o.t==="del"){const c=C.get(o.id);if(c){const b=B.get(o.id)||{};([...new Set([...Object.keys(c),...Object.keys(b)])].every(k=>k==="id"||J(c[k])===J(b[k])||own(o.id,k,c[k]))?ok:held).push(o)}}
+    else if(o.t==="meta"){const bm=((base&&base.meta)||{})[o.k],cm=((cur&&cur.meta)||{})[o.k];if(J(cm??null)===J(o.v??null))return;(J(cm??null)===J(bm??null)||own("",o.k,cm)?ok:held).push(o)}
+    else if(o.t==="order"){if(J(day(base,o.d))===J(day(cur,o.d)))ok.push(o)}});
+  return {ok,held}}
+/* remember what is being sent (until the answer arrives), so it is recognised later as our own */
+function noteTried(p,id,ops){const T=(p.tried=p.tried||{}),m=T[id]=T[id]||{},add=(r,f,v)=>{const k=r+"|"+f,a=m[k]=m[k]||[],s=JSON.stringify(v??null);if(!a.includes(s)){a.push(s);if(a.length>8)a.shift()}};
+  ops.forEach(o=>{if(o.t==="set"||o.t==="unset")add(o.id,o.f,o.v);else if(o.t==="add")Object.keys(o.row).forEach(k=>add(o.row.id,k,o.row[k]));else if(o.t==="meta")add("",o.k,o.v)})}
+const ownOf=(T,id)=>(r,f,v)=>{const a=T&&T[id]&&T[id][r+"|"+f];return !!a&&a.includes(JSON.stringify(v??null))};
+/* ---- held changes: never sent by themselves and never deleted; a copy can be saved to a file ---- */
+const JHELD="cpig-ditahan-";let heldN=0;
+function holdOps(x,n){try{localStorage.setItem(JHELD+Date.now()+"-"+(++heldN),JSON.stringify(Object.assign({at:new Date().toISOString()},x)))}catch(_){return false}
+  S.heldHide=false;setTimeout(()=>toast(`${n} isian ditahan karena sudah diubah orang lain. Isi terbaru di server yang dipakai`),500);return true}
+function heldKeys(){try{return Object.keys(localStorage).filter(k=>/^cpig-pend-\d{4}-\d{2}$/.test(k)||k.startsWith(JHELD)||k===JSET+"-ditahan").sort()}catch(_){return []}}
+function heldBar(){if(S.ro||S.heldHide)return "";const n=heldKeys().length;return n?`<div class="robar heldbar" role="status"><b>Ada isian yang ditahan di perangkat ini</b><span>Isian lama ini tidak dikirim otomatis supaya tidak menimpa data tim. Jangan hapus data browser. Simpan salinannya, lalu kirim ke pengelola dashboard untuk diperiksa.</span><button class="btn sm" data-heldsave>Simpan salinan</button><button class="btn sm" data-heldhide>Sembunyikan</button></div>`:""}
+document.addEventListener("click",async e=>{if(e.target.closest("[data-heldhide]")){S.heldHide=true;render();return}
+  if(!e.target.closest("[data-heldsave]"))return;const isi={};heldKeys().forEach(k=>{isi[k]=lsGet(k,"")});
+  const data=JSON.stringify({dibuat:new Date().toISOString(),isi}),filename="isian-ditahan-"+todayISO()+".json";
+  try{const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;if(dl){await dl.save({filename,data});return}
+    const u=URL.createObjectURL(new Blob([data],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast("Salinan disimpan: "+filename)}
+  catch(_){toast("Salinan belum bisa disimpan. Coba lagi")}});
+/* after a save: take everything that arrived from others meanwhile, so the screen and the remembered server version match */
+function catchUp(ym){if(S.pend[ym])return false;const saved=S.saved[ym]||{},srv=S.srv[ym]||{},docs=groupDocs(ym);let ch=false;
+  for(const id of new Set([...Object.keys(docs),...Object.keys(saved)]))if((docs[id]?docSig(docs[id]):undefined)!==saved[id]&&!sameDocs(docs[id],srv[id])){putDoc(ym,id,srv[id]);ch=true}
+  return ch}
 async function persistMonth(ym){
   const p=S.pend[ym];if(!p){syncIdle();return}
   if(!DB.db){setSync("bad",offlineMsg());return}
   if(persisting){schedRetry(700);return}
   if(navigator.onLine===false){p.failed=true;setSync("bad",offlineMsg());schedRetry();return}
-  persisting=true;const v0=p.v;
+  persisting=true;S.savingYm=ym;const v0=p.v,retry=!!p.failed;let reRender=false;
+  const show=()=>{if(ym===S.ym){if(sheetBusy())S.needRender=true;else render()}};
+  const rebase=(id,doc)=>{if(doc){p.base[id]=docSig(doc);p.baseDocs[id]=jclone(doc)}else{delete p.base[id];delete p.baseDocs[id]}};
   try{
     if(p.failed||ym!==S.ym||!S.loaded[ym]){const q=await tmo(DB.db.collection(`months/${ym}/tabs`).get(),20000);if(q.metadata&&q.metadata.fromCache)throw {code:"offline"};ingest(ym,q.docs)}
-    const saved=S.saved[ym]||(S.saved[ym]={}),srv=S.srv[ym]||(S.srv[ym]={});
-    let docs=groupDocs(ym),changed=false,reRender=false;const mine=[];
+    const saved=S.saved[ym]||(S.saved[ym]={}),srv=S.srv[ym]||(S.srv[ym]={}),docs=groupDocs(ym),mine=[];
     for(const id of new Set([...Object.keys(docs),...Object.keys(saved),...Object.keys(p.base)])){
       const loc=docs[id]?docSig(docs[id]):undefined,base=p.base[id],cur=saved[id];
-      if(loc===base){if(loc!==cur){putDoc(ym,id,srv[id]);changed=true}continue} /* only the other person changed it: take theirs */
+      if(loc===base){if(loc!==cur){putDoc(ym,id,srv[id]);rebase(id,srv[id]);reRender=true}continue} /* only the other person changed it: take theirs, and move the base too */
       mine.push(id)}
-    if(changed){docs=groupDocs(ym);if(ym===S.ym){if(sheetBusy())S.needRender=true;else render()}}
-    let acts=[];try{if(!S.ro&&!S.quietLog&&DB.team&&DB.team.log)acts=diffActs(ym,docs,saved)}catch(_){acts=[]}S.quietLog=false;
+    if(reRender){jSave(ym);show();reRender=false}
+    let acts=[];try{if(!S.ro&&!S.quietLog&&DB.team&&DB.team.log)acts=diffActs(ym,groupDocs(ym),Object.assign({},p.base))}catch(_){acts=[]}S.quietLog=false;
+    const waited=retry||Date.now()-(p.t0||0)>120000;
     /* only the cells I changed since my base go to the server, which merges them into its latest version */
     for(const id of mine){
-      const d=docs[id],b=p.baseDocs[id],ops=diffOps(b,d);if(!ops.length)continue;
+      const d=groupDocs(ym)[id],cur=(S.srv[ym]||{})[id]||null;let ops=diffOps(p.baseDocs[id],d),held=[];
+      if(!ops.length){if(!sameDocs(d,cur)){putDoc(ym,id,cur);reRender=true}rebase(id,cur);continue}
+      if(waited){const f=freshOps(p.baseDocs[id],cur,ops,ownOf(p.tried,id));ops=f.ok;held=f.held}
       /* a frozen copy of what is sent: the live rows keep changing while the server answers (ticks, typing, dropdowns) */
-      const sent=jclone(d);
-      const src=d||b||{},mt=id.match(/^(.*)_w(\d+)$/),hdr={code:src.code||(mt?mt[1]:id.replace(/_meta$/,"")),week:src.week!=null?src.week:(mt?+mt[2]:0),ym};
-      const fin=await patchDoc(ym,id,ops,hdr);
-      if(fin){saved[id]=docSig(fin);srv[id]=jclone(fin)}else{delete saved[id];delete srv[id]}
+      const sent=d?jclone(d):null,hdr=hdrOf(ym,id,d||p.baseDocs[id]);
+      if(ops.length){noteTried(p,id,ops);jSave(ym)}
+      let fin=ops.length?await patchDoc(ym,id,ops,hdr):jclone(cur);if(docEmpty(fin))fin=null;
+      if(held.length&&!holdOps({ym,id,ops:held},held.length))throw {code:"held_full"}; /* no room for the copy: keep it as unsent */
+      const s2=S.saved[ym]||(S.saved[ym]={}),v2=S.srv[ym]||(S.srv[ym]={}); /* a new server picture may have arrived while waiting */
+      if(fin){s2[id]=docSig(fin);v2[id]=jclone(fin)}else{delete s2[id];delete v2[id]}
       /* show the merged result (it includes other people's cells); edits made while saving stay on top */
-      const now=groupDocs(ym)[id],extra=diffOps(sent,now),show=extra.length?applyOps(fin,extra,hdr):fin;
-      const sig=x=>docEmpty(x)?"":JSON.stringify({rows:(x.rows||[]).slice().sort((a,c)=>(+a.d||0)-(+c.d||0)),meta:x.meta||null});
-      if(sig(show)!==sig(now)){putDoc(ym,id,docEmpty(show)?null:show);reRender=true}}
-    if(reRender&&ym===S.ym){if(sheetBusy())S.needRender=true;else render()}
+      const now=groupDocs(ym)[id],extra=diffOps(sent,now),res=extra.length?applyOps(fin,extra,hdr):fin;
+      if(p.tried)delete p.tried[id];rebase(id,fin);if(!sameDocs(res,now)){putDoc(ym,id,docEmpty(res)?null:res);reRender=true}
+      jSave(ym)}
     p.failed=false;retryN=0;
-    if(p.v===v0){delete S.pend[ym];lsDel(JK+ym)}else{p.base=Object.assign({},saved);p.baseDocs=jclone(srv);jSave(ym)}
-    syncIdle();if(acts.length)DB.team.log(acts).catch(()=>{});
+    if(p.v===v0){delete S.pend[ym];lsDel(JK+ym);if(catchUp(ym))reRender=true}else{p.t0=Date.now();jSave(ym)}
+    if(reRender)show();
+    if(acts.length)DB.team.log(acts).catch(()=>{});
   }catch(e){
-    const c=e&&e.code;
-    if(c==="invalid_argument"&&S.roUnknown){S.ro=true;delete S.pend[ym];lsDel(JK+ym);applyRO();render();setSync("bad","Baca saja");toast("Akun Anda hanya bisa membaca content plan ini");return}
+    if(reRender)show();const c=e&&e.code;
+    if(c==="invalid_argument"&&S.roUnknown){S.ro=true;delete S.pend[ym];lsDel(JK+ym);catchUp(ym);applyRO();render();setSync("bad","Baca saja");toast("Akun Anda hanya bisa membaca content plan ini");return}
     p.failed=true;jSave(ym);
+    if(c==="update_required"){setSync("bad","Muat ulang dashboard · perubahan aman di perangkat");toast((e&&e.message)||"Dashboard ini perlu dimuat ulang","Muat ulang",()=>location.reload());schedRetry(60000);return}
+    if(c==="held_full"){setSync("bad","Penyimpanan perangkat penuh");toast("Penyimpanan di perangkat ini penuh. Jangan tutup dashboard dan hubungi pengelola");schedRetry(60000);return}
     if(c==="invalid_argument"||c==="quota_exceeded"){setSync("bad","Gagal menyimpan · aman di perangkat");toast(dbErr(e),"Coba lagi",()=>persistMonth(ym));return}
     setSync("bad",offlineMsg());schedRetry();
   }
-  finally{persisting=false}
+  finally{persisting=false;S.savingYm="";syncIdle()}
 }
-/* journals left by an earlier visit (offline, closed tab, refresh) come back on load and are sent */
-function restoreJournals(){if(S.ro)return;S.jRestored=true;let ks=[];try{ks=Object.keys(localStorage).filter(k=>k.startsWith(JK)&&k!==JSET)}catch(_){}
-  ks.forEach(k=>{try{const j=JSON.parse(localStorage.getItem(k));const ym=k.slice(JK.length);if(!j||!/^\d{4}-\d{2}$/.test(ym))return;
-    S.pend[ym]={base:j.base||{},baseDocs:j.baseDocs||{},n:j.n||1,v:1,failed:true};S.data[ym]=j.data||{};S.meta[ym]=j.meta||{}}catch(_){}});
+/* ---- changes left by an earlier visit (offline, closed tab, refresh). Only the changed docs are kept, each with the server
+   version it was made from; they are put on top of the FRESH server data as single cell changes. Files from older versions
+   (cpig-pend-YYYY-MM) cannot be trusted: they are never sent and never deleted (see heldBar). ---- */
+S.jr={};
+function restoreJournals(){if(S.ro)return;S.jRestored=true;let ks=[];try{ks=Object.keys(localStorage).filter(k=>k.startsWith(JK))}catch(_){}
+  ks.forEach(k=>{try{const ym=k.slice(JK.length),j=JSON.parse(localStorage.getItem(k));if(/^\d{4}-\d{2}$/.test(ym)&&j&&j.f===2&&isPlain(j.docs)&&!S.pend[ym])S.jr[ym]=j}catch(_){}});
   try{const s=JSON.parse(lsGet(JSET,"null"));if(s&&s.data){if(baseOk(s))S.pendSet=Object.assign(s,{failed:true});else{lsDel(JSET);holdSettings(s,"sisa dari saat server tidak bisa dihubungi")}}}catch(_){}
-  if(pendCount())setSync("wait",pendCount()+" perubahan dari kunjungan sebelumnya · mengirim…")}
-function restoreTyping(ym){let t=null;try{t=JSON.parse(lsGet(JTY,"null"))}catch(_){}if(!t||t.ym!==ym)return;lsDel(JTY);
-  const r=((S.data[ym]||{})[t.code]||[]).find(x=>x.id===t.id);if(!r||(r[t.f]??"")===t.v)return;r[t.f]=t.v;touch(ym);toast("Ketikan terakhir yang belum tersimpan sudah dipulihkan")}
-/* text being typed (not yet Enter) is kept too */
+  if(pendCount())setSync("wait",pendCount()+" perubahan dari kunjungan sebelumnya · mengirim…");
+  if(S.settingsReady)kickJournals()}
+function applyJournal(ym){const j=S.jr[ym];if(!j||S.ro||!S.data[ym]||!S.srv[ym])return false;
+  const todo=[],held=[];let n=0;
+  for(const [id,x] of Object.entries(j.docs)){const ops=diffOps(x.b,x.d);if(!ops.length)continue;const cur=S.srv[ym][id]||null,f=freshOps(x.b,cur,ops,ownOf(j.tried,id));
+    if(f.held.length)held.push({id,ops:f.held});if(f.ok.length){const now=groupDocs(ym)[id]||null;todo.push([id,applyOps(now,f.ok,hdrOf(ym,id,x.d||x.b))]);n+=f.ok.length}}
+  if(held.length&&!holdOps({ym,docs:held},held.reduce((a,x)=>a+x.ops.length,0)))return false;
+  delete S.jr[ym];todo.forEach(([id,doc])=>putDoc(ym,id,docEmpty(doc)?null:doc));
+  if(n)touch(ym);else lsDel(JK+ym);return n>0}
+let kickT=null;
+function kickJournals(){clearTimeout(kickT);kickT=null;if(S.ro)return;
+  Object.keys(S.jr).forEach(ym=>{if(S.data[ym]&&S.srv[ym]){if(applyJournal(ym)&&ym===S.ym){if(sheetBusy())S.needRender=true;else render()}}else if(ym!==S.ym){if(S.once[ym]!=="loading")delete S.once[ym];loadMonthOnce(ym)}});
+  if(Object.keys(S.jr).length)kickT=setTimeout(kickJournals,30000)}
+/* the last text being typed: put back only when the cell still has the value it had when typing began */
+function restoreTyping(ym){let t=null;try{t=JSON.parse(lsGet(JTY,"null"))}catch(_){}if(!t||t.ym!==ym)return;
+  const r=((S.data[ym]||{})[t.code]||[]).find(x=>x.id===t.id);if(r&&(r[t.f]??"")===t.v){lsDel(JTY);return}
+  if(!r||t.o===undefined||(r[t.f]??"")!==t.o){if(holdOps({ym,ketikan:t},1))lsDel(JTY);return}
+  lsDel(JTY);r[t.f]=t.v;touch(ym);toast("Ketikan terakhir yang belum tersimpan sudah dipulihkan")}/* text being typed (not yet Enter) is kept too */
 document.addEventListener("input",e=>{const el=e.target;if(S.ro||!el.dataset||!el.dataset.f||el.type==="checkbox"||el.tagName==="SELECT")return;const tr=el.closest(".sheet tr[data-id]");if(!tr)return;
-  lsSet(JTY,JSON.stringify({ym:S.ym,code:S.view,id:tr.dataset.id,f:el.dataset.f,v:el.value}))});
+  lsSet(JTY,JSON.stringify({ym:S.ym,code:S.view,id:tr.dataset.id,f:el.dataset.f,v:el.value,o:(r=>r?r[el.dataset.f]??"":undefined)(rowById(tr.dataset.id))}))});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.f)lsDel(JTY)},true);
 function flushTyping(){const a=document.activeElement;if(a&&a.dataset&&a.dataset.f&&a.closest&&a.closest(".sheet")&&a.type!=="checkbox")a.dispatchEvent(new Event("change",{bubbles:true}))}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)flushTyping()});
@@ -3839,17 +3906,19 @@ function subMonth(ym){
   clearTimeout(monthTimer);monthTimer=setTimeout(()=>{if(!S.loaded[ym]){setSync("wait","Koneksi lambat…")}},10000);
   unsubMonth=DB.db.collection(`months/${ym}/tabs`).onSnapshot(q=>{
     const byTab={},metaM={};
-    const first=!S.loaded[ym],cache=!!(q.metadata&&q.metadata.fromCache);
+    const first=!S.loaded[ym],cache=!!(q.metadata&&q.metadata.fromCache);S.monthTry=0;if(S.monthErr){S.monthErr=false;S.err=""}
     if(!cache){S.loaded[ym]=true;clearTimeout(monthTimer)}else if(q.size)S.loaded[ym]=true;
-    if(S.pend[ym]||persisting){ /* changes still waiting win: keep them on screen, record the server state, then send */
+    if(S.pend[ym]||persisting&&S.savingYm===ym){ /* changes still waiting win: keep them on screen, record the server state, then send */
       if(!cache)ingest(ym,q.docs);if(!cache&&!persistT&&!persisting)persistMonth(ym);if(first&&S.loaded[ym])restoreTyping(ym);if(first&&ym===S.ym)render();return}
     ingest(ym,q.docs);if(!cache&&!persistT)syncIdle();
     q.docs.forEach(d=>{const v=d.data();if(v.meta)metaM[v.code]=JSON.parse(JSON.stringify(v.meta));(byTab[v.code]=byTab[v.code]||[]).push([v.week,v.rows||[]])});
     const m={};for(const [code,arr] of Object.entries(byTab))m[code]=JSON.parse(JSON.stringify(arr.sort((a,b)=>a[0]-b[0]).flatMap(x=>x[1])));
-    S.data[ym]=m;S.meta[ym]=metaM;if(!S.ro&&!S.roUnknown&&normalizeRows(ym))setTimeout(()=>{if(!S.ro){S.quietLog=true;touch(ym)}},900);
+    S.data[ym]=m;S.meta[ym]=metaM;applyJournal(ym);if(!S.ro&&!S.roUnknown&&normalizeRows(ym))setTimeout(()=>{if(!S.ro){S.quietLog=true;touch(ym)}},900);
     if(first&&S.loaded[ym]){migrateLegacy(ym);restoreTyping(ym);if(ym===S.ym&&!S.autoMonth){S.autoMonth=true;if(!all().some(b=>(m[b.code]||[]).some(hasContent)))openFilledMonth(ym)}}
     if(ym===S.ym){if(sheetBusy())S.needRender=true;else render()}
-  },err=>{S.err=dbErr(err);S.loaded[ym]=true;setSync("bad","Tidak tersambung");render()});
+  },err=>{setSync("bad","Tidak tersambung"); /* a month that could not be read is never shown as an empty, editable month */
+    if(!S.loaded[ym]&&ym===S.ym){S.monthErr=true;S.err=dbErr(err)+" Mencoba lagi otomatis…";render()}
+    S.monthTry=(S.monthTry||0)+1;setTimeout(()=>{if(ym===S.ym)subMonth(ym)},Math.min(30000,4000*S.monthTry))});
 }
 /* 2 test entries from the first dashboard version live in months/{ym}/plans; copy them once into the new layout */
 async function migrateLegacy(ym){
@@ -4147,7 +4216,7 @@ async function gotSettings(d,gen){
       else{S.pendSet.baseObj=lastSettings;applySettings(applyPaths(cur,ops));S.pendSet.data=JSON.stringify(settingsObj());lsSet(JSET,JSON.stringify(S.pendSet))}}
     catch(_){holdSettings(S.pendSet,"isinya tidak terbaca")}
     if(S.pendSet)setTimeout(persistSettings,1200)}
-  if(first&&Object.keys(S.pend).length)setTimeout(retryAll,1500);
+  if(first&&Object.keys(S.pend).length)setTimeout(retryAll,1500);if(first)setTimeout(kickJournals,2500);
   if(first&&!S.subscribed){S.subscribed=true;S.view=viewFromHash();subMonth(S.ym);teamStart()}
   if(sheetBusy())S.needRender=true;else render()}
 /* ---- start ---- */async function boot(){
