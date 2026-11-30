@@ -3748,7 +3748,8 @@ function applyPaths(doc,ops){doc=JSON.parse(JSON.stringify(doc||{}));
   return doc}
 async function patchSettings(ops){const ref=DB.db.doc("config/settings");
   if(ref.patch&&!S.noPatch){try{return await tmo(ref.patch(ops,{kind:"obj"}),20000)}catch(e){if(!(e&&e.code==="bad_request"))throw e;S.noPatch=true}}
-  const s=await tmo(ref.get(),20000);const fin=applyPaths(s&&s.exists?s.data():{},ops);await tmo(ref.set(fin),20000);return fin}
+  const s=await tmo(ref.get(),20000),cur=setDoc(s);if(!cur&&srvSetRaw)throw {code:"unavailable",message:"Pengaturan di server tidak terbaca"};
+  const fin=applyPaths(cur||{},ops),why=cur?setRisk(cur,fin):"";if(why)throw {code:"settings_guard",message:why};await tmo(ref.set(fin),20000);return fin}
 /* send one doc's changed cells; the server answers with its merged version */
 async function patchDoc(ym,id,ops,hdr){const ref=DB.db.doc(`months/${ym}/tabs/${id}`);
   if(ref.patch&&!S.noPatch){try{return await tmo(ref.patch(ops,hdr),20000)}catch(e){if(!(e&&e.code==="bad_request"))throw e;S.noPatch=true}}
@@ -3812,7 +3813,7 @@ async function persistMonth(ym){
 function restoreJournals(){if(S.ro)return;S.jRestored=true;let ks=[];try{ks=Object.keys(localStorage).filter(k=>k.startsWith(JK)&&k!==JSET)}catch(_){}
   ks.forEach(k=>{try{const j=JSON.parse(localStorage.getItem(k));const ym=k.slice(JK.length);if(!j||!/^\d{4}-\d{2}$/.test(ym))return;
     S.pend[ym]={base:j.base||{},baseDocs:j.baseDocs||{},n:j.n||1,v:1,failed:true};S.data[ym]=j.data||{};S.meta[ym]=j.meta||{}}catch(_){}});
-  try{const s=JSON.parse(lsGet(JSET,"null"));if(s&&s.data){S.pendSet=Object.assign(s,{failed:true})}}catch(_){}
+  try{const s=JSON.parse(lsGet(JSET,"null"));if(s&&s.data){if(baseOk(s))S.pendSet=Object.assign(s,{failed:true});else{lsDel(JSET);holdSettings(s,"sisa dari saat server tidak bisa dihubungi")}}}catch(_){}
   if(pendCount())setSync("wait",pendCount()+" perubahan dari kunjungan sebelumnya · mengirim…")}
 function restoreTyping(ym){let t=null;try{t=JSON.parse(lsGet(JTY,"null"))}catch(_){}if(!t||t.ym!==ym)return;lsDel(JTY);
   const r=((S.data[ym]||{})[t.code]||[]).find(x=>x.id===t.id);if(!r||(r[t.f]??"")===t.v)return;r[t.f]=t.v;touch(ym);toast("Ketikan terakhir yang belum tersimpan sudah dipulihkan")}
@@ -3871,6 +3872,19 @@ function settingsObj(){return {brands:S.brands.map(b=>({code:b.code,name:b.name,
   lists:S.lists,listDel:S.listDel,oldSheets:S.oldSheets,theme:S.theme,stripe:S.stripe,optColor:S.optColor,campaigns:S.campaigns,promo:S.promo,sideColor:S.sideColor,accent:S.accent,sideCustom:!!S.sideCustom,accentCustom:!!S.accentCustom,
   logo:S.logo||null,colW:S.colW,font:S.font,sheet:S.sheet,migrated:S.migrated||{},cols:S.cols,sharedFilters:S.sharedFilters,frz:S.frz,frzR:S.frzR,cf:S.cf,tpl:S.tpl,theme2:true,theme3:true,aiTone:S.aiTone}}
 let lastSettings="",setT=null;
+/* a change that would wipe many settings at once (same rules as guardSettings_ in Code.gs: keep both in step). Returns the reason, or "" */
+function setRisk(cur,next){const B=o=>Array.isArray(o&&o.brands)?o.brands:[],C=o=>Array.isArray(o&&o.channels)?o.channels:[];
+  const mot=o=>B(o).reduce((n,b)=>n+(Array.isArray(b&&b.motifLib)?b.motifLib.length:0),0),logos=o=>[...B(o),...C(o)].filter(b=>b&&b.logo).map(b=>b.code).concat(o&&o.logo?["*"]:[]);
+  const nb=new Set(B(next).map(b=>b&&b.code)),lostB=B(cur).filter(b=>b&&!nb.has(b.code)).length;if(lostB&&(lostB>=2||!nb.size))return lostB+" brand terhapus sekaligus";
+  const m0=mot(cur),lostM=m0-mot(next);if(lostM>=30&&lostM>m0*.3)return lostM+" motif terhapus sekaligus";
+  const ln=new Set(logos(next)),lostL=logos(cur).filter(c=>!ln.has(c)).length;if(lostL>=3)return lostL+" logo terhapus sekaligus";
+  const cn=isPlain(next&&next.cols)?next.cols:{},lostC=Object.keys(isPlain(cur&&cur.cols)?cur.cols:{}).filter(k=>!cn[k]).length;if(lostC>=3)return "susunan kolom "+lostC+" tabel terhapus sekaligus";
+  return ""}
+/* unsafe unsent settings are never sent; a copy stays on this device (key …-ditahan) and the server's settings are shown */
+function holdSettings(ps,why){clearTimeout(setT);if(ps)lsSet(JSET+"-ditahan",JSON.stringify({at:new Date().toISOString(),why,pend:ps}));
+  if(S.pendSet===ps){S.pendSet=null;lsDel(JSET);syncIdle()}
+  if(S.setLoaded&&srvSetRaw){applySettings(JSON.parse(srvSetRaw));lastSettings=JSON.stringify(settingsObj());if(sheetBusy())S.needRender=true;else render()}
+  setTimeout(()=>toast("Perubahan pengaturan ditahan demi keamanan: "+why+". Pengaturan di server tidak berubah."),600)}
 function applySettings(d){
   if(!d)return;
   if(Array.isArray(d.brands)&&d.brands.length)S.brands=d.brands.map(b=>Object.assign({pics:[],talents:[],motifLib:[]},b));
@@ -3907,19 +3921,23 @@ function applySettings(d){
   if(d.sheet)S.sheet=Object.assign({spreadsheetId:"",lastBackup:"",lastImport:""},d.sheet);
   applyFont();applyColW();
 }
+/* a real change always starts from settings that were read from the server; older versions could store the defaults here with an empty start */
+function baseOk(ps){try{const b=JSON.parse(ps.baseObj);JSON.parse(ps.data);return Array.isArray(b.brands)&&b.brands.length>0}catch(_){return false}}
 /* settings are journaled on this device like the rows, and retried until saved */
 let srvSetRaw="",setBusyS=false;
 function maybeSaveSettings(){if(S.ro)return;
-  if(!S.settingsReady||!DB.db)return;const j=JSON.stringify(settingsObj());if(j===lastSettings)return;
+  if(!S.settingsReady||!S.setLoaded||!lastSettings||!DB.db)return;const j=JSON.stringify(settingsObj());if(j===lastSettings)return;
   if(!S.pendSet)S.pendSet={baseObj:lastSettings,baseRaw:srvSetRaw,n:0};
   if(S.pendSet.data===j)return;S.pendSet.n++;S.pendSet.data=j;lsSet(JSET,JSON.stringify(S.pendSet));
   clearTimeout(setT);setSync("wait","Menyimpan…");setT=setTimeout(persistSettings,700);
 }
-async function persistSettings(){const ps=S.pendSet;if(!ps||setBusyS||!DB.db)return;
+async function persistSettings(){const ps=S.pendSet;if(!ps||setBusyS||!DB.db||!S.setLoaded)return; /* only after the real settings were read */
+  if(!baseOk(ps)){holdSettings(ps,"perubahan ini tidak dibuat dari pengaturan server");return}
   if(navigator.onLine===false){ps.failed=true;lsSet(JSET,JSON.stringify(ps));setSync("bad",offlineMsg());schedRetry();return}
   setBusyS=true;const j=ps.data;
   try{let base={};try{base=JSON.parse(ps.baseObj||"{}")}catch(_){}
     const ops=diffPaths(base,JSON.parse(j));
+    if(ops.length&&srvSetRaw){const cur=JSON.parse(srvSetRaw),why=setRisk(cur,applyPaths(cur,ops));if(why){holdSettings(ps,why);return}}
     const fin=ops.length?await patchSettings(ops):null;
     retryN=0;
     if(S.pendSet===ps&&ps.data===j){S.pendSet=null;lsDel(JSET);
@@ -3928,7 +3946,8 @@ async function persistSettings(){const ps=S.pendSet;if(!ps||setBusyS||!DB.db)ret
     else if(S.pendSet){S.pendSet.baseObj=j;S.pendSet.failed=false;lsSet(JSET,JSON.stringify(S.pendSet));setTimeout(persistSettings,300)}
     syncIdle();
   }catch(e){ps.failed=true;lsSet(JSET,JSON.stringify(ps));const c=e&&e.code;
-    if(c==="invalid_argument"||c==="quota_exceeded"){setSync("bad","Pengaturan gagal disimpan · aman di perangkat");toast("Pengaturan gagal disimpan: "+dbErr(e),"Coba lagi",persistSettings)}
+    if(c==="settings_guard")holdSettings(ps,(e&&e.message)||"ditolak pengaman server");
+    else if(c==="invalid_argument"||c==="quota_exceeded"){setSync("bad","Pengaturan gagal disimpan · aman di perangkat");toast("Pengaturan gagal disimpan: "+dbErr(e),"Coba lagi",persistSettings)}
     else{setSync("bad",offlineMsg());schedRetry()}}
   finally{setBusyS=false}}
 
@@ -4101,8 +4120,37 @@ document.addEventListener("click",e=>{
 function viewFromHash(){const h=decodeURIComponent(location.hash.slice(1));if(h==="lama")return "lama";if(h==="pengaturan")return S.ro?"beranda":"pengaturan";if(h.startsWith("b-")&&byCode(h.slice(2)))return h.slice(2);return "beranda"}
 window.addEventListener("hashchange",()=>{const v=viewFromHash();if(v!==S.view){S.view=v;S.cs=null;render()}});
 
-/* ---- start ---- */
-async function boot(){
+/* ---- loading the settings. Rule: the built-in defaults are never treated as "my changes".
+   - the first load fails: nothing is shown as ready, nothing can be saved, and loading is retried by itself;
+   - the settings are missing or empty: asked once more; only a really new, empty database starts with the defaults;
+   - once loaded, a missing answer is ignored. ---- */
+let setGen=0,setRetryN=0,setAsked=false;
+const setDoc=s=>{const d=s&&s.exists?s.data():null;return isPlain(d)&&Object.keys(d).length?d:null};
+function subSettings(){const gen=++setGen;if(S.setUnsub){try{S.setUnsub()}catch(_){}S.setUnsub=null}
+  const un=DB.db.doc("config/settings").onSnapshot(s=>{if(gen===setGen)gotSettings(setDoc(s),gen)},e=>{if(gen===setGen)settingsFail(e)});
+  if(gen===setGen)S.setUnsub=typeof un==="function"?un:null}
+function settingsFail(e){const gen=++setGen; /* this subscription may be dead: start a new one */
+  if(!S.settingsReady){S.setErr=true;S.err=dbErr(e)+" Mencoba lagi otomatis…";setSync("bad","Pengaturan belum bisa dimuat");render()}
+  setTimeout(()=>{if(gen===setGen)subSettings()},Math.min(30000,4000*Math.pow(1.6,setRetryN++)))}
+async function gotSettings(d,gen){
+  if(!d){if(S.settingsReady||setAsked)return;setAsked=true;await new Promise(r=>setTimeout(r,1200));
+    let s;try{s=await tmo(DB.db.doc("config/settings").get(),20000)}catch(e){setAsked=false;if(gen===setGen&&!S.settingsReady)settingsFail(e);return}
+    setAsked=false;if(gen!==setGen||S.settingsReady)return;d=setDoc(s);
+    if(!d&&s&&s.exists&&!isPlain(s.data())){settingsFail({code:"unavailable",message:"Pengaturan di server tidak terbaca"});return}}
+  setRetryN=0;srvSetRaw=d?JSON.stringify(d):"";if(S.setErr){S.setErr=false;S.err="";setSync("wait","Memuat…")}
+  if(S.settingsReady&&S.pendSet){if(!setBusyS)setTimeout(persistSettings,300);return} /* my unsent settings win until sent */
+  if(S.settingsReady&&d&&JSON.stringify(d)===lastSettings)return;
+  applySettings(d);lastSettings=JSON.stringify(settingsObj());const first=!S.settingsReady;S.settingsReady=true;S.setLoaded=true;
+  /* settings changed on an earlier visit and not sent yet: only those parts go on top of the fresh server copy */
+  if(first&&S.pendSet&&!S.ro){try{const ops=diffPaths(JSON.parse(S.pendSet.baseObj),JSON.parse(S.pendSet.data)),cur=JSON.parse(lastSettings),why=setRisk(cur,applyPaths(cur,ops));
+      if(why)holdSettings(S.pendSet,why);
+      else{S.pendSet.baseObj=lastSettings;applySettings(applyPaths(cur,ops));S.pendSet.data=JSON.stringify(settingsObj());lsSet(JSET,JSON.stringify(S.pendSet))}}
+    catch(_){holdSettings(S.pendSet,"isinya tidak terbaca")}
+    if(S.pendSet)setTimeout(persistSettings,1200)}
+  if(first&&Object.keys(S.pend).length)setTimeout(retryAll,1500);
+  if(first&&!S.subscribed){S.subscribed=true;S.view=viewFromHash();subMonth(S.ym);teamStart()}
+  if(sheetBusy())S.needRender=true;else render()}
+/* ---- start ---- */async function boot(){
   S.view=viewFromHash();
   const use=n=>(window.claude&&typeof window.claude.use==="function")?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   [DB.db,DB.user,DB.assets,DB.mcp]=await Promise.all(["db","user","assets","mcp"].map(use));
@@ -4111,18 +4159,7 @@ async function boot(){
   if(!DB.db){S.err=window.CP_CONFIG?"Server belum tersambung. Periksa config.js (API_URL).":"Buka dashboard ini di claude.ai dan masuk ke akun untuk melihat dan menyimpan content plan.";setSync("bad","Offline");S.settingsReady=true;render();return}
   setSync("wait","Memuat…");
   if(!S.ro)restoreJournals();
-  DB.db.doc("config/settings").onSnapshot(s=>{
-    const d=s.exists?s.data():null;srvSetRaw=d?JSON.stringify(d):"";
-    if(S.settingsReady&&S.pendSet){if(!setBusyS)setTimeout(persistSettings,300);return} /* my unsent settings win until sent */
-    if(S.settingsReady&&d&&JSON.stringify(d)===lastSettings)return;
-    applySettings(d);lastSettings=JSON.stringify(settingsObj());const first=!S.settingsReady;S.settingsReady=true;
-    /* settings changed on an earlier visit and not sent yet: only those parts go on top of the fresh server copy */
-    if(first&&S.pendSet&&!S.ro){try{const ops=diffPaths(JSON.parse(S.pendSet.baseObj||"{}"),JSON.parse(S.pendSet.data));const cur=JSON.parse(lastSettings);
-      S.pendSet.baseObj=lastSettings;applySettings(applyPaths(cur,ops));S.pendSet.data=JSON.stringify(settingsObj());lsSet(JSET,JSON.stringify(S.pendSet))}catch(_){}setTimeout(persistSettings,1200)}
-    if(first&&Object.keys(S.pend).length)setTimeout(retryAll,1500);
-    if(first&&!S.subscribed){S.subscribed=true;S.view=viewFromHash();subMonth(S.ym);teamStart()}
-    if(sheetBusy())S.needRender=true;else render();
-  },err=>{S.err=dbErr(err);S.settingsReady=true;render()});
+  subSettings();
 }
 /* ---- today marker ---- */
 function isToday(d){const t=new Date();return S.ym===t.getFullYear()+"-"+pad2(t.getMonth()+1)&&d===t.getDate()}
