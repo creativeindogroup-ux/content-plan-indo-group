@@ -642,6 +642,11 @@ table.mlt .cin:hover{border-color:var(--line)}
 table.mlt .cin:focus{border-color:var(--accent);outline:none}
 table.mlt .cin.mono{font-family:var(--mono);font-size:11px}
 table.mlt select.cin{min-width:120px;font-weight:600}
+table.mlt tr.mlg td{padding:6px 8px;background:color-mix(in srgb,var(--c) 16%,var(--surface));border-left:4px solid var(--c)}
+table.mlt tr.mlg div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px}
+table.mlt tr.mlg b{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink)}
+table.mlt tr.mlg i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+table.mlt .mlnm{display:flex;gap:6px}table.mlt .mlnm select.cin{flex:0 0 170px;width:170px;border-color:var(--line)}
 .linkb{border:0;background:transparent;color:#1a73e8;font-weight:700;font-size:12px;padding:0;cursor:pointer}
 /* ---- Soft slate: calm neutral look, one fixed font (Inter), lighter weights ---- */
 body{font-size:13px;letter-spacing:-.003em}
@@ -1656,26 +1661,46 @@ function igRecaps(rows){
     <article class="card lift"><div class="head"><div><h2>Jumlah konten tiap brand</h2></div></div>${cbars(countBy(rows,"brand"),n=>(byCode(n)||{}).color||"#9AA0A6")}</article>
     <article class="card lift"><div class="head"><div><h2>Jumlah format</h2></div></div>${cbars(countBy(rows,"format"),n=>optColor("format",n)||"#C13584")}</article>`;
 }
-/* Daftar Motif Baru & Daftar 10 Motif Teratas: filled by hand per brand and per month; typing a known motif fills its PIDs from the motif & PID list */
+/* Daftar Motif Baru & Daftar 10 Motif Teratas (Instagram: Daftar Motif Konten, any number of rows): filled by hand per brand and per month; typing a known motif fills its PIDs from the motif & PID list */
 const PIDK=["ih","lv","af","kl"];
-function mlTable(b,kind){const mt=metaOf(b.code),top=kind==="top";let list=(mt[kind]||[]).slice();if(top)while(list.length<10)list.push({});else if(!list.length)list.push({});
-  const ig=!!b.ig,ro=S.ro?"readonly":"";
-  const row=(x,i)=>{const br=ig?byCode(x.brand||""):b;return `<tr><td class="n num">${i+1}</td>${ig?`<td><select class="cin" data-tl="${kind}" data-ti="${i}" data-tf="brand" ${S.ro?"disabled":""} aria-label="Brand"><option value=""></option>${S.brands.map(z=>`<option ${z.name===x.brand?"selected":""}>${esc(z.name)}</option>`).join("")}</select></td>`:""}
+/* what a list row holds: used to find the same row again when the list changed (another person added or removed a row) while it was being edited */
+const mlSig=x=>["brand","name",...PIDK].map(k=>String((x&&x[k])||"").trim()).join("|");
+function mlIndex(list,i,sig){if(mlSig(list[i])===sig)return i;const j=list.findIndex(x=>mlSig(x)===sig);if(j>=0)return j;if(sig===mlSig())return list.length;
+  const id=s=>s.split("|").slice(0,2).join("|"),k=id(sig);return k!=="|"&&id(mlSig(list[i]))===k?i:-1}
+/* Instagram covers every brand: both lists are grouped under brand titles; the list itself stays one list (each row keeps its brand) */
+function mlGroups(b,kind){const top=kind==="top",ro=S.ro?"readonly":"",all1=(metaOf(b.code)[kind]||[]).map((x,i)=>({x:x||{},i})).filter(o=>mlSig(o.x)!=="|||||"),brOf=x=>S.brands.find(z=>z.name===x.brand||z.code===x.brand);
+  const row=(o,n,br)=>{const x=o.x,i=o.i,at=`data-tl="${kind}" data-ti="${i}"`;return `<tr data-sig="${esc(mlSig(x))}"><td class="n num">${n+1}</td>
+    <td><div class="mlnm">${br?"":`<select class="cin" ${at} data-tf="brand" ${S.ro?"disabled":""} aria-label="Brand"><option value="">${x.brand?esc(x.brand)+" (tidak terdaftar)":"Pilih brand…"}</option>${S.brands.map(z=>`<option>${esc(z.name)}</option>`).join("")}</select>`}<input class="cin" ${at} data-tf="name" value="${esc(x.name||"")}" list="${br?"ml-"+br.code:"ml-ALL"}" placeholder="Nama motif" autocomplete="off" ${ro} aria-label="Nama motif ${n+1}${br?" "+esc(br.name):""}"></div></td>
+    ${PIDK.map(k=>`<td><input class="cin mono" ${at} data-tf="${k}" value="${esc(x[k]||"")}" inputmode="numeric" ${ro} aria-label="PID ${k.toUpperCase()} ${n+1}"></td>`).join("")}
+    <td class="x">${S.ro?"":`<button class="icon-del" data-tdel="${kind}" data-ti="${i}" title="Hapus baris" aria-label="Hapus baris ${n+1}">✕</button>`}</td></tr>`};
+  const grp=(br,L)=>`<tr class="mlg" style="--c:${br?br.color:"#9AA0A6"}"><td colspan="${PIDK.length+3}"><div><b><i></i>${br?esc(br.name):"Belum ada brand"}</b>${br&&!S.ro?`<button class="btn sm press" data-tadd="${kind}" data-tbr="${esc(br.code)}" aria-label="Tambah motif ${esc(br.name)}">+ Tambah motif</button>`:""}</div></td></tr>${L.map((o,n)=>row(o,n,br)).join("")}`;
+  const none=all1.filter(o=>!brOf(o.x)),body=(none.length?grp(null,none):"")+S.brands.map(br=>{const L=all1.filter(o=>brOf(o.x)===br);return L.length||!S.ro?grp(br,L):""}).join("");
+  return `<article class="card mltab" style="--c:${b.color}"><div class="head"><div><h2>${top?"Daftar Motif Konten":"Daftar Motif Baru"}</h2><p class="sub">Instagram · ${esc(ymLabel(S.ym))} · per brand, diisi manual</p></div></div>
+    ${body?`<div class="mlwrap"><table class="mini mlt"><thead><tr><th class="n">No</th><th>Nama motif</th>${PIDK.map(k=>`<th>PID ${k.toUpperCase()}</th>`).join("")}<th></th></tr></thead><tbody>${body}</tbody></table></div>`:`<p class="sub" style="margin:0">Belum ada motif bulan ini.</p>`}</article>`}
+function mlTable(b,kind){if(b.ig)return mlGroups(b,kind);const mt=metaOf(b.code),top=kind==="top";let list=(mt[kind]||[]).slice();if(top)while(list.length<10)list.push({});else if(!list.length)list.push({});
+  const ro=S.ro?"readonly":"";
+  const row=(x,i)=>{const br=b;return `<tr data-sig="${esc(mlSig(x))}"><td class="n num">${i+1}</td>
     <td><input class="cin" data-tl="${kind}" data-ti="${i}" data-tf="name" value="${esc(x.name||"")}" list="${br?"ml-"+br.code:"ml-ALL"}" placeholder="${top?"Motif #"+(i+1):"Nama motif"}" autocomplete="off" ${ro} aria-label="Nama motif ${i+1}"></td>
     ${PIDK.map(k=>`<td><input class="cin mono" data-tl="${kind}" data-ti="${i}" data-tf="${k}" value="${esc(x[k]||"")}" inputmode="numeric" ${ro} aria-label="PID ${k.toUpperCase()} ${i+1}"></td>`).join("")}
     <td class="x">${S.ro?"":`<button class="icon-del" data-tdel="${kind}" data-ti="${i}" title="${top?"Kosongkan baris":"Hapus baris"}" aria-label="Hapus baris ${i+1}">✕</button>`}</td></tr>`};
-  return `<article class="card mltab" style="--c:${b.color}"><div class="head"><div><h2>${top?"Daftar 10 Motif Teratas":"Daftar Motif Baru"}</h2><p class="sub">${esc(b.ig?"Instagram":b.name)} · ${esc(ymLabel(S.ym))} · diisi manual${top?", urutan 1 = teratas":""}</p></div></div>
-    <div class="mlwrap"><table class="mini mlt"><thead><tr><th class="n">No</th>${ig?"<th>Brand</th>":""}<th>Nama motif</th>${PIDK.map(k=>`<th>PID ${k.toUpperCase()}</th>`).join("")}<th></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>
+  return `<article class="card mltab" style="--c:${b.color}"><div class="head"><div><h2>${top?"Daftar 10 Motif Teratas":"Daftar Motif Baru"}</h2><p class="sub">${esc(b.name)} · ${esc(ymLabel(S.ym))} · diisi manual${top?", urutan 1 = teratas":""}</p></div></div>
+    <div class="mlwrap"><table class="mini mlt"><thead><tr><th class="n">No</th><th>Nama motif</th>${PIDK.map(k=>`<th>PID ${k.toUpperCase()}</th>`).join("")}<th></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>
     ${top||S.ro?"":`<button class="btn sm press" data-tadd="${kind}" style="margin-top:10px">+ Tambah motif baru</button>`}</article>`}
 function mlSection(b){return `<section class="mlists">${mlTable(b,"nw")}${mlTable(b,"top")}</section>`}
+function mlMoved(){toast("Baris ini baru diubah atau dihapus orang lain. Periksa lagi daftarnya");render()}
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.tl===undefined)return;const b=curB();if(!b)return;if(!canWrite()){render();return}
-  const kind=el.dataset.tl,i=+el.dataset.ti,f=el.dataset.tf,mt=metaOf(b.code);const list=mt[kind]=(mt[kind]||[]).slice();while(list.length<=i)list.push({});
-  pushUndo(true);const x=list[i]=Object.assign({},list[i]);let v=el.value.trim();if(PIDK.includes(f))v=v.replace(/\D/g,"");x[f]=v;let fill=false;
-  if(f==="name"||f==="brand"){const br=b.ig?byCode(x.brand||""):b,m=br&&x.name?findMotif(br.code,x.name):null;if(m){x.name=m.name;PIDK.forEach(k=>{if(!x[k]&&m[k]){x[k]=m[k];fill=true}})}}
-  touch();if(fill||PIDK.includes(f)&&el.value!==v)render()});
+  const kind=el.dataset.tl,f=el.dataset.tf,mt=metaOf(b.code),tr=el.closest("tr"),i=mlIndex(mt[kind]||[],+el.dataset.ti,tr.dataset.sig);if(i<0){mlMoved();return}
+  pushUndo(true);const list=mt[kind]=(mt[kind]||[]).slice();while(list.length<=i)list.push({});
+  const x=list[i]=Object.assign({},list[i]);let v=el.value.trim();if(PIDK.includes(f))v=v.replace(/\D/g,"");x[f]=v;
+  if(f==="name"||f==="brand"){const br=b.ig?byCode(x.brand||""):b,m=br&&x.name?findMotif(br.code,x.name):null;if(m){x.name=m.name;PIDK.forEach(k=>{if(!x[k]&&m[k])x[k]=m[k]})}}
+  touch();if(f==="brand"){render();return}
+  /* filled in place: a full redraw here would swallow the click (for example on "+ Tambah motif") that ended the typing */
+  tr.dataset.sig=mlSig(x);tr.querySelectorAll("[data-tf]").forEach(c=>{c.dataset.ti=i;if(c.value!==String(x[c.dataset.tf]||""))c.value=x[c.dataset.tf]||""});const del=tr.querySelector("[data-tdel]");if(del)del.dataset.ti=i});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-tadd]"),d=e.target.closest("[data-tdel]");if(!a&&!d)return;const b=curB();if(!b||!canWrite())return;const mt=metaOf(b.code);
-  if(a){const k=a.dataset.tadd;pushUndo(true);const l=mt[k]=(mt[k]||[]).slice();if(!l.length)l.push({});l.push({});touch();render();setTimeout(()=>{const ins=document.querySelectorAll(`[data-tl="${k}"][data-tf="name"]`);ins[ins.length-1]?.focus()},30);return}
-  const k=d.dataset.tdel,i=+d.dataset.ti,l=(mt[k]||[]).slice();if(i>=l.length)return;pushUndo(true);if(k==="top")l[i]={};else l.splice(i,1);mt[k]=l;touch();render()});
+  if(a){const k=a.dataset.tadd,br=b.ig?byCode(a.dataset.tbr):null;if(b.ig&&!br)return;pushUndo(true);const l=mt[k]=(mt[k]||[]).slice();if(br)l.push({brand:br.name});else{if(!l.length)l.push({});l.push({})}
+    const ix=l.length-1;touch();render();setTimeout(()=>{const n=document.querySelector(`[data-tl="${k}"][data-ti="${ix}"][data-tf="name"]`);if(n)n.focus()},30);return}
+  const k=d.dataset.tdel,l=(mt[k]||[]).slice(),sig=d.closest("tr").dataset.sig,i=mlIndex(l,+d.dataset.ti,sig);if(i<0){mlMoved();return}if(i>=l.length)return;
+  pushUndo(true);if(k==="top"&&!b.ig)l[i]={};else l.splice(i,1);mt[k]=l;touch();render();if(b.ig)toast("Baris motif dihapus","Urungkan",undo)});
 /* ---- content count per PIC for the open month (TERMINATED excluded, empty PIC shown as "Belum ada PIC") ---- */
 function picCount(rows){const m=new Map();(rows||[]).forEach(r=>{if(!hasContent(r)||String(r.st||"").trim().toUpperCase()==="TERMINATED")return;const k=String(r.pic||"").trim().replace(/\s+/g," ").toUpperCase();m.set(k,(m.get(k)||0)+1)});return m}
 function picSorted(m){return [...m.entries()].sort((a,c)=>(a[0]?0:1)-(c[0]?0:1)||c[1]-a[1]||a[0].localeCompare(c[0]))}
@@ -3421,7 +3446,7 @@ function motifLibCard(){
 const DB={db:null,user:null,assets:null,mcp:null};
 function setSync(state,text){const el=document.getElementById("sync");if(el){el.className="sync "+state;el.querySelector("span").textContent=text}}
 function dbErr(e){const c=e&&e.code||"";if(c==="quota_exceeded")return "Kapasitas database penuh.";if(c==="invalid_argument")return "Perubahan ditolak. Akun Anda mungkin hanya punya akses lihat.";if(c==="resource_exhausted")return "Terlalu banyak perubahan sekaligus, coba lagi sebentar.";return (e&&e.message)||"Terjadi kesalahan."}
-function sheetBusy(){const a=document.activeElement;return !!(a&&a.closest&&a.closest(".sheet"))}
+function sheetBusy(){const a=document.activeElement;return !!(a&&a.closest&&a.closest(".sheet,.mlt"))}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(S.needRender&&!sheetBusy()){S.needRender=false;render()}},80));
 
 /* ---- rows: stored per month as months/{ym}/tabs/{TAB}_w{week}; only changed weeks are written ---- */
