@@ -2257,11 +2257,14 @@ function parseTSV(txt){txt=String(txt).replace(/\r\n?/g,"\n");if(txt.endsWith("\
     cur+=ch;i++}
   rows[rows.length-1].push(cur);return rows.map(r=>r.map(t=>({t})))}
 function buildClip(){const R=rect();if(!R)return null;const b=curB(),full=colsOf(b);
+  /* source date of every copied row, and which dates were copied with all of their rows (paste uses both) */
+  const dOf=rk=>{const r=rowById(rk);return r?r.d:+rk.slice(1)},cnt={},full1={};R.rows.forEach(rk=>{const d=dOf(rk);cnt[d]=(cnt[d]||0)+1});
+  Object.keys(cnt).forEach(d=>{full1[d]=cnt[d]>=rowsOf(b.code).filter(r=>r.d===+d).length});
   const cells=R.rows.map(rk=>{const r=rowById(rk),rn=slotNum(rk);return R.cols.map(col=>{const v=r?(col.type==="motif"?(r.motifs||[]).slice():r[col.key]):"";const t=cellText(r,col),fm=r&&r.fmt&&r.fmt[col.key]?Object.assign({},r.fmt[col.key]):null;
     const disp=TEXTY.includes(col.type)&&col.type!=="date"&&(isFml(t)||(fm&&fm.nf))?cellDisplay(t,fm||{}):col.type==="check"?(r&&r[col.key]?"TRUE":"FALSE"):t;
     const dd=col.type==="dropdown"?{label:col.label,opts:getList(colList(col,b)).slice(),oc:Object.assign({},S.optColor[colList(col,b)]||{})}:null;
     return {t,disp,dd,rt:r?rtOf(r,col.key):null,v:v==null?"":JSON.parse(JSON.stringify(v)),type:col.type,fmt:fm,note:r&&r.notes&&r.notes[col.key]||"",lk:r&&r.lk&&r.lk[col.key]||"",rn,ci:full.indexOf(col)}})});
-  return {code:b.code,cells,tsv:cells.map(row=>row.map(c=>tsvCell(String(c.disp))).join("\t")).join("\n"),html:clipHtml(cells)}}
+  return {code:b.code,cells,days:R.rows.map(dOf),full:full1,tsv:cells.map(row=>row.map(c=>tsvCell(String(c.disp))).join("\t")).join("\n"),html:clipHtml(cells)}}
 function copyRange(cut){const c=buildClip();if(!c)return null;S.gclip=c;
   document.querySelectorAll(".sheet .cclip").forEach(x=>x.classList.remove("cclip"));const R=rect();for(const rk of R.rows)for(const col of R.cols){const td=cellTd(rk,col.key);if(td)td.classList.add("cclip")}
   /* cut like Google Sheets: the source is only emptied when it is pasted somewhere (and only those cells) */
@@ -2275,20 +2278,61 @@ function applyCell(r,col,c,mode,b){if(!col||col.type==="tgl"||col.type==="hari"|
     setRt(r,col.key,mode!=="values"&&c.rt&&["text","long"].includes(col.type)?JSON.parse(JSON.stringify(c.rt)):null);
     if(mode==="all"&&c.type!==undefined){r.notes=r.notes||{};r.lk=r.lk||{};c.note?r.notes[col.key]=c.note:delete r.notes[col.key];c.lk?r.lk[col.key]=c.lk:delete r.lk[col.key]}}
   if(mode!=="values"&&(c.type!==undefined||c.ext)){r.fmt=r.fmt||{};c.fmt?r.fmt[col.key]=Object.assign({},c.fmt):delete r.fmt[col.key];if(!Object.keys(r.fmt).length)delete r.fmt}}
-function pasteGrid(cells,mode){if(!canWrite())return;
-  const R=rect(),b=curB(),rs=curRows();if(!R||!rs||!cells||!cells.length)return;
-  const cols=selCols(),full=colsOf(b);pushUndo(true);let created=0;
+/* a row without any content (formatting, height and merges do not count) */
+function rowBlank(r){const bl=v=>v==null||v===""||v===false||(typeof v==="object"&&Object.values(v).every(bl));return Object.entries(r).every(([k,v])=>["id","d","fmt","rh","mg"].includes(k)||bl(v))}
+/* where the copied rows go: resolves with the chosen option or null */
+function askPaste(msg,opts){return new Promise(res=>{const sc=document.createElement("div");sc.className="scrim";const m=document.createElement("div");m.className="modal pasteask";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
+  m.innerHTML=`<h2>Tempel ke mana?</h2><p class="sub" style="margin:0 0 12px">${esc(msg)}</p><div style="display:flex;flex-direction:column;gap:8px">${opts.map(([k,t,s])=>`<button class="btn" data-how="${k}" style="display:block;width:100%;height:auto;text-align:left;white-space:normal;padding:10px 12px"><b>${esc(t)}</b><br><span class="sub" style="font-weight:400">${esc(s)}</span></button>`).join("")}</div><div class="acts"><button class="btn" data-how="">Batal</button></div>`;
+  const done=v=>{sc.remove();m.remove();const w=document.querySelector(".sheet-wrap");if(w)w.focus({preventScroll:true});res(v)};
+  sc.onclick=()=>done(null);m.onclick=e=>{const x=e.target.closest("[data-how]");if(x)done(x.dataset.how||null)};
+  m.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();done(null)}});
+  document.body.append(sc,m);m.querySelector("[data-how]").focus()})}
+/* paste: rows copied from one date all land on the chosen date, which gets as many rows as the copy needs.
+   Copies of several dates, and several rows from Google Sheets/Excel, ask first. "flow" = each line on the next visible row, no rows added. */
+function pasteGrid(cells,mode){if(!canWrite()||document.querySelector(".pasteask"))return;
+  const R=rect(),b=curB();if(!R||!b||!cells||!cells.length)return;
+  const clip=S.gclip&&S.gclip.cells===cells?S.gclip:null;
+  if(mode==="format"||(cells.length===1&&cells[0].length===1&&R.n>1)){pasteNow(cells,mode,"flow",clip);return}
+  const many=clip?new Set(clip.days).size>1:cells.length>1;
+  if(!many){pasteNow(cells,mode,"one",clip);return}
+  const rk=R.sl[R.r0],r0=rowById(rk),d=r0?r0.d:+rk.slice(1),tgl=`${HARI[dow(d)]}, ${d} ${BULAN[+S.ym.split("-")[1]-1]}`,ym=S.ym,view=S.view,cs=JSON.parse(JSON.stringify(S.cs));
+  askPaste(clip?`Salinan ini berisi ${cells.length} baris dari ${new Set(clip.days).size} hari.`:`Tempelan ini berisi ${cells.length} baris dari luar dashboard.`,
+    [["one","Semua ke tanggal ini",`Semua baris masuk ke ${tgl}. Baris yang kurang ditambah otomatis.`],
+     clip?["day","Ikut per hari",`Hari pertama masuk ke ${tgl}, hari berikutnya ke tanggal sesudahnya. Jumlah baris tiap tanggal menyesuaikan.`]
+         :["flow","Lanjut ke baris berikutnya","Tiap baris masuk ke baris berikutnya yang terlihat, tanpa menambah baris."]])
+  .then(how=>{if(!how||!canWrite())return;S.cs=cs;if(S.ym!==ym||S.view!==view||!rect()){toast("Sel tujuan sudah berubah. Pilih sel lalu tempel lagi");return}pasteNow(cells,mode,how,clip)})}
+function pasteNow(cells,mode,how,clip){
+  const R=rect(),b=curB(),rs=curRows();if(!R||!rs)return;
+  const cols=selCols(),full=colsOf(b);pushUndo(true);let added=0,removed=0,left=0;const num=new Map(),now=new Set();
   /* formulas: copied ones move their relative references, Google Sheets ones (R1C1) become A1; "values only" pastes the result */
-  const prep=(c,rk,col)=>{if(!c)return c;const tn=slotNum(rk)+created,tc=full.indexOf(col);
+  const prep=(c,rk,col)=>{if(!c)return c;const tn=num.get(rk)||slotNum(rk),tc=full.indexOf(col);
     if(mode==="values"){if(c.disp!==undefined&&isFml(c.t))return Object.assign({},c,{t:String(c.disp),v:undefined});return c}
     if(c.fml&&TEXTY.includes(col.type))return Object.assign({},c,{t:r1c1ToA1(c.fml,tn,tc)});
     if(c.rn!=null&&c.ci!=null)return shiftCell(c,tn-c.rn,tc-c.ci);return c};
-  const apply=(r,col,c,rk)=>applyCell(r,col,prep(c,rk,col),mode,b);
+  const apply=(r,col,c,rk)=>{applyCell(r,col,prep(c,rk,col),mode,b);now.add(r.id+"|"+col.key)};
   let first=null,last=null,n=0;
   if(cells.length===1&&cells[0].length===1&&R.n>1){
     for(const rk of R.rows){const r=rowById(rk);if(!r)continue;R.cols.forEach(col=>{apply(r,col,cells[0][0],rk);n++})}
     first=R.rows[0];last=R.rows[R.rows.length-1];
     S.cs.a={rk:first,ck:R.cols[0].key};S.cs.f={rk:last,ck:R.cols[R.cols.length-1].key};
+  }else if(how!=="flow"){
+    const rk0=R.sl[R.r0],sr=rowById(rk0),d0=sr?sr.d:+rk0.slice(1),nd=daysIn(S.ym),vis=new Set(R.sl),flt=Object.keys(activeFilters(b.code)).length>0;
+    const cutIds=new Set(clip&&clip.cut?clip.cut.cells.map(x=>x[0]):[]),groups=[],put=[];
+    if(how==="day")cells.forEach((line,i)=>{const sd=clip.days[i],d=d0+sd-clip.days[0];let g=groups.find(x=>x.d===d);if(!g)groups.push(g={d,lines:[],whole:clip.full[sd]});g.lines.push(line)});
+    else groups.push({d:d0,lines:cells,whole:!!clip&&clip.days.every(d=>clip.full[d])});
+    /* rows first, so row numbers are final before formulas are moved */
+    groups.forEach((g,gi)=>{if(g.d>nd){left+=g.lines.length;return}
+      const day=rs.filter(r=>r.d===g.d&&(!flt||vis.has(r.id))),st=gi===0&&sr?day.indexOf(sr):0,had=Math.max(1,day.length);
+      while(day.length<st+g.lines.length){const nr={id:rid(),d:g.d},li=rs.map(x=>x.d).lastIndexOf(g.d);rs.splice(li<0?rs.length:li+1,0,nr);day.push(nr)}
+      added+=Math.max(0,day.length-had);
+      /* a date copied with all its rows: empty rows left over on the target date go away; rows with content always stay */
+      if(g.whole&&cells.length>1&&st===0&&!flt&&!day.some(r=>r.mg&&Object.keys(r.mg).length))
+        day.slice(g.lines.length).forEach(r=>{if(rowBlank(r)&&!cutIds.has(r.id)){rs.splice(rs.indexOf(r),1);removed++}});
+      g.lines.forEach((line,j)=>put.push([line,day[st+j]]))});
+    layoutOf(b,rs).lay.forEach(L=>(L.items||[]).forEach(x=>{if(x.r)num.set(x.r.id,x.num)}));
+    put.forEach(([line,r])=>{if(!first)first=r.id;last=r.id;line.forEach((c,j)=>{const col=cols[R.c0+j];if(col){apply(r,col,c,r.id);n++}})});
+    const w=Math.max(...cells.map(l=>l.length));
+    S.cs.a={rk:first,ck:cols[R.c0].key};S.cs.f={rk:last,ck:cols[Math.min(cols.length-1,R.c0+w-1)].key};
   }else{
     let i=R.r0;const sl=R.sl;
     for(const line of cells){if(i>=sl.length)break;const rk=sl[i];let r=rowById(rk),made=false;
@@ -2300,12 +2344,11 @@ function pasteGrid(cells,mode){if(!canWrite())return;
     S.cs.a={rk:first,ck:cols[R.c0].key};S.cs.f={rk:last,ck:cols[Math.min(cols.length-1,R.c0+w-1)].key};
   }
   /* a cut is finished by its paste: empty the source cells that were not just pasted over, then forget the clip */
-  const cutc=S.gclip&&S.gclip.cells===cells&&S.gclip.cut;
-  if(cutc){const src=((S.data[cutc.ym]||{})[cutc.code]||[]),sb=byCode(cutc.code),scols=sb?colsOf(sb):[],now=new Set();
-    if(cutc.ym===S.ym&&cutc.code===b.code){const R2=rect();if(R2)for(const rk of R2.rows){const r=rowById(rk);if(r)R2.cols.forEach(col=>now.add(r.id+"|"+col.key))}}
+  const cutc=clip&&!left&&clip.cut; /* rows that did not fit keep their source */
+  if(cutc){const src=((S.data[cutc.ym]||{})[cutc.code]||[]),sb=byCode(cutc.code),scols=sb?colsOf(sb):[];
     cutc.cells.forEach(([id,k])=>{if(now.has(id+"|"+k))return;const r=src.find(x=>x.id===id),col=scols.find(x=>x.key===k);if(r&&col)clearCell(r,col)});
     S.gclip=null;document.querySelectorAll(".sheet .cclip").forEach(x=>x.classList.remove("cclip"));if(cutc.ym!==S.ym)touch(cutc.ym)}
-  touch();render();toast(`${n} sel ditempel${mode==="values"?" (hanya nilai)":mode==="format"?" (hanya format)":""}`,"Urungkan",undo);
+  touch();render();toast(`${n} sel ditempel${mode==="values"?" (hanya nilai)":mode==="format"?" (hanya format)":""}${added?` · ${added} baris ditambah`:""}${removed?` · ${removed} baris kosong dihapus`:""}${left?` · ${left} baris tidak ditempel karena melewati akhir bulan`:""}`,"Urungkan",undo);
 }
 function clipOwner(){if(!gridActive()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".sheet tbody td")))return false;const a=document.activeElement,R=rect();if(!R)return false;
   if(isText(a)&&a.selectionStart!==a.selectionEnd&&!S.fresh&&R.n===1)return false;return true}
