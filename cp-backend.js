@@ -43,7 +43,12 @@
     promptLogin();
     if (!staleWarned) { staleWarned = true; toastMsg("Sesi login perlu diperbarui. Perubahanmu aman di perangkat ini dan terkirim setelah kamu klik Masuk dengan Google.", 9000); }
   }
+  /* versi Code.gs yang benar-benar aktif dibaca dari setiap jawaban "list". Bila masih lama (belum di-deploy sebagai
+     New version), datanya tidak dipakai dan tidak ada yang dikirim: server lama bisa menjawab kosong atau menulis baris ganda */
+  const NEED_SV = 44; let srvOk = null;
+  const oldSrv = () => mkErr("server_old", "Server belum diperbarui (Code.gs belum di-deploy sebagai New version), jadi data belum dimuat. Hubungi pengelola dashboard.");
   async function api(action, body, token) {
+    if ((action === "set" || action === "patch" || action === "delete") && !srvOk) throw srvOk === false ? oldSrv() : mkErr("unavailable", "Data server belum selesai dibaca");
     if (!API) throw mkErr("not_configured", "Alamat server (API_URL) belum diisi di config.js");
     let r, j;
     try {
@@ -54,6 +59,7 @@
       if (!token && (j.code === "auth_expired" || j.code === "auth_required") && auth) markStale();
       throw mkErr(j.code || "error", j.message);
     }
+    if (action === "list") { srvOk = Number(j.sv) >= NEED_SV; if (!srvOk) throw oldSrv(); }
     return j;
   }
 

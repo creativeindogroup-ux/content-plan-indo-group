@@ -1141,7 +1141,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=43; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=44; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1605,7 +1605,7 @@ setInterval(ringBell,300000);
 /* dropdown lists: every list can grow from the table or from Pengaturan */
 function listRef(k){if(S.lists[k])return S.lists[k];const [t,c]=k.split(":");const b=byCode(c);if(!b)return null;if(t==="tal")return b.talents;if(t==="pic")return b.pics;return null}
 function getList(k){if(k==="brand")return S.brands.map(x=>x.name);if(k.startsWith("mot:")){const b=byCode(k.slice(4));return b?(b.motifLib||[]).map(m=>m.name):[]}return listRef(k)||[]}
-function labelOf(k){if(LIST_LABEL[k])return LIST_LABEL[k];if(k.startsWith("cx:")){const [,c,key]=k.split(":");const b=byCode(c),col=b&&(S.cols[c]||[]).find(x=>x.key===key);return (col?col.label:key)+(b?" · "+b.name:"")}if(k==="brand")return "brand";const [t,c]=k.split(":");const b=byCode(c);return ({tal:"talent",pic:"PIC",mot:"motif"}[t]||t)+(b?" "+b.name:"")}
+function labelOf(k){if(LIST_LABEL[k])return LIST_LABEL[k];if(k.startsWith("cx:")){const [,c,key]=k.split(":");const b=byCode(c),col=b&&colsOf(b).find(x=>x.key===key);return (col?col.label:key)+(b?" · "+b.name:"")}if(k==="brand")return "brand";const [t,c]=k.split(":");const b=byCode(c);return ({tal:"talent",pic:"PIC",mot:"motif"}[t]||t)+(b?" "+b.name:"")}
 function addToList(k,v){
   if(k==="brand"){const name=v.toUpperCase();if(!S.brands.some(b=>b.name===name)){const code="B"+Date.now().toString(36).toUpperCase();setTimeout(()=>{if(S.tpl){applyTemplate(code);toast("Brand "+name+" memakai template format tabel dari "+S.tpl.from)}},0);S.brands.push({code,name,abbr:name.replace(/^BATIK\s*/,"").slice(0,3),color:SWATCH[S.brands.length%SWATCH.length],pics:[],talents:[],total:0,done:0,pending:0,pil:S.lists["pil:tt"].map(()=>0),motifs:[]})}renderNav();return name}
   if(k.startsWith("mot:")){const b=byCode(k.slice(4));if(b){b.motifLib=b.motifLib||[];if(!b.motifLib.some(m=>m.name.toLowerCase()===v.toLowerCase()))b.motifLib.push({name:v,ih:"",lv:"",af:""})}return v}
@@ -1649,7 +1649,11 @@ const BASE_TT=[["TGL","tgl","tgl"],["HARI","hari","hari"],["SLOT","slot","dropdo
 const BASE_IG=[["Tanggal","tgl","tgl"],["Hari","hari","hari"],["Minggu","week","dropdown","minggu"],["Brand","brand","brand"],["Slot","slot","dropdown","slot"],["Jam Tayang","jam","time"],["Tipe","tipe","dropdown","tipe"],["Format","format","dropdown","format"],["Pilar","pil","dropdown","pil:ig"],["PIC","pic","dropdown","pic:@"],["Product ID","pid","text"],["Motif","mot","motif"],["Referensi Konten (opsional)","ref","link"],["Ide / Konsep","ide","long"],["Script (Hook · Body · CTA)","scr","long"],["Hook (Opsional)","hook","text"],["Judul","judul","text"],["CTA (Opsional)","cta","text"],["Hashtag","tag","text"],["IG","c_ig","check"],["TikTok","c_tt","check"],["YouTube","c_yt","check"],["Status Upload","st","dropdown","st:ig"],["Link Konten","link","link"],["Catatan","note","long"]];
 const mkCol=a=>({key:a[1],label:a[0],type:a[2],list:a[3]||""});
 S.cols={};S.frz={};
-function colsOf(b){return S.cols[b.code]||(S.cols[b.code]=(b.ig?BASE_IG:BASE_TT).map(mkCol))}
+/* a table without its own layout shows the built-in columns. Looking at it never writes to the settings: the built-in copy is
+   kept apart (DEFC) and becomes a real layout only after somebody changed it (colsNow) */
+let DEFC={};
+function colsOf(b){if(S.cols[b.code])return S.cols[b.code];if(!DEFC[b.code]){const a=(b.ig?BASE_IG:BASE_TT).map(mkCol);DEFC[b.code]={a,raw:JSON.stringify(a)}}return DEFC[b.code].a}
+function colsNow(){for(const c of Object.keys(DEFC)){const x=DEFC[c];if(S.cols[c])delete DEFC[c];else if(JSON.stringify(x.a)!==x.raw){S.cols[c]=x.a;delete DEFC[c]}}return S.cols}
 function colList(col,b){return String(col.list||"").replace("@",b.code)}
 function colLabel(key){const b=byCode(S.view);const c=b&&colsOf(b).find(x=>x.key===key);return c?c.label:key}
 const COLS_TT=BASE_TT.map(a=>[a[0],a[1]]),COLS_IG=BASE_IG.map(a=>[a[0],a[1]]);
@@ -2165,7 +2169,7 @@ function formBox(title,html,ok){return new Promise(res=>{const sc=document.creat
 
 /* ---- undo ---- */
 S.undo=[]; S.redo=[]; S.guideOpen=false; S.gclip=null;
-const snapOf=ym=>({ym,snap:JSON.stringify(S.data[ym]||{}),cols:JSON.stringify(S.cols),meta:JSON.stringify(S.meta[ym]||{}),cf:JSON.stringify(S.cf||{}),frzR:JSON.stringify(S.frzR||{}),frz:JSON.stringify(S.frz||{}),lists:JSON.stringify(S.lists),bc:JSON.stringify(all().map(b=>[b.code,b.color,!!b.thOn]))});
+const snapOf=ym=>({ym,snap:JSON.stringify(S.data[ym]||{}),cols:JSON.stringify(colsNow()),meta:JSON.stringify(S.meta[ym]||{}),cf:JSON.stringify(S.cf||{}),frzR:JSON.stringify(S.frzR||{}),frz:JSON.stringify(S.frz||{}),lists:JSON.stringify(S.lists),bc:JSON.stringify(all().map(b=>[b.code,b.color,!!b.thOn]))});
 /* undo/redo like Google Sheets: only the cells MY action changed are put back, on top of the current data,
    so other people's edits (any brand) and other brands are never reverted. Each entry keeps the state just before
    the action and the state right after it (taken once the action has finished). */
@@ -2175,12 +2179,12 @@ function applyDelta(ym,F,T){const P=s=>s?JSON.parse(s):null,J=JSON.stringify;
   new Set([...Object.keys(fr),...Object.keys(tr)]).forEach(code=>{const a=fr[code]||[],b=tr[code]||[];if(J(a)===J(b))return;const ops=diffOps({rows:a},{rows:b});if(ops.length)m[code]=applyOps({rows:m[code]||[]},ops,{}).rows});
   const fm=P(F.meta)||{},tm=P(T.meta)||{},mm=S.meta[ym]||(S.meta[ym]={});
   new Set([...Object.keys(fm),...Object.keys(tm)]).forEach(code=>{const ops=diffPaths(fm[code]||{},tm[code]||{});if(ops.length)mm[code]=applyPaths(mm[code]||{},ops)});
-  ["cols","cf","frzR","frz"].forEach(k=>{if(F[k]==null||T[k]==null)return;const ops=diffPaths(P(F[k]),P(T[k]));if(ops.length)S[k]=applyPaths(S[k],ops)});
+  colsNow();["cols","cf","frzR","frz"].forEach(k=>{if(F[k]==null||T[k]==null)return;const ops=diffPaths(P(F[k]),P(T[k]));if(ops.length)S[k]=applyPaths(S[k],ops)});
   if(F.lists!=null&&T.lists!=null){const ops=diffPaths(P(F.lists),P(T.lists));if(ops.length){const nl=applyPaths(S.lists,ops);Object.keys(S.lists).forEach(k=>{if(!(k in nl))delete S.lists[k]});Object.keys(nl).forEach(k=>{const l=S.lists[k];if(Array.isArray(l)&&Array.isArray(nl[k]))l.splice(0,l.length,...nl[k]);else S.lists[k]=nl[k]})}}
   if(F.bc&&T.bc){const fa=new Map(P(F.bc).map(x=>[x[0],x]));P(T.bc).forEach(x=>{const f=fa.get(x[0]);if(f&&J(f)!==J(x)){const b=byCode(x[0]);if(b){b.color=x[1];b.thOn=x[2]}}})}}
 function stepUndo(u,back){if(!u.after)u.after=snapOf(u.ym);if(u.ym!==S.ym){S.ym=u.ym;subMonth(S.ym)}
   if(back)applyDelta(u.ym,u.after,u);else applyDelta(u.ym,u,u.after);S.gcache={};S.grid=null;touch(u.ym);render();maybeSaveSettings()}
-function restoreSnap(u){S.data[u.ym]=JSON.parse(u.snap);if(u.cols)S.cols=JSON.parse(u.cols);if(u.meta)S.meta[u.ym]=JSON.parse(u.meta);if(u.cf)S.cf=JSON.parse(u.cf);if(u.frzR)S.frzR=JSON.parse(u.frzR);if(u.frz)S.frz=JSON.parse(u.frz);if(u.lists)Object.assign(S.lists,JSON.parse(u.lists));if(u.bc)JSON.parse(u.bc).forEach(([c,col,th])=>{const b=byCode(c);if(b){b.color=col;b.thOn=th}});if(u.ym!==S.ym){S.ym=u.ym;subMonth(S.ym)}touch();render()}
+function restoreSnap(u){S.data[u.ym]=JSON.parse(u.snap);if(u.cols){S.cols=JSON.parse(u.cols);DEFC={}}if(u.meta)S.meta[u.ym]=JSON.parse(u.meta);if(u.cf)S.cf=JSON.parse(u.cf);if(u.frzR)S.frzR=JSON.parse(u.frzR);if(u.frz)S.frz=JSON.parse(u.frz);if(u.lists)Object.assign(S.lists,JSON.parse(u.lists));if(u.bc)JSON.parse(u.bc).forEach(([c,col,th])=>{const b=byCode(c);if(b){b.color=col;b.thOn=th}});if(u.ym!==S.ym){S.ym=u.ym;subMonth(S.ym)}touch();render()}
 function undo(){if(!canWrite())return;const u=S.undo.pop();if(!u){toast("Tidak ada perubahan yang bisa diurungkan");return}stepUndo(u,true);S.redo.push(u);toast("Perubahan terakhir diurungkan","Ulangi",redo)}
 function redo(){if(!canWrite())return;const u=S.redo.pop();if(!u){toast("Tidak ada perubahan yang bisa diulangi");return}stepUndo(u,false);S.undo.push(u);toast("Perubahan diulangi")}
 
@@ -2722,7 +2726,7 @@ async function deleteCol(keys){if(!canWrite())return;const b=curB(),cols=colsOf(
 function missingBase(b){const keys=new Set(colsOf(b).map(c=>c.key));return (b.ig?BASE_IG:BASE_TT).filter(a=>!keys.has(a[1]))}
 function restoreBase(){if(!canWrite())return;const b=curB(),cols=colsOf(b),miss=missingBase(b);if(!miss.length)return;pushUndo(true);const base=(b.ig?BASE_IG:BASE_TT).map(a=>a[1]);
   miss.forEach(a=>{const bi=base.indexOf(a[1]);let at=cols.length;for(let k=bi-1;k>=0;k--){const j=cols.findIndex(c=>c.key===base[k]);if(j>=0){at=j+1;break}}cols.splice(at,0,mkCol(a))});touch();render();toast(miss.length+" kolom bawaan dikembalikan")}
-async function resetCols(){if(!canWrite())return;const b=curB();if(!(await confirmBox("Kembalikan susunan kolom awal?","Nama, urutan dan jenis kolom "+b.name+" kembali seperti Google Sheets. Kolom tambahan disembunyikan, isinya tetap tersimpan.","Kembalikan")))return;pushUndo(true);delete S.cols[b.code];touch();render()}
+async function resetCols(){if(!canWrite())return;const b=curB();if(!(await confirmBox("Kembalikan susunan kolom awal?","Nama, urutan dan jenis kolom "+b.name+" kembali seperti Google Sheets. Kolom tambahan disembunyikan, isinya tetap tersimpan.","Kembalikan")))return;pushUndo(true);delete S.cols[b.code];delete DEFC[b.code];touch();render()}
 
 /* ---- cell link & note ---- */
 async function cellLink(){if(!canWrite())return;const R=rect();if(!R)return;const r=rowById(S.cs.f.rk);if(!r){toast("Isi kontennya dulu, lalu sisipkan link");return}const k=S.cs.f.ck;
@@ -3669,7 +3673,8 @@ function groupDocs(ym){const out={};for(const [code,rows] of Object.entries(S.da
    If someone else changed the same week while this device was offline, the user picks: merge per row, mine, or theirs. ---- */
 let persistT=null,persisting=false,retryT=null,retryN=0;
 S.pend={};S.srv={};S.pendSet=null;
-const JK="cpig-simpan-",JSET="cpig-pend-settings",JTY="cpig-typing";
+/* JSET: unsent settings of this version. OLDSET: those of older versions (and their held copy): never sent, never deleted */
+const JK="cpig-simpan-",JSET="cpig-setelan",OLDSET="cpig-pend-settings",JTY="cpig-typing";
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(_){}};
 const jclone=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const tmo=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej({code:"timeout",message:"Koneksi terputus"}),ms))]);
@@ -3752,7 +3757,7 @@ function applyPaths(doc,ops){doc=JSON.parse(JSON.stringify(doc||{}));
   return doc}
 async function patchSettings(ops){const ref=DB.db.doc("config/settings");
   if(ref.patch&&!S.noPatch){try{return await tmo(ref.patch(ops,{kind:"obj"}),20000)}catch(e){if(!(e&&e.code==="bad_request"))throw e;S.noPatch=true}}
-  const s=await tmo(ref.get(),20000),cur=setDoc(s);if(!cur&&srvSetRaw)throw {code:"unavailable",message:"Pengaturan di server tidak terbaca"};
+  const s=await tmo(ref.get(),20000),cur=setDoc(s);if(srvSetRaw?!setFull(cur):!!cur)throw {code:"unavailable",message:"Pengaturan di server tidak terbaca"};
   const fin=applyPaths(cur||{},ops),why=cur?setRisk(cur,fin):"";if(why)throw {code:"settings_guard",message:why};await tmo(ref.set(fin),20000);return fin}
 /* send one doc's changed cells; the server answers with its merged version */
 async function patchDoc(ym,id,ops,hdr){const ref=DB.db.doc(`months/${ym}/tabs/${id}`);
@@ -3799,7 +3804,7 @@ const ownOf=(T,id)=>(r,f,v)=>{const a=T&&T[id]&&T[id][r+"|"+f];return !!a&&a.inc
 const JHELD="cpig-ditahan-";let heldN=0;
 function holdOps(x,n){try{localStorage.setItem(JHELD+Date.now()+"-"+(++heldN),JSON.stringify(Object.assign({at:new Date().toISOString()},x)))}catch(_){return false}
   S.heldHide=false;setTimeout(()=>toast(`${n} isian ditahan karena sudah diubah orang lain. Isi terbaru di server yang dipakai`),500);return true}
-function heldKeys(){try{return Object.keys(localStorage).filter(k=>/^cpig-pend-\d{4}-\d{2}$/.test(k)||k.startsWith(JHELD)||k===JSET+"-ditahan").sort()}catch(_){return []}}
+function heldKeys(){try{return Object.keys(localStorage).filter(k=>/^cpig-pend-\d{4}-\d{2}$/.test(k)||k.startsWith(JHELD)||k.startsWith(OLDSET)||k.startsWith(JSET+"-ditahan")).sort()}catch(_){return []}}
 function heldBar(){if(S.ro||S.heldHide)return "";const n=heldKeys().length;return n?`<div class="robar heldbar" role="status"><b>Ada isian yang ditahan di perangkat ini</b><span>Isian lama ini tidak dikirim otomatis supaya tidak menimpa data tim. Jangan hapus data browser. Simpan salinannya, lalu kirim ke pengelola dashboard untuk diperiksa.</span><button class="btn sm" data-heldsave>Simpan salinan</button><button class="btn sm" data-heldhide>Sembunyikan</button></div>`:""}
 document.addEventListener("click",async e=>{if(e.target.closest("[data-heldhide]")){S.heldHide=true;render();return}
   if(!e.target.closest("[data-heldsave]"))return;const isi={};heldKeys().forEach(k=>{isi[k]=lsGet(k,"")});
@@ -3854,6 +3859,7 @@ async function persistMonth(ym){
     if(c==="invalid_argument"&&S.roUnknown){S.ro=true;delete S.pend[ym];lsDel(JK+ym);catchUp(ym);applyRO();render();setSync("bad","Baca saja");toast("Akun Anda hanya bisa membaca content plan ini");return}
     p.failed=true;jSave(ym);
     if(c==="update_required"){setSync("bad","Muat ulang dashboard · perubahan aman di perangkat");toast((e&&e.message)||"Dashboard ini perlu dimuat ulang","Muat ulang",()=>location.reload());schedRetry(60000);return}
+    if(c==="server_old"){setSync("bad","Server belum diperbarui · perubahan aman di perangkat");schedRetry(60000);return}
     if(c==="held_full"){setSync("bad","Penyimpanan perangkat penuh");toast("Penyimpanan di perangkat ini penuh. Jangan tutup dashboard dan hubungi pengelola");schedRetry(60000);return}
     if(c==="invalid_argument"||c==="quota_exceeded"){setSync("bad","Gagal menyimpan · aman di perangkat");toast(dbErr(e),"Coba lagi",()=>persistMonth(ym));return}
     setSync("bad",offlineMsg());schedRetry();
@@ -3866,7 +3872,7 @@ async function persistMonth(ym){
 S.jr={};
 function restoreJournals(){if(S.ro)return;S.jRestored=true;let ks=[];try{ks=Object.keys(localStorage).filter(k=>k.startsWith(JK))}catch(_){}
   ks.forEach(k=>{try{const ym=k.slice(JK.length),j=JSON.parse(localStorage.getItem(k));if(/^\d{4}-\d{2}$/.test(ym)&&j&&j.f===2&&isPlain(j.docs)&&!S.pend[ym])S.jr[ym]=j}catch(_){}});
-  try{const s=JSON.parse(lsGet(JSET,"null"));if(s&&s.data){if(baseOk(s))S.pendSet=Object.assign(s,{failed:true});else{lsDel(JSET);holdSettings(s,"sisa dari saat server tidak bisa dihubungi")}}}catch(_){}
+  try{const s=JSON.parse(lsGet(JSET,"null"));if(s&&s.data){if(baseOk(s))S.pendSet=Object.assign(s,{failed:true});else{S.pendSet=s;holdSettings(s,"sisa dari saat server tidak bisa dihubungi")}}}catch(_){}
   if(pendCount())setSync("wait",pendCount()+" perubahan dari kunjungan sebelumnya · mengirim…");
   if(S.settingsReady)kickJournals()}
 function applyJournal(ym){const j=S.jr[ym];if(!j||S.ro||!S.data[ym]||!S.srv[ym])return false;
@@ -3939,7 +3945,7 @@ async function migrateLegacy(ym){
 function settingsObj(){return {brands:S.brands.map(b=>({code:b.code,name:b.name,abbr:b.abbr,color:b.color,pics:b.pics||[],talents:b.talents||[],motifLib:b.motifLib||[],logo:b.logo||null,thOn:!!b.thOn})),
   channels:S.channels.map(c=>({code:c.code,name:c.name,abbr:c.abbr,sub:c.sub,color:c.color,pics:c.pics||[],logo:c.logo||null,thOn:!!c.thOn})),
   lists:S.lists,listDel:S.listDel,oldSheets:S.oldSheets,theme:S.theme,stripe:S.stripe,optColor:S.optColor,campaigns:S.campaigns,promo:S.promo,sideColor:S.sideColor,accent:S.accent,sideCustom:!!S.sideCustom,accentCustom:!!S.accentCustom,
-  logo:S.logo||null,colW:S.colW,font:S.font,sheet:S.sheet,migrated:S.migrated||{},cols:S.cols,sharedFilters:S.sharedFilters,frz:S.frz,frzR:S.frzR,cf:S.cf,tpl:S.tpl,theme2:true,theme3:true,aiTone:S.aiTone}}
+  logo:S.logo||null,colW:S.colW,font:S.font,sheet:S.sheet,migrated:S.migrated||{},cols:colsNow(),sharedFilters:S.sharedFilters,frz:S.frz,frzR:S.frzR,cf:S.cf,tpl:S.tpl,theme2:true,theme3:true,aiTone:S.aiTone}}
 let lastSettings="",setT=null;
 /* a change that would wipe many settings at once (same rules as guardSettings_ in Code.gs: keep both in step). Returns the reason, or "" */
 function setRisk(cur,next){const B=o=>Array.isArray(o&&o.brands)?o.brands:[],C=o=>Array.isArray(o&&o.channels)?o.channels:[];
@@ -3950,8 +3956,8 @@ function setRisk(cur,next){const B=o=>Array.isArray(o&&o.brands)?o.brands:[],C=o
   const cn=isPlain(next&&next.cols)?next.cols:{},lostC=Object.keys(isPlain(cur&&cur.cols)?cur.cols:{}).filter(k=>!cn[k]).length;if(lostC>=3)return "susunan kolom "+lostC+" tabel terhapus sekaligus";
   return ""}
 /* unsafe unsent settings are never sent; a copy stays on this device (key …-ditahan) and the server's settings are shown */
-function holdSettings(ps,why){clearTimeout(setT);if(ps)lsSet(JSET+"-ditahan",JSON.stringify({at:new Date().toISOString(),why,pend:ps}));
-  if(S.pendSet===ps){S.pendSet=null;lsDel(JSET);syncIdle()}
+function holdSettings(ps,why){clearTimeout(setT);let kept=!ps;if(ps){const k=JSET+"-ditahan-"+Date.now()+"-"+(++heldN),v=JSON.stringify({at:new Date().toISOString(),why,pend:ps});lsSet(k,v);kept=lsGet(k,"")===v;S.heldHide=false}
+  if(S.pendSet===ps){S.pendSet=null;if(kept)lsDel(JSET);syncIdle()}
   if(S.setLoaded&&srvSetRaw){applySettings(JSON.parse(srvSetRaw));lastSettings=JSON.stringify(settingsObj());if(sheetBusy())S.needRender=true;else render()}
   setTimeout(()=>toast("Perubahan pengaturan ditahan demi keamanan: "+why+". Pengaturan di server tidak berubah."),600)}
 function applySettings(d){
@@ -3966,7 +3972,7 @@ function applySettings(d){
   if(d.stripe&&typeof d.stripe==="object")S.stripe=JSON.parse(JSON.stringify(d.stripe));
   if(Array.isArray(d.campaigns))S.campaigns=d.campaigns;
   if(d.colW)S.colW=Object.assign({tt:{},ig:{}},d.colW);
-  if(d.cols&&typeof d.cols==="object")S.cols=JSON.parse(JSON.stringify(d.cols));
+  if(d.cols&&typeof d.cols==="object"){S.cols=JSON.parse(JSON.stringify(d.cols));DEFC={}}
   if(d.sharedFilters&&typeof d.sharedFilters==="object")S.sharedFilters=JSON.parse(JSON.stringify(d.sharedFilters));
   ["promo","sideColor","accent","sideCustom","accentCustom","logo","font","migrated"].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});
   if(!d.theme3){S.sideCustom=false;S.accentCustom=false;S.sideColor="#FFFFFF";S.accent="#5B6BD6"} /* the Soft slate look replaces old custom colors once */
@@ -4005,7 +4011,7 @@ async function persistSettings(){const ps=S.pendSet;if(!ps||setBusyS||!DB.db||!S
   if(navigator.onLine===false){ps.failed=true;lsSet(JSET,JSON.stringify(ps));setSync("bad",offlineMsg());schedRetry();return}
   setBusyS=true;const j=ps.data;
   try{let base={};try{base=JSON.parse(ps.baseObj||"{}")}catch(_){}
-    const ops=diffPaths(base,JSON.parse(j));
+    const ops=diffPaths(srvSetRaw?base:{},JSON.parse(j));
     if(ops.length&&srvSetRaw){const cur=JSON.parse(srvSetRaw),why=setRisk(cur,applyPaths(cur,ops));if(why){holdSettings(ps,why);return}}
     const fin=ops.length?await patchSettings(ops):null;
     retryN=0;
@@ -4016,6 +4022,8 @@ async function persistSettings(){const ps=S.pendSet;if(!ps||setBusyS||!DB.db||!S
     syncIdle();
   }catch(e){ps.failed=true;lsSet(JSET,JSON.stringify(ps));const c=e&&e.code;
     if(c==="settings_guard")holdSettings(ps,(e&&e.message)||"ditolak pengaman server");
+    else if(c==="update_required"){setSync("bad","Muat ulang dashboard · perubahan aman di perangkat");toast((e&&e.message)||"Dashboard ini perlu dimuat ulang","Muat ulang",()=>location.reload());schedRetry(60000)}
+    else if(c==="server_old"){setSync("bad","Server belum diperbarui · perubahan aman di perangkat");schedRetry(60000)}
     else if(c==="invalid_argument"||c==="quota_exceeded"){setSync("bad","Pengaturan gagal disimpan · aman di perangkat");toast("Pengaturan gagal disimpan: "+dbErr(e),"Coba lagi",persistSettings)}
     else{setSync("bad",offlineMsg());schedRetry()}}
   finally{setBusyS=false}}
@@ -4195,6 +4203,12 @@ window.addEventListener("hashchange",()=>{const v=viewFromHash();if(v!==S.view){
    - once loaded, a missing answer is ignored. ---- */
 let setGen=0,setRetryN=0,setAsked=false;
 const setDoc=s=>{const d=s&&s.exists?s.data():null;return isPlain(d)&&Object.keys(d).length?d:null};
+/* complete settings always have the brand list */
+const setFull=d=>!!d&&Array.isArray(d.brands)&&d.brands.length>0;
+const setPart={code:"unavailable",message:"Pengaturan di server tidak lengkap, jadi dashboard belum dibuka supaya tidak ada yang tertimpa. Hubungi pengelola dashboard."};
+/* no settings at all: defaults are allowed only when there is no content either */
+async function anyContent(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),yms=new Set([S.ym,...[-1,0,1].map(k=>{const d=new Date(y,m+k,1);return d.getFullYear()+"-"+pad2(d.getMonth()+1)})]);
+  for(const ym of yms){const q=await tmo(DB.db.collection(`months/${ym}/tabs`).get(),20000);if(q.docs.length)return true}return false}
 function subSettings(){const gen=++setGen;if(S.setUnsub){try{S.setUnsub()}catch(_){}S.setUnsub=null}
   const un=DB.db.doc("config/settings").onSnapshot(s=>{if(gen===setGen)gotSettings(setDoc(s),gen)},e=>{if(gen===setGen)settingsFail(e)});
   if(gen===setGen)S.setUnsub=typeof un==="function"?un:null}
@@ -4202,9 +4216,11 @@ function settingsFail(e){const gen=++setGen; /* this subscription may be dead: s
   if(!S.settingsReady){S.setErr=true;S.err=dbErr(e)+" Mencoba lagi otomatis…";setSync("bad","Pengaturan belum bisa dimuat");render()}
   setTimeout(()=>{if(gen===setGen)subSettings()},Math.min(30000,4000*Math.pow(1.6,setRetryN++)))}
 async function gotSettings(d,gen){
+  if(d&&!setFull(d)){if(!S.settingsReady)settingsFail(setPart);return}
   if(!d){if(S.settingsReady||setAsked)return;setAsked=true;await new Promise(r=>setTimeout(r,1200));
-    let s;try{s=await tmo(DB.db.doc("config/settings").get(),20000)}catch(e){setAsked=false;if(gen===setGen&&!S.settingsReady)settingsFail(e);return}
+    let s,used=false;try{s=await tmo(DB.db.doc("config/settings").get(),20000);if(!setDoc(s))used=await anyContent()}catch(e){setAsked=false;if(gen===setGen&&!S.settingsReady)settingsFail(e);return}
     setAsked=false;if(gen!==setGen||S.settingsReady)return;d=setDoc(s);
+    if(d&&!setFull(d)||!d&&used){settingsFail(setPart);return}
     if(!d&&s&&s.exists&&!isPlain(s.data())){settingsFail({code:"unavailable",message:"Pengaturan di server tidak terbaca"});return}}
   setRetryN=0;srvSetRaw=d?JSON.stringify(d):"";if(S.setErr){S.setErr=false;S.err="";setSync("wait","Memuat…")}
   if(S.settingsReady&&S.pendSet){if(!setBusyS)setTimeout(persistSettings,300);return} /* my unsent settings win until sent */
