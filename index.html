@@ -1097,6 +1097,12 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   .toast{width:max-content;max-width:calc(100% - 28px);border-radius:16px}
   .hbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.sheet-wrap{max-height:calc((100vh - 170px) / var(--z,1))}
 }
+/* ==== table zoom buttons (phones / tablets) ==== */
+#tz{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:35;display:flex;align-items:center;border-radius:16px;overflow:hidden;background:color-mix(in srgb,var(--raised) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 8px 24px -6px rgba(0,0,0,.35);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#tz[hidden]{display:none}#tz button{border:0;background:transparent;color:var(--ink);min-width:46px;height:46px;padding:0;font-size:22px;font-weight:500;line-height:1}
+#tz button:nth-child(2){font-size:13px;font-weight:600;min-width:54px;border-inline:1px solid var(--line);font-variant-numeric:tabular-nums}
+#tz button:active{background:var(--accent-soft)}#tz button:disabled{opacity:.35}
+@media (max-width:860px){#tz{bottom:calc(106px + env(safe-area-inset-bottom,0px))}}
 /* ==== freeze line ==== */
 .sheet-wrap.fzhot{--frz:var(--accent)}.sheet-wrap.fzhot tbody,.sheet-wrap.fzhot tbody *,body.fzdrag,body.fzdrag *{cursor:ew-resize!important}body.fzdrag{user-select:none;-webkit-user-select:none}
 .fzline{position:fixed;z-index:80;width:4px;margin-left:-3px;background:var(--accent);border-radius:3px;pointer-events:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}.fzline[hidden]{display:none}
@@ -1253,6 +1259,13 @@ document.addEventListener("click",e=>{if(!S.isOwner)return;const p=e.target.clos
   const x=e.target.closest("[data-themex]");if(x){const t=Object.assign({},S.theme);delete t[x.dataset.themex];S.theme=t;applyColors();render()}});
 /* phones and narrow windows: the menu is a bar at the bottom */
 const PHQ=window.matchMedia("(max-width:860px)"),isPh=()=>PHQ.matches;
+/* phones and tablets zoom only the content plan table (pinch, or the - / + buttons), remembered on this device; a PC zooms the page */
+const TZQ=window.matchMedia("(max-width:860px),(pointer:coarse)"),isTz=()=>TZQ.matches;
+S.tz=(()=>{try{const v=parseFloat(localStorage.getItem("cpig-tz"));return v>=.08&&v<=2?v:1}catch(_){return 1}})();S.tzp=null;S.tzNext=0;
+/* the table's own zoom (Muat layar, or S.tz): sizes read inside the table x this = sizes in its frame. Not measured, because browsers report zoomed boxes differently. */
+const tabZ=w=>{const t=w&&w.querySelector("table.sheet");return t&&parseFloat(t.style.zoom)||1};
+const tzMin=(w,t)=>Math.min(1,Math.max(.08,Math.floor((w.clientWidth-2)/t.offsetWidth*1e4)/1e4));
+const tzShown=(w,t)=>!isTz()?1:S.tz<.4?Math.max(S.tz,tzMin(w,t)):S.tz;
 const calm=()=>window.matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* the glass highlight behind the open menu item; it slides because the menu itself is only rebuilt when its content changes */
 function movePill(){const nav=document.getElementById("nav"),p=nav&&nav._pill;if(!p)return;const c=nav.querySelector('[aria-current="page"]');
@@ -1791,7 +1804,7 @@ function sheetTable(b,rows,ctx){
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${!S.ro?`<button class="btn sm press" data-pdf title="Export konten bulan ini ke PDF">Export PDF</button>`:""}${S.isOwner&&!S.ro?`<button class="btn sm press" data-adddate title="Munculkan lagi tanggal yang hilang atau terhapus">+ Tanggal</button>`:""}<button class="btn sm press ${fon?"acc":""}" data-ftoggle title="Tampilkan / sembunyikan tombol filter di judul kolom">${fon?"Matikan filter":"Buat filter"}</button><button class="btn sm press" data-colreset="${kind}" title="Kembalikan semua lebar kolom ke ukuran awal">Reset lebar kolom</button>
     <div class="seg" role="group" aria-label="Ukuran tabel">${[["normal","Normal"],["dense","Ringkas"],["fit","Muat layar"]].map(([k,l])=>`<button data-density="${k}" aria-pressed="${dn===k}">${l}</button>`).join("")}</div></div></div>
   ${fon?`<div class="fbar"><b>Filter</b>${fchips||`<span class="sub">Klik ▾ di judul kolom untuk memfilter atau mengurutkan.</span>`}<span style="flex:1"></span><span class="sub">Berlaku untuk:</span><div class="seg" role="group" aria-label="Filter berlaku untuk"><button data-fscope="me" aria-pressed="${scope==="me"}">Saya saja</button><button data-fscope="all" aria-pressed="${scope==="all"}">Semua tim</button></div>${filtering?`<button class="btn sm press" data-fclear>Hapus semua filter</button>`:""}</div>`:""}
-  <div class="tzone">${gbar()}<div class="sheet-wrap ${dense?"dense":""} ${dn==="fit"?"fit":""} ${S.fmlOn?"fml":""} ${b.thOn?"thc":""} stc" tabindex="-1" data-kind="${kind}" data-code="${b.code}" style="--c:${b.color};${stripeVars(b.code)}${b.thOn?`;--thc:${b.color};--thc-ink:${lum(b.color)>.55?"#1E1B18":"#FFFFFF"}`:""}">${motifDatalists(b.ig?S.brands.map(x=>x.code):[b.code],b.ig)}<table class="sheet" style="width:${tot}px"><colgroup><col style="width:${COLRN}px">${cg}</colgroup><thead><tr class="letters"><th class="rn corner" data-all title="Pilih semua sel"></th>${letters}</tr><tr class="labels"><th class="rn" data-all title="Pilih semua sel">1</th>${th}</tr></thead><tbody>${body}</tbody></table></div><div class="hbar" hidden aria-hidden="true"><div></div></div></div>`;
+  <div class="tzone">${gbar()}<div class="sheet-wrap ${dense?"dense":""} ${dn==="fit"?"fit":""} ${S.fmlOn?"fml":""} ${b.thOn?"thc":""} stc" tabindex="-1" data-kind="${kind}" data-code="${b.code}" style="--c:${b.color};${stripeVars(b.code)}${b.thOn?`;--thc:${b.color};--thc-ink:${lum(b.color)>.55?"#1E1B18":"#FFFFFF"}`:""}">${motifDatalists(b.ig?S.brands.map(x=>x.code):[b.code],b.ig)}<table class="sheet" style="width:${tot}px${isTz()&&dn!=="fit"&&S.tz!==1?`;zoom:${S.tz}`:""}"><colgroup><col style="width:${COLRN}px">${cg}</colgroup><thead><tr class="letters"><th class="rn corner" data-all title="Pilih semua sel"></th>${letters}</tr><tr class="labels"><th class="rn" data-all title="Pilih semua sel">1</th>${th}</tr></thead><tbody>${body}</tbody></table></div><div class="hbar" hidden aria-hidden="true"><div></div></div></div>`;
 }
 /* rekap motif TikTok: keranjang kuning vs non keranjang */
 function motifKKTable(b){
@@ -2065,7 +2078,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-oldsave]")){const v=(document.getElementById("oldIn")||{}).value||"";if(!oldSheetInfo(v)){toast("Link harus berupa link Google Sheets (docs.google.com/spreadsheets/d/…)");return}S.oldSheets[S.ym]=v.trim();render();toast("Sheet lama "+ymLabel(S.ym)+" disimpan");return}
   if(e.target.closest("[data-olddel]")){delete S.oldSheets[S.ym];render();toast("Link sheet lama "+ymLabel(S.ym)+" dihapus")}});
 /* height of the sticky column titles, so the sticky date/day sit right under them */
-function watchHead(){const w=document.querySelector(".sheet-wrap"),th=w&&w.querySelector("thead");if(!th)return;const set=()=>w.style.setProperty("--thh",th.offsetHeight+"px");set();
+function watchHead(){const w=document.querySelector(".sheet-wrap"),th=w&&w.querySelector("thead");if(!th)return;const set=()=>{const v=th.offsetHeight+"px";if(w.style.getPropertyValue("--thh")!==v)w.style.setProperty("--thh",v)};set();
   if(window.ResizeObserver&&!th._ro){th._ro=new ResizeObserver(set);th._ro.observe(th)}}
 function render(){
   renderNav();
@@ -2081,10 +2094,10 @@ function render(){
   S.lastView=S.view;logView();
   if(keep&&keep[2]){const w=m.querySelector(".sheet-wrap");if(w){w.scrollTop=keep[0];w.scrollLeft=keep[1]}}
   scrollToToday(); syncFmtBar();
-  if(S.jump){const tr=document.querySelector(`.sheet tr[data-id="${S.jump}"]`);if(tr){const w=tr.closest(".sheet-wrap"),th=w.querySelector("thead");w.scrollTop=Math.max(0,tr.offsetTop-(th?th.offsetHeight:0)-6);tr.classList.add("flash");setTimeout(()=>tr.classList.remove("flash"),2200);w.scrollIntoView({block:"start"})}S.jump=null}
+  if(S.jump){const tr=document.querySelector(`.sheet tr[data-id="${S.jump}"]`);if(tr){const w=tr.closest(".sheet-wrap"),th=w.querySelector("thead");w.scrollTop=Math.max(0,(tr.offsetTop-(th?th.offsetHeight:0))*tabZ(w)-6);tr.classList.add("flash");setTimeout(()=>tr.classList.remove("flash"),2200);w.scrollIntoView({block:"start"})}S.jump=null}
   maybeSaveSettings();
   paintSel(); if(S.refocus){const rf=S.refocus;S.refocus=null;focusCell(rf.rk,rf.ck,true)}else if(hadF&&S.cs&&rect()){if(rect().n>1){const w=m.querySelector(".sheet-wrap");w&&w.focus({preventScroll:true})}else{const fr=S.fresh;focusCell(S.cs.f.rk,S.cs.f.ck,fr)}}
-  fitTables(); applyFreeze(); autoSize(); syncBell(); syncHbar(); renderOnline(); watchHead(); syncRt(); requestAnimationFrame(syncRt); if(S.loaded[S.ym])setTimeout(maybeGreet,400);
+  fitTables(); applyFreeze(); autoSize(); syncBell(); syncHbar(); renderOnline(); watchHead(); syncTz(); syncRt(); requestAnimationFrame(syncRt); if(S.loaded[S.ym])setTimeout(maybeGreet,400);
   const rl=document.getElementById("roLogin");if(rl&&window.CP_AUTH&&window.CP_AUTH.mountButton&&!window.CP_AUTH.mountButton(rl))rl.innerHTML="<button class='btn dark' data-cplogin>Masuk dengan Google</button>"; if(document.querySelector(".findp")){if(curB())runFind(false);else closeFind()}
   m.querySelectorAll(".press[tabindex]").forEach(c=>c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.classList.add("pressed");setTimeout(()=>{c.classList.remove("pressed");go(c.dataset.go)},140)}}));
 }
@@ -2195,10 +2208,10 @@ function paintSel(){
 function ctrlOf(td){return td&&td.querySelector("input.cin,textarea.cin,select.cin,input[type=checkbox]")}
 function focusCell(rk,ck,selectAll){
   const td=cellTd(rk,ck);if(!td)return;const c=ctrlOf(td);
-  const w=td.closest(".sheet-wrap"),th=w.querySelector("thead"),hh=th?th.offsetHeight:0,stk=[...w.querySelectorAll("thead tr.labels th.stk,thead tr.labels th.rn")].reduce((a,x)=>a+x.offsetWidth,0);
-  const tr=td.closest("tr"),top=tr.offsetTop,bot=top+tr.offsetHeight;
+  const w=td.closest(".sheet-wrap"),z=tabZ(w),th=w.querySelector("thead"),hh=th?th.offsetHeight*z:0,stk=[...w.querySelectorAll("thead tr.labels th.stk,thead tr.labels th.rn")].reduce((a,x)=>a+x.offsetWidth,0)*z;
+  const tr=td.closest("tr"),top=tr.offsetTop*z,bot=top+tr.offsetHeight*z;
   if(top<w.scrollTop+hh)w.scrollTop=top-hh-2;else if(bot>w.scrollTop+w.clientHeight)w.scrollTop=bot-w.clientHeight+2;
-  if(!td.classList.contains("stk")){const l=td.offsetLeft,r=l+td.offsetWidth;if(l<w.scrollLeft+stk)w.scrollLeft=l-stk-2;else if(r>w.scrollLeft+w.clientWidth)w.scrollLeft=r-w.clientWidth+2}
+  if(!td.classList.contains("stk")){const l=td.offsetLeft*z,r=l+td.offsetWidth*z;if(l<w.scrollLeft+stk)w.scrollLeft=l-stk-2;else if(r>w.scrollLeft+w.clientWidth)w.scrollLeft=r-w.clientWidth+2}
   if(c){c.focus({preventScroll:true});if(selectAll&&c.select&&c.type!=="checkbox"&&c.tagName!=="SELECT")c.select()}
   else{w.focus({preventScroll:true})}
   S.fresh=!!selectAll;
@@ -3039,19 +3052,19 @@ const frzMax=w=>w.classList.contains("fit")?Infinity:w.clientWidth-Math.min(240,
 function setFreezeRows(n){const b=curB();if(!b)return;if(n)S.frzR[b.code]=n;else delete S.frzR[b.code];render();toast(n?`${n} baris pertama dibekukan`:"Baris tidak dibekukan")}
 const frzStyle=document.createElement("style");document.head.appendChild(frzStyle);
 function applyFreeze(){const w=document.querySelector(".sheet-wrap[data-code]");if(!w){frzStyle.textContent="";return}
-  /* on a narrow screen the last frozen columns scroll along (class stkx) until there is room again; the saved limit does not change */
-  w.querySelectorAll(".stkx").forEach(x=>x.classList.replace("stkx","stk"));w._frzCut="";
-  let ths=[...w.querySelectorAll("thead tr.labels th.stk[data-k]")];const rn=w.querySelector("thead tr.labels th.rn"),max=frzMax(w);let left=rn?rn.offsetWidth:COLRN,css="";
-  {let x=left,n=0;while(n<ths.length&&(!n||x+ths[n].offsetWidth<=max)){x+=ths[n].offsetWidth;n++}
-    if(n<ths.length){w._frzCut=ths[n-1].querySelector(".thl").textContent;ths.slice(n).forEach(th=>w.querySelectorAll(`.stk[data-k="${CSS.escape(th.dataset.k)}"]`).forEach(c=>c.classList.replace("stk","stkx")));ths=ths.slice(0,n)}}
-  ths.forEach(th=>{css+=`.sheet-wrap[data-code] .stk[data-k="${th.dataset.k}"]{left:${left}px}`;left+=th.offsetWidth});
-  if(ths.length)css+=`.sheet-wrap[data-code] .stk[data-k="${ths[ths.length-1].dataset.k}"]{border-right:3px solid var(--frz)}`;
+  /* on a narrow screen the last frozen columns scroll along (class stkx) until there is room again; the saved limit does not change.
+     All sizes are read first and only real changes are written: every read after a write lays the whole table out again. */
+  const all_=[...w.querySelectorAll("thead tr.labels th.stk[data-k],thead tr.labels th.stkx[data-k]")],rn=w.querySelector("thead tr.labels th.rn"),wd=all_.map(x=>x.offsetWidth),z=S.tzNext||tabZ(w),max=frzMax(w)/z;
+  const b=curB(),nr=b?S.frzR[b.code]||0:0,th=w.querySelector("thead"),trs=nr?[...w.querySelectorAll("tbody tr[data-n]")].slice(0,nr):[],trh=trs.map(x=>x.offsetHeight);
+  let left=rn?rn.offsetWidth:COLRN,top=nr&&th?th.offsetHeight:0,n=0,x=left,css="";
+  while(n<all_.length&&(!n||x+wd[n]<=max)){x+=wd[n];n++}
+  w._frzCut=n<all_.length?all_[n-1].querySelector(".thl").textContent:"";
+  all_.forEach((h,i)=>{const to=i<n?"stk":"stkx",from=i<n?"stkx":"stk";if(h.classList.contains(from))w.querySelectorAll(`.${from}[data-k="${CSS.escape(h.dataset.k)}"]`).forEach(c=>c.classList.replace(from,to))});
+  all_.slice(0,n).forEach((h,i)=>{css+=`.sheet-wrap[data-code] .stk[data-k="${h.dataset.k}"]{left:${left}px}`;left+=wd[i]});
+  if(n)css+=`.sheet-wrap[data-code] .stk[data-k="${all_[n-1].dataset.k}"]{border-right:3px solid var(--frz)}`;
   /* frozen rows: the first N rows stay under the column titles */
-  const b=curB(),nr=b?S.frzR[b.code]||0:0;
-  if(nr){const th=w.querySelector("thead"),trs=[...w.querySelectorAll("tbody tr[data-n]")].slice(0,nr);let top=th?th.offsetHeight:0;
-    trs.forEach((tr,i)=>{const q=`.sheet-wrap[data-code] tbody tr[data-n="${tr.dataset.n}"]>td`;css+=`${q}{position:sticky;top:${top}px;z-index:4}${q}.stk{z-index:5}${q}.rn{z-index:6}`+(i===trs.length-1?`${q}{border-bottom:3px solid var(--frz)}`:"");top+=tr.offsetHeight})}
-  frzStyle.textContent=css}
-/* drag the thick freeze line (in the rows, not in the titles: there the edge changes the column width) to another column edge, like Google Sheets */
+  trs.forEach((tr,i)=>{const q=`.sheet-wrap[data-code] tbody tr[data-n="${tr.dataset.n}"]>td`;css+=`${q}{position:sticky;top:${top}px;z-index:4}${q}.stk{z-index:5}${q}.rn{z-index:6}`+(i===trs.length-1?`${q}{border-bottom:3px solid var(--frz)}`:"");top+=trh[i]});
+  if(frzStyle.textContent!==css)frzStyle.textContent=css}/* drag the thick freeze line (in the rows, not in the titles: there the edge changes the column width) to another column edge, like Google Sheets */
 let fz=null;
 function fzHot(e){if(S.ro||!e.target.closest)return null;const w=e.target.closest(".sheet-wrap[data-code]");if(!w||!e.target.closest("tbody")||e.target.closest(".fillh,.rrz"))return null;
   const a=w.querySelectorAll("thead tr.labels th.stk[data-k]"),h=a[a.length-1]||w.querySelector("thead tr.labels th.rn");return h&&Math.abs(e.clientX-h.getBoundingClientRect().right)<=4?w:null}
@@ -3551,7 +3564,7 @@ function runFind(reset){const p=document.querySelector(".findp");if(!p)return;co
 function paintFind(scroll){const F=S.find,p=document.querySelector(".findp");document.querySelectorAll(".sheet .cfind,.sheet .cfindcur").forEach(x=>x.classList.remove("cfind","cfindcur"));if(!F||!p)return;
   p.querySelector("[data-fn]").textContent=F.list.length?`${F.i+1}/${F.list.length}`:"0/0";
   F.list.forEach((m,k)=>{const td=cellTd(m.rk,m.ck);if(td)td.classList.add(k===F.i?"cfindcur":"cfind")});
-  const cur=F.list[F.i];if(cur&&scroll){setSel(cur,cur);const td=cellTd(cur.rk,cur.ck);if(td){const w=td.closest(".sheet-wrap"),th=w.querySelector("thead"),hh=th?th.offsetHeight:0,tr=td.closest("tr");if(tr.offsetTop<w.scrollTop+hh||tr.offsetTop+tr.offsetHeight>w.scrollTop+w.clientHeight)w.scrollTop=Math.max(0,tr.offsetTop-hh-40);td.scrollIntoView({block:"nearest",inline:"nearest"})}}}
+  const cur=F.list[F.i];if(cur&&scroll){setSel(cur,cur);const td=cellTd(cur.rk,cur.ck);if(td){const w=td.closest(".sheet-wrap"),z=tabZ(w),th=w.querySelector("thead"),hh=th?th.offsetHeight*z:0,tr=td.closest("tr"),ty=tr.offsetTop*z;if(ty<w.scrollTop+hh||ty+tr.offsetHeight*z>w.scrollTop+w.clientHeight)w.scrollTop=Math.max(0,ty-hh-40);td.scrollIntoView({block:"nearest",inline:"nearest"})}}}
 function stepFind(d){const F=S.find;if(!F||!F.list.length)return;F.i=(F.i+d+F.list.length)%F.list.length;paintFind(true)}
 function replaceFind(all){if(!canWrite())return;const F=S.find,p=document.querySelector(".findp");if(!F||!F.list.length||!p)return;const rep=p.querySelector("[data-fr]").value,b=curB();
   const rx=new RegExp(F.q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),F.cs?"g":"gi");const targets=all?F.list:[F.list[F.i]];let n=0;pushUndo(true);
@@ -3637,7 +3650,7 @@ function motifLibCard(){
 const DB={db:null,user:null,assets:null,mcp:null};
 function setSync(state,text){const el=document.getElementById("sync");if(el){el.className="sync "+state;el.querySelector("span").textContent=text}}
 function dbErr(e){const c=e&&e.code||"";if(c==="quota_exceeded")return "Kapasitas database penuh.";if(c==="invalid_argument")return "Perubahan ditolak. Akun Anda mungkin hanya punya akses lihat.";if(c==="resource_exhausted")return "Terlalu banyak perubahan sekaligus, coba lagi sebentar.";return (e&&e.message)||"Terjadi kesalahan."}
-function sheetBusy(){const a=document.activeElement;return !!(a&&a.closest&&a.closest(".sheet,.mlt,#actDate,#actWho"))}
+function sheetBusy(){if(S.tzp)return true;const a=document.activeElement;return !!(a&&a.closest&&a.closest(".sheet,.mlt,#actDate,#actWho"))}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(S.needRender&&!sheetBusy()){S.needRender=false;render()}},80));
 
 /* ---- rows: stored per month as months/{ym}/tabs/{TAB}_w{week}; only changed weeks are written ---- */
@@ -4115,7 +4128,7 @@ async function boot(){
 function isToday(d){const t=new Date();return S.ym===t.getFullYear()+"-"+pad2(t.getMonth()+1)&&d===t.getDate()}
 function scrollToToday(){const key=S.view+"|"+S.ym;if(S.scrolledFor===key)return;S.scrolledFor=key;
   const w=document.querySelector(".sheet-wrap"),c=document.getElementById("todayCell");if(!w||!c)return;
-  const th=w.querySelector("thead");w.scrollTop=Math.max(0,c.closest("tr").offsetTop-(th?th.offsetHeight:0)-4)}
+  const th=w.querySelector("thead");w.scrollTop=Math.max(0,(c.closest("tr").offsetTop-(th?th.offsetHeight:0))*tabZ(w)-4)}
 /* ---- column widths: drag the edge of a header; shared by all TikTok brands (and separately for Instagram) ---- */
 S.colW={tt:{},ig:{}};
 const colStyle=document.createElement("style");document.head.appendChild(colStyle);
@@ -4151,13 +4164,13 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-optclear]"
 S.density="normal"; try{S.density=localStorage.getItem("cpig-density2")||"normal"}catch(_){}
 function fitTables(){
   document.querySelectorAll(".sheet-wrap").forEach(w=>{
-    const t=w.querySelector("table.sheet"); if(!t)return; t.style.zoom="";
-    if(!w.classList.contains("fit"))return;
+    const t=w.querySelector("table.sheet"); if(!t)return; if(!w.classList.contains("fit")){const z=tzShown(w,t);if((parseFloat(t.style.zoom)||1)!==z)t.style.zoom=z===1?"":z;return}
+    t.style.zoom="";
     const have=w.clientWidth-2,need=t.offsetWidth; if(have<50||need<=have)return; let z=have/need;
     for(let i=0;i<12;i++){t.style.zoom=Math.max(.08,z).toFixed(4);if(z<=.08||w.scrollWidth<=w.clientWidth)break;z*=.985}
   });
 }
-window.addEventListener("resize",()=>{clearTimeout(window.__ft);window.__ft=setTimeout(()=>{fitTables();applyFreeze()},120)});
+window.addEventListener("resize",()=>{clearTimeout(window.__ft);window.__ft=setTimeout(()=>{fitTables();applyFreeze();syncTz()},120)});
 document.addEventListener("click",e=>{const d=e.target.closest("[data-density]");if(!d)return;S.density=d.dataset.density;try{localStorage.setItem("cpig-density2",S.density)}catch(_){}const y=window.scrollY;render();window.scrollTo(0,y)});
 /* zoom: Ctrl + scroll, Ctrl + / - / 0 and pinch resize only the content right of the sidebar.
    Zooming out stops once every column is visible (fits the width); always starts at 100%. */
@@ -4176,16 +4189,53 @@ function setZoom(z,quiet){const old=zoom;z=Math.min(ZMAX,Math.max(ZMIN,z));let m
   applyZoom(Math.round(z*100)/100);document.getElementById("zoomLbl").textContent=Math.round(zoom*100)+"%";if(!quiet)zPill(Math.round(zoom*100)+"%"+msg)}
 /* on the Sheet lama page, Ctrl+scroll / Ctrl ± / Ctrl 0 zoom only the old spreadsheet (sidebar and page stay as they are) */
 const oldView=()=>S.view==="lama"&&!!document.querySelector(".oldbox");
-window.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();if(oldView()){setOldZoom(S.oz+(e.deltaY<0?.1:-.1));return}const st=zoom<.5?.05:.1;setZoom(zoom+(e.deltaY<0?st:-st))},{passive:false});
-window.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey))return;const ov=oldView();if(e.key==="="||e.key==="+"){e.preventDefault();ov?setOldZoom(S.oz+.1):setZoom(zoom+.1)}else if(e.key==="-"||e.key==="_"){e.preventDefault();ov?setOldZoom(S.oz-.1):setZoom(zoom-(zoom<=.5?.05:.1))}else if(e.key==="0"){e.preventDefault();ov?setOldZoom(1):setZoom(1)}});
+window.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();if(oldView()){setOldZoom(S.oz+(e.deltaY<0?.1:-.1));return}if(isTz()){const w=tzWrap();if(w&&w.contains(e.target)){const r=w.getBoundingClientRect();tzNudge(e.deltaY<0?1:-1,e.clientX-r.left,e.clientY-r.top)}return}
+  const st=zoom<.5?.05:.1;setZoom(zoom+(e.deltaY<0?st:-st))},{passive:false});
+window.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey))return;const ov=oldView();if(isTz()&&!ov&&["=","+","-","_","0"].includes(e.key)){e.preventDefault();tzNudge(e.key==="0"?0:e.key==="="||e.key==="+"?1:-1);return}if(e.key==="="||e.key==="+"){e.preventDefault();ov?setOldZoom(S.oz+.1):setZoom(zoom+.1)}else if(e.key==="-"||e.key==="_"){e.preventDefault();ov?setOldZoom(S.oz-.1):setZoom(zoom-(zoom<=.5?.05:.1))}else if(e.key==="0"){e.preventDefault();ov?setOldZoom(1):setZoom(1)}});
 document.addEventListener("click",e=>{if(e.target.closest("[data-zreset]"))setZoom(1)});
-/* pinch with two fingers (phone / tablet) */
-let pinch=null;const tDist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-document.addEventListener("touchstart",e=>{if(e.touches.length===2){pinch={d:tDist(e.touches),z:zoom,floor:zFloor()};e.preventDefault()}},{passive:false});
-document.addEventListener("touchmove",e=>{if(!pinch||e.touches.length!==2)return;e.preventDefault();
-  let z=pinch.z*tDist(e.touches)/pinch.d;z=Math.min(ZMAX,Math.max(Math.min(pinch.floor,pinch.z),z));applyZoom(Math.round(z*100)/100);zPill()},{passive:false});
-document.addEventListener("touchend",e=>{if(pinch&&e.touches.length<2){pinch=null;document.getElementById("zoomLbl").textContent=Math.round(zoom*100)+"%"}});
-["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+/* ---- table zoom on phones / tablets. While the fingers move (or the buttons are tapped) the table is only scaled like a picture
+   (transform, no layout); the real zoom is set once at the end, keeping the point between the fingers in place. ---- */
+const tzWrap=()=>document.querySelector(".sheet-wrap[data-code]");
+const tzClamp=(p,z)=>Math.min(ZMAX,Math.max(p.min,z));
+function tzStart(x,y){const w=tzWrap(),t=w&&w.querySelector("table.sheet");if(!t)return null;const z0=tabZ(w);
+  S.tzp={w,t,z0,z:z0,min:Math.min(z0,tzMin(w,t)),x0:x,y0:y,x,y,sx:w.scrollLeft,sy:w.scrollTop,raf:0,tm:0};
+  t.style.transformOrigin=`${(w.scrollLeft+x)/z0}px ${(w.scrollTop+y)/z0}px`;t.style.willChange="transform";return S.tzp}
+function tzMove(z,x,y){const p=S.tzp;if(!p)return;p.z=tzClamp(p,z);p.x=x;p.y=y;
+  if(!p.raf)p.raf=requestAnimationFrame(()=>{p.raf=0;if(S.tzp!==p)return;p.t.style.transform=`translate(${(p.x-p.x0)/p.z0}px,${(p.y-p.y0)/p.z0}px) scale(${p.z/p.z0})`;tzLabel(p.z,p.min)})}
+function tzCommit(){const p=S.tzp;if(!p)return;S.tzp=null;clearTimeout(p.tm);cancelAnimationFrame(p.raf);
+  const {w,t}=p;["transform","transformOrigin","willChange"].forEach(k=>t.style[k]="");
+  if(w.isConnected&&t.isConnected){const z=Math.abs(p.z-p.z0)<.004?p.z0:p.z<=p.min?p.min:Math.max(p.min,Math.round(p.z*100)/100);
+    if(z!==p.z0){S.tz=z;lsSet("cpig-tz",String(z));
+      if(w.classList.contains("fit")){w.classList.remove("fit");S.density="dense";lsSet("cpig-density2","dense");document.querySelectorAll("[data-density]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.density==="dense")))}
+      S.tzNext=z;applyFreeze();S.tzNext=0; /* with the new zoom, while sizes can still be read for free */
+      t.style.zoom=z===1?"":z}
+    w.scrollLeft=(p.sx+p.x0)*z/p.z0-p.x;w.scrollTop=(p.sy+p.y0)*z/p.z0-p.y;if(z!==p.z0){syncHbar();hidePv()}}
+  syncTz();if(S.needRender&&!sheetBusy()){S.needRender=false;render()}}
+/* buttons and Ctrl+scroll: quick taps add up, the table is laid out once after the last one */
+function tzNudge(dir,x,y){const w=tzWrap();if(!w)return;let p=S.tzp;if(p&&!p.tm)return; /* fingers are on the table */
+  if(!p){p=tzStart(x==null?w.clientWidth/2:x,y==null?Math.min(w.clientHeight,innerHeight)/2:y);if(!p)return}
+  const st=p.z<.5||(dir<0&&p.z<=.5)?.05:.1,z=dir?Math.round((p.z+dir*st)*100)/100:1;tzMove(z,p.x0,p.y0);clearTimeout(p.tm);p.tm=setTimeout(tzCommit,320)}
+function tzLabel(z,min){const el=document.getElementById("tz");if(!el)return;const [a,l,b]=el.children;l.textContent=Math.round(z*100)+"%";a.disabled=z<=min+.0005;b.disabled=z>=ZMAX}
+let tzIO=null;
+function syncTz(){let el=document.getElementById("tz");const w=isTz()?tzWrap():null;
+  if(!el){if(!w)return;el=document.createElement("div");el.id="tz";el.hidden=true;el.setAttribute("role","group");el.setAttribute("aria-label","Zoom tabel");
+    el.innerHTML=`<button type="button" data-tz="-1" aria-label="Perkecil tabel">−</button><button type="button" data-tz="0" aria-label="Kembali ke 100%" title="Kembali ke 100%" aria-live="polite"></button><button type="button" data-tz="1" aria-label="Perbesar tabel">+</button>`;
+    el.addEventListener("pointerdown",e=>e.preventDefault()); /* a cell being typed in keeps its focus */
+    el.addEventListener("mousedown",e=>e.preventDefault());document.body.appendChild(el);
+    /* only while the table is on screen */
+    if(window.IntersectionObserver)tzIO=new IntersectionObserver(es=>{const e=es[es.length-1];if(e.target===el._w)el.hidden=!e.isIntersecting},{rootMargin:"-60px 0px -120px 0px"})}
+  if(el._w!==w){if(tzIO){tzIO.disconnect();if(w)tzIO.observe(w)}else el.hidden=!w;el._w=w}
+  if(!w){el.hidden=true;return}
+  if(!S.tzp)tzLabel(tabZ(w),tzMin(w,w.querySelector("table.sheet")))}
+document.addEventListener("click",e=>{const b=e.target.closest("#tz [data-tz]");if(b)tzNudge(+b.dataset.tz)});
+const tDist=t=>Math.max(20,Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY));
+const tMid=(t,r)=>[(t[0].clientX+t[1].clientX)/2-r.left,(t[0].clientY+t[1].clientY)/2-r.top];
+let pinch=null;
+document.addEventListener("touchstart",e=>{if(e.touches.length!==2||!isTz())return;const w=tzWrap();if(!w||![...e.touches].every(x=>w.contains(x.target)))return;
+  if(e.cancelable)e.preventDefault();if(S.tzp)tzCommit();const r=w.getBoundingClientRect(),[x,y]=tMid(e.touches,r),p=tzStart(x,y);if(p)pinch={d:tDist(e.touches),z:p.z0,r}},{passive:false});
+document.addEventListener("touchmove",e=>{if(!pinch||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();const [x,y]=tMid(e.touches,pinch.r);tzMove(pinch.z*tDist(e.touches)/pinch.d,x,y)},{passive:false});
+["touchend","touchcancel"].forEach(n=>document.addEventListener(n,e=>{if(pinch&&e.touches.length<2){pinch=null;tzCommit()}}));
+TZQ.addEventListener&&TZQ.addEventListener("change",()=>{if(S.tzp)tzCommit();if(isTz()&&zoom!==1)applyZoom(1);fitTables();applyFreeze();syncHbar();syncTz()});["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 const OWNER_COLOR=id=>id==="side"||id==="sideoff"||/^(b|th|thoff)\d+$/.test(id);
 function setColor(id,c){
   if(OWNER_COLOR(id)&&!S.isOwner){toast("Hanya pemilik dashboard yang bisa mengubah warna brand, bar judul dan sidebar");return}
