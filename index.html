@@ -423,7 +423,7 @@ body.dragsel,body.dragsel *{user-select:none!important;cursor:cell!important}
 .fchip button{border:0;background:transparent;width:20px;height:20px;border-radius:50%;color:inherit;cursor:pointer}
 .fchip button:hover{background:rgba(0,0,0,.08)}
 .sheet td.nores{text-align:center;padding:28px!important;color:var(--muted)}
-.sheet td:has(.notetri,.celllink):not(.stk){position:relative}
+.sheet td:has(.notetri,.celllink):not(.stk){position:relative;z-index:0}
 .notetri{position:absolute;top:0;right:0;width:0;height:0;border-top:8px solid #E8A33D;border-left:8px solid transparent;pointer-events:none}
 .celllink{position:absolute;bottom:2px;right:3px;font-size:11px;font-weight:800;color:#1a73e8;text-decoration:none;background:var(--surface);border-radius:4px;padding:0 4px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .cmenu,.fpop{position:fixed;z-index:70;background:var(--surface);color:var(--ink);border-radius:12px;box-shadow:var(--sh-lift),0 0 0 1px var(--line);padding:6px 0;min-width:260px;max-height:calc(100vh - 16px);overflow:auto;font-size:13px}
@@ -464,7 +464,7 @@ body.dragsel,body.dragsel *{user-select:none!important;cursor:cell!important}
 /* ---- read-only viewers ---- */
 .robar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,#4285f4 12%,var(--surface));border-left:5px solid #4285f4;border-radius:14px;padding:10px 14px;font-size:12.5px;box-shadow:var(--sh-card)}
 .robar span{color:var(--muted)}
-body.ro .side-foot [data-go="pengaturan"],body.ro [data-opensun],body.ro .fmtbar,body.ro .fillh,body.ro .rrz,body.ro [data-colreset],body.ro [data-fscope="all"],body.ro .addmot,body.ro .sheet td.shot label,body.ro .shotx,body.ro [data-gs],body.ro .empty [data-go="pengaturan"],body.ro .sheet td .mslot:has(input[value=""]){display:none!important}
+body.ro .side-foot [data-go="pengaturan"],body.ro [data-opensun],body.ro .fmtbar,body.ro .fillh,body.ro .rrz,body.ro [data-colreset],body.ro [data-fscope="all"],body.ro .addmot,body.ro .sheet td.shot label,body.ro .sheet td.shot [data-shotup],body.ro .shotx,body.ro [data-gs],body.ro .empty [data-go="pengaturan"],body.ro .sheet td .mslot:has(input[value=""]){display:none!important}
 body.ro .sheet select.cin,body.ro .sheet input[type=checkbox]{pointer-events:none}
 body.ro .sheet .cin{cursor:cell}
 .access .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
@@ -1002,11 +1002,27 @@ body.ro [data-go="pengaturan"],body.ro [data-newc]{display:none!important}/* ===
 .lnkpv .pvl{color:var(--muted);margin-top:8px;font-size:11.5px}
 .lnkpv .pvc{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11.5px;color:var(--muted)}.lnkpv .pvc button{border:1px solid var(--line);background:var(--raised);color:var(--ink);border-radius:999px;padding:2px 10px;cursor:pointer;font-size:11.5px}.lnkpv .pvc button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 /* ==== rich text in a cell: styled layer over the transparent textarea, editor box while editing ==== */
-.sheet td:not(.stk):has(.rtv){position:relative}
+.sheet td:not(.stk):has(.rtv){position:relative;z-index:0}
 .sheet textarea.cin.hasrt{color:transparent!important;caret-color:var(--ink)}
 .sheet .rtv{position:absolute;pointer-events:none;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow:hidden;box-sizing:border-box;margin:0;z-index:1}
 .sheet .rted{display:block;width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;outline:2px solid var(--accent);outline-offset:-2px;background:var(--raised);cursor:text;min-width:0;position:relative;z-index:3}
-.sheet td.rtediting{overflow:visible}
+.sheet td.rtediting{overflow:visible}.sheet td.rtediting:not(.stk){z-index:3}
+/* frozen columns stay above every cell that scrolls under them, also the selected cell (z 3) and a cell being edited;
+   row numbers above them, column titles above everything in the table */
+.sheet tbody td.stk{z-index:4}.sheet tbody td.rn{z-index:5}
+.sheet thead th{z-index:6}.sheet thead th.stk{z-index:7}.sheet thead th.rn{z-index:8}
+/* save status that stays in view while scrolling */
+.syncfl{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:45;background:color-mix(in srgb,var(--raised) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:6px 12px;box-shadow:var(--sh-card);color:var(--ink);font-size:11.5px;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s,transform .18s}
+.syncfl.show{opacity:1;transform:none}
+/* screenshots keep the photo's own shape, as wide as the column */
+.sheet td.shot .thumb{display:block;padding:4px}
+.sheet td.shot .thumb img{width:100%;height:auto;max-width:none;object-fit:contain;border-radius:6px}
+.sheet td.shot .upl{display:inline-block;font-size:11px;color:var(--muted);padding:6px}
+/* Catatan */
+.notepad textarea{width:100%;min-height:62vh;box-sizing:border-box;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font:inherit;font-size:14px;line-height:1.6;background:var(--raised);color:var(--ink);outline:none}
+.notepad textarea:focus{border-color:var(--accent)}
+.notepad .notesro{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;min-height:40vh;padding:4px 2px}
+.notepad .sub{margin:10px 0 0}
 /* ==== date & day stay visible while scrolling through a long day ==== */
 .sheet td.tgl.multi,.sheet td.hari.multi{vertical-align:top}
 .sheet td.tgl .dstk,.sheet td.hari .dstk{position:sticky;top:calc(var(--thh,52px) + 4px);display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -1141,7 +1157,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=44; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=45; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1282,6 +1298,7 @@ function renderNav(){
   const item=b=>`<button class="navb" data-go="${b.code}" title="${esc(b.name)}" aria-label="${esc(b.name)}"><span class="dot" style="--c:${b.color}">${logoUrl(b.logo)?`<img src="${logoUrl(b.logo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`:esc(b.abbr)}</span><span class="nm"><b>${esc(b.name)}</b>${b.sub?`<small>${esc(b.sub)}</small>`:""}</span><span class="ct num">${stats(b)[0]}</span></button>`;
   drawNav(`<button class="navb" data-go="beranda" title="Beranda" aria-label="Beranda">${ic.home}<span class="nm"><b>Beranda</b></span></button>
     <button class="navb" data-go="lama" title="Sheet lama" aria-label="Sheet lama"><svg viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4z M14 3v6h6 M8 13h8 M8 17h8"/></svg><span class="nm"><b>Sheet lama</b></span></button>
+    <button class="navb" data-go="catatan" title="Catatan" aria-label="Catatan"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5"/></svg><span class="nm"><b>Catatan</b></span></button>
     <h3>TikTok</h3>${S.brands.map(item).join("")}<h3>Instagram</h3>${S.channels.map(item).join("")}`);
   document.getElementById("monthLbl").textContent=ymLabel(S.ym);
   document.querySelector('.side-foot [data-go="pengaturan"]').toggleAttribute("aria-current",S.view==="pengaturan");
@@ -1450,7 +1467,7 @@ document.addEventListener("click",e=>{
    GitHub version: claude.use("team") from cp-backend.js (Apps Script). Claude version: db docs people/, presence/, activity/ (editors). */
 S.team={online:[],acts:[],actRev:-1,nick:"",uid:""};
 const TODAY_DONE=/^(UPLOAD SCHEDULED|UPLOADED|SUDAH UPLOAD|TERJADWAL|POSTED)$/i;
-function pageName(){const b=byCode(S.view);return S.view==="lama"?"Sheet lama":S.view==="pengaturan"?"Pengaturan":b?(b.ig?"Instagram":b.name):"Beranda"}
+function pageName(){const b=byCode(S.view);return S.view==="lama"?"Sheet lama":S.view==="catatan"?"Catatan":S.view==="pengaturan"?"Pengaturan":b?(b.ig?"Instagram":b.name):"Beranda"}
 const nameColor=s=>{let h=0;for(const c of String(s||"?"))h=(h*31+c.charCodeAt(0))>>>0;return AUTO_COL[h%AUTO_COL.length]};
 function agoTxt(t){const d=Date.now()-t,m=Math.round(d/60000),dt=new Date(t),hm=pad2(dt.getHours())+":"+pad2(dt.getMinutes());
   if(m<1)return "baru saja · "+hm;if(m<60)return m+" mnt lalu · "+hm;if(dt.toDateString()===new Date().toDateString())return "hari ini · "+hm;return dt.getDate()+" "+BULAN[dt.getMonth()].slice(0,3)+" · "+hm}
@@ -1677,7 +1694,7 @@ function setCellText(r,col,txt,b){txt=String(txt??"");
   if(col.type==="date"){const t=txt.trim();const m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);r[col.key]=m?m[3]+"-"+pad2(+m[2])+"-"+pad2(+m[1]):t;return}
   r[col.key]=(col.type==="long"||col.type==="text")?txt:txt.replace(/\n/g," ");
 }
-function clearCell(r,col){if(col.type==="check")r[col.key]=false;else if(col.type==="motif")r.motifs=[];else if(col.type==="shot")r.shot="";else r[col.key]="";if(r.fmt)delete r.fmt[col.key];setRt(r,col.key,null);if(r.notes)delete r.notes[col.key];if(r.lk)delete r.lk[col.key]}
+function clearCell(r,col){if(col.type==="check")r[col.key]=false;else if(col.type==="motif"){r.motifs=[];delete r.pidUse}else if(col.type==="shot")r.shot="";else r[col.key]="";if(r.fmt)delete r.fmt[col.key];setRt(r,col.key,null);if(r.notes)delete r.notes[col.key];if(r.lk)delete r.lk[col.key]}
 
 /* ---- filters: per column like Google Sheets; for me only (this browser) or for the whole team ---- */
 S.pf={};S.sharedFilters={};
@@ -1706,7 +1723,7 @@ function cellHtml(col,v,ctx){
     case "dropdown":inner=selHtml(colList(col,b),val,key==="st"?"st-"+stClass(val):"",key)+(key==="pil"&&ctx.tag?`<span class="camp-tag">${esc(ctx.tag)}</span>`:"");break;
     case "brand":{const br=byCode(val);inner=`<span class="bdot" style="--bc:${br?br.color:"var(--line)"}"><i></i>${selHtml("brand",val,"",key)}</span>`;break}
     case "motif":cls+=" w-mot";inner=motifCell(v,byCode(v.brand)||(b.ig?null:b),b.ig);break;
-    case "shot":cls+=" shot";inner=v.shot?`<a class="thumb" href="${esc(blobUrl(v.shot))}" target="_blank" rel="noopener" title="Buka screenshot"><img src="${esc(blobUrl(v.shot))}" alt="Screenshot"></a><button class="shotx" data-shotdel title="Hapus screenshot" aria-label="Hapus screenshot">✕</button>`:v.id?`<label class="btn sm press">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-shot hidden></label>`:"";break;
+    case "shot":cls+=" shot";inner=v.shot?`<a class="thumb" href="${esc(blobUrl(v.shot))}" target="_blank" rel="noopener" title="Buka screenshot"><img src="${esc(blobUrl(v.shot))}" alt="Screenshot"></a><button class="shotx" data-shotdel title="Hapus screenshot" aria-label="Hapus screenshot">✕</button>`:v.id?(S.upl&&S.upl[v.id]?`<span class="upl">Mengunggah…</span>`:`<button type="button" class="btn sm press" data-shotup>Upload</button>`):"";break;
     case "link":{cls+=" w-link";const urls=linkUrls(val);if(urls.length)cls+=" haslink";if(urls.some(u=>chipOf(v,key,u)))cls+=" haschip";
       const one=url=>{const ch=chipOf(v,key,url);return ch?`<a class="lnk dchip" href="${esc(url)}" data-u="${esc(url)}" target="_blank" rel="noopener"><span class="dico">${driveIcon(ch.m,ch.f)}</span><span class="dnm">${esc(ch.n||"File Google Drive")}</span></a>`:`<a class="lnk" href="${esc(url)}" data-u="${esc(url)}" target="_blank" rel="noopener">${esc(shortUrl(url))}</a>`};
       inner=TA()+(urls.length?`<div class="lnks">${linkLines(val).map(ps=>ps.map(p=>p.u?one(p.u):`<span class="lnt">${esc(p.t)}</span>`).join("")).join("")}</div>`:"");break}
@@ -1837,44 +1854,52 @@ function igRecaps(rows){
 }
 /* Daftar Motif Baru & Daftar 10 Motif Teratas (Instagram: Daftar Motif Konten, any number of rows): filled by hand per brand and per month; typing a known motif fills its PIDs from the motif & PID list */
 const PIDK=["ih","lv","af","kl"];
+/* slow / dead: one list per brand for every month (config/stock). nw / top: per month, in the brand's month data */
+const STOCKK=["slow","dead"],ML_T={nw:"Daftar Motif Baru",slow:"Motif Slow Moving",dead:"Motif Dead Stock"};
+const stockReady=()=>!!(OD.stock&&OD.stock.loaded);
+function mlList(b,kind){return STOCKK.includes(kind)?(((OD.stock&&OD.stock.doc[b.code])||{})[kind]||[]):(metaOf(b.code)[kind]||[])}
+function mlPut(b,kind,list){if(!STOCKK.includes(kind)){metaOf(b.code)[kind]=list;touch();return true}
+  return odSet("stock",d=>{d[b.code]=Object.assign({},d[b.code],{[kind]:list.map(x=>x&&x.key?x:Object.assign({key:rid()},x))})})}
 /* what a list row holds: used to find the same row again when the list changed (another person added or removed a row) while it was being edited */
 const mlSig=x=>["brand","name",...PIDK].map(k=>String((x&&x[k])||"").trim()).join("|");
 function mlIndex(list,i,sig){if(mlSig(list[i])===sig)return i;const j=list.findIndex(x=>mlSig(x)===sig);if(j>=0)return j;if(sig===mlSig())return list.length;
   const id=s=>s.split("|").slice(0,2).join("|"),k=id(sig);return k!=="|"&&id(mlSig(list[i]))===k?i:-1}
 /* Instagram covers every brand: both lists are grouped under brand titles; the list itself stays one list (each row keeps its brand) */
-function mlGroups(b,kind){const top=kind==="top",ro=S.ro?"readonly":"",all1=(metaOf(b.code)[kind]||[]).map((x,i)=>({x:x||{},i})).filter(o=>mlSig(o.x)!=="|||||"),brOf=x=>S.brands.find(z=>z.name===x.brand||z.code===x.brand);
+function mlGroups(b,kind){const top=kind==="top",ro=S.ro?"readonly":"",all1=mlList(b,kind).map((x,i)=>({x:x||{},i})).filter(o=>mlSig(o.x)!=="|||||"),brOf=x=>S.brands.find(z=>z.name===x.brand||z.code===x.brand);
   const row=(o,n,br)=>{const x=o.x,i=o.i,at=`data-tl="${kind}" data-ti="${i}"`;return `<tr data-sig="${esc(mlSig(x))}"><td class="n num">${n+1}</td>
     <td><div class="mlnm">${br?"":`<select class="cin" ${at} data-tf="brand" ${S.ro?"disabled":""} aria-label="Brand"><option value="">${x.brand?esc(x.brand)+" (tidak terdaftar)":"Pilih brand…"}</option>${S.brands.map(z=>`<option>${esc(z.name)}</option>`).join("")}</select>`}<input class="cin" ${at} data-tf="name" value="${esc(x.name||"")}" list="${br?"ml-"+br.code:"ml-ALL"}" placeholder="Nama motif" autocomplete="off" ${ro} aria-label="Nama motif ${n+1}${br?" "+esc(br.name):""}"></div></td>
     ${PIDK.map(k=>`<td><input class="cin mono" ${at} data-tf="${k}" value="${esc(x[k]||"")}" inputmode="numeric" ${ro} aria-label="PID ${k.toUpperCase()} ${n+1}"></td>`).join("")}
     <td class="x">${S.ro?"":`<button class="icon-del" data-tdel="${kind}" data-ti="${i}" title="Hapus baris" aria-label="Hapus baris ${n+1}">✕</button>`}</td></tr>`};
   const grp=(br,L)=>`<tr class="mlg" style="--c:${br?br.color:"#9AA0A6"}"><td colspan="${PIDK.length+3}"><div><b><i></i>${br?esc(br.name):"Belum ada brand"}</b>${br&&!S.ro?`<button class="btn sm press" data-tadd="${kind}" data-tbr="${esc(br.code)}" aria-label="Tambah motif ${esc(br.name)}">+ Tambah motif</button>`:""}</div></td></tr>${L.map((o,n)=>row(o,n,br)).join("")}`;
   const none=all1.filter(o=>!brOf(o.x)),body=(none.length?grp(null,none):"")+S.brands.map(br=>{const L=all1.filter(o=>brOf(o.x)===br);return L.length||!S.ro?grp(br,L):""}).join("");
-  return `<article class="card mltab" style="--c:${b.color}"><div class="head"><div><h2>${top?"Daftar Motif Konten":"Daftar Motif Baru"}</h2><p class="sub">Instagram · ${esc(ymLabel(S.ym))} · per brand, diisi manual</p></div></div>
-    ${body?`<div class="mlwrap"><table class="mini mlt"><thead><tr><th class="n">No</th><th>Nama motif</th>${PIDK.map(k=>`<th>PID ${k.toUpperCase()}</th>`).join("")}<th></th></tr></thead><tbody>${body}</tbody></table></div>`:`<p class="sub" style="margin:0">Belum ada motif bulan ini.</p>`}</article>`}
-function mlTable(b,kind){if(b.ig)return mlGroups(b,kind);const mt=metaOf(b.code),top=kind==="top";let list=(mt[kind]||[]).slice();if(top)while(list.length<10)list.push({});else if(!list.length)list.push({});
+  return `<article class="card mltab" style="--c:${b.color}"><div class="head"><div><h2>${top?"Daftar Motif Konten":ML_T[kind]}</h2><p class="sub">Instagram · ${STOCKK.includes(kind)?"satu daftar untuk semua bulan":esc(ymLabel(S.ym))} · per brand, diisi manual</p></div></div>
+    ${body?`<div class="mlwrap"><table class="mini mlt"><thead><tr><th class="n">No</th><th>Nama motif</th>${PIDK.map(k=>`<th>PID ${k.toUpperCase()}</th>`).join("")}<th></th></tr></thead><tbody>${body}</tbody></table></div>`:`<p class="sub" style="margin:0">${STOCKK.includes(kind)&&!stockReady()?"Memuat daftar…":STOCKK.includes(kind)?"Belum ada motif.":"Belum ada motif bulan ini."}</p>`}</article>`}
+function mlTable(b,kind){if(b.ig)return mlGroups(b,kind);const top=kind==="top",stk=STOCKK.includes(kind);
+  if(stk&&!stockReady())return `<article class="card mltab" style="--c:${b.color}"><div class="head"><div><h2>${ML_T[kind]}</h2><p class="sub">Memuat daftar…</p></div></div></article>`;
+  let list=mlList(b,kind).slice();if(top)while(list.length<10)list.push({});else if(!list.length)list.push({});
   const ro=S.ro?"readonly":"";
   const row=(x,i)=>{const br=b;return `<tr data-sig="${esc(mlSig(x))}"><td class="n num">${i+1}</td>
     <td><input class="cin" data-tl="${kind}" data-ti="${i}" data-tf="name" value="${esc(x.name||"")}" list="${br?"ml-"+br.code:"ml-ALL"}" placeholder="${top?"Motif #"+(i+1):"Nama motif"}" autocomplete="off" ${ro} aria-label="Nama motif ${i+1}"></td>
     ${PIDK.map(k=>`<td><input class="cin mono" data-tl="${kind}" data-ti="${i}" data-tf="${k}" value="${esc(x[k]||"")}" inputmode="numeric" ${ro} aria-label="PID ${k.toUpperCase()} ${i+1}"></td>`).join("")}
     <td class="x">${S.ro?"":`<button class="icon-del" data-tdel="${kind}" data-ti="${i}" title="${top?"Kosongkan baris":"Hapus baris"}" aria-label="Hapus baris ${i+1}">✕</button>`}</td></tr>`};
-  return `<article class="card mltab" style="--c:${b.color}"><div class="head"><div><h2>${top?"Daftar 10 Motif Teratas":"Daftar Motif Baru"}</h2><p class="sub">${esc(b.name)} · ${esc(ymLabel(S.ym))} · diisi manual${top?", urutan 1 = teratas":""}</p></div></div>
+  return `<article class="card mltab" style="--c:${b.color}"><div class="head"><div><h2>${top?"Daftar 10 Motif Teratas":ML_T[kind]}</h2><p class="sub">${esc(b.name)} · ${stk?"satu daftar untuk semua bulan":esc(ymLabel(S.ym))} · diisi manual${top?", urutan 1 = teratas":""}</p></div></div>
     <div class="mlwrap"><table class="mini mlt"><thead><tr><th class="n">No</th><th>Nama motif</th>${PIDK.map(k=>`<th>PID ${k.toUpperCase()}</th>`).join("")}<th></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>
     ${top||S.ro?"":`<button class="btn sm press" data-tadd="${kind}" style="margin-top:10px">+ Tambah motif baru</button>`}</article>`}
-function mlSection(b){return `<section class="mlists">${mlTable(b,"nw")}${mlTable(b,"top")}</section>`}
+function mlSection(b){return `<section class="mlists">${mlTable(b,"nw")}${mlTable(b,"top")}</section><section class="mlists">${mlTable(b,"slow")}${mlTable(b,"dead")}</section>`}
 function mlMoved(){toast("Baris ini baru diubah atau dihapus orang lain. Periksa lagi daftarnya");render()}
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.tl===undefined)return;const b=curB();if(!b)return;if(!canWrite()){render();return}
-  const kind=el.dataset.tl,f=el.dataset.tf,mt=metaOf(b.code),tr=el.closest("tr"),i=mlIndex(mt[kind]||[],+el.dataset.ti,tr.dataset.sig);if(i<0){mlMoved();return}
-  pushUndo(true);const list=mt[kind]=(mt[kind]||[]).slice();while(list.length<=i)list.push({});
+  const kind=el.dataset.tl,f=el.dataset.tf,stk=STOCKK.includes(kind),tr=el.closest("tr"),i=mlIndex(mlList(b,kind),+el.dataset.ti,tr.dataset.sig);if(i<0){mlMoved();return}
+  if(stk&&!stockReady()){render();return}if(!stk)pushUndo(true);const list=mlList(b,kind).slice();while(list.length<=i)list.push({});
   const x=list[i]=Object.assign({},list[i]);let v=el.value.trim();if(PIDK.includes(f))v=v.replace(/\D/g,"");x[f]=v;
   if(f==="name"||f==="brand"){const br=b.ig?byCode(x.brand||""):b,m=br&&x.name?findMotif(br.code,x.name):null;if(m){x.name=m.name;PIDK.forEach(k=>{if(!x[k]&&m[k])x[k]=m[k]})}}
-  touch();if(f==="brand"){render();return}
+  mlPut(b,kind,list);if(f==="brand"){render();return}
   /* filled in place: a full redraw here would swallow the click (for example on "+ Tambah motif") that ended the typing */
   tr.dataset.sig=mlSig(x);tr.querySelectorAll("[data-tf]").forEach(c=>{c.dataset.ti=i;if(c.value!==String(x[c.dataset.tf]||""))c.value=x[c.dataset.tf]||""});const del=tr.querySelector("[data-tdel]");if(del)del.dataset.ti=i});
-document.addEventListener("click",e=>{const a=e.target.closest("[data-tadd]"),d=e.target.closest("[data-tdel]");if(!a&&!d)return;const b=curB();if(!b||!canWrite())return;const mt=metaOf(b.code);
-  if(a){const k=a.dataset.tadd,br=b.ig?byCode(a.dataset.tbr):null;if(b.ig&&!br)return;pushUndo(true);const l=mt[k]=(mt[k]||[]).slice();if(br)l.push({brand:br.name});else{if(!l.length)l.push({});l.push({})}
-    const ix=l.length-1;touch();render();setTimeout(()=>{const n=document.querySelector(`[data-tl="${k}"][data-ti="${ix}"][data-tf="name"]`);if(n)n.focus()},30);return}
-  const k=d.dataset.tdel,l=(mt[k]||[]).slice(),sig=d.closest("tr").dataset.sig,i=mlIndex(l,+d.dataset.ti,sig);if(i<0){mlMoved();return}if(i>=l.length)return;
-  pushUndo(true);if(k==="top"&&!b.ig)l[i]={};else l.splice(i,1);mt[k]=l;touch();render();if(b.ig)toast("Baris motif dihapus","Urungkan",undo)});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-tadd]"),d=e.target.closest("[data-tdel]");if(!a&&!d)return;const b=curB();if(!b||!canWrite())return;
+  if(a){const k=a.dataset.tadd,br=b.ig?byCode(a.dataset.tbr):null,stk=STOCKK.includes(k);if(b.ig&&!br)return;if(stk&&!stockReady())return;if(!stk)pushUndo(true);const l=mlList(b,k).slice();if(br)l.push({brand:br.name});else{if(!l.length)l.push({});l.push({})}
+    const ix=l.length-1;if(!mlPut(b,k,l))return;render();setTimeout(()=>{const n=document.querySelector(`[data-tl="${k}"][data-ti="${ix}"][data-tf="name"]`);if(n)n.focus()},30);return}
+  const k=d.dataset.tdel,stk=STOCKK.includes(k),l=mlList(b,k).slice(),sig=d.closest("tr").dataset.sig,i=mlIndex(l,+d.dataset.ti,sig);if(i<0){mlMoved();return}if(i>=l.length)return;
+  if(stk&&!stockReady())return;if(!stk)pushUndo(true);if(k==="top"&&!b.ig)l[i]={};else l.splice(i,1);if(!mlPut(b,k,l))return;render();if(b.ig&&!stk)toast("Baris motif dihapus","Urungkan",undo)});
 /* ---- content count per PIC for the open month (TERMINATED excluded, empty PIC shown as "Belum ada PIC") ---- */
 function picCount(rows){const m=new Map();(rows||[]).forEach(r=>{if(!hasContent(r)||String(r.st||"").trim().toUpperCase()==="TERMINATED")return;const k=String(r.pic||"").trim().replace(/\s+/g," ").toUpperCase();m.set(k,(m.get(k)||0)+1)});return m}
 function picSorted(m){return [...m.entries()].sort((a,c)=>(a[0]?0:1)-(c[0]?0:1)||c[1]-a[1]||a[0].localeCompare(c[0]))}
@@ -2080,8 +2105,8 @@ function oldPage(){const url=S.oldSheets[S.ym]||"",inf=oldSheetInfo(url),own=S.i
     <p class="note" style="margin:8px 0 0">Tidak tampil? Pastikan kamu sudah login Google di browser ini dan punya akses ke spreadsheet itu, lalu pakai tombol "Buka di Google Sheets".</p></section>`
    :`<section class="card empty"><b>Belum ada sheet lama untuk ${esc(ymLabel(S.ym))}</b><p>${own?"Tempel link spreadsheet lama di atas lalu klik Simpan link.":"Pemilik dashboard belum menautkan spreadsheet lama untuk bulan ini."}</p></section>`}`}
 document.addEventListener("click",e=>{
-  if(e.target.closest("[data-oldsave]")){const v=(document.getElementById("oldIn")||{}).value||"";if(!oldSheetInfo(v)){toast("Link harus berupa link Google Sheets (docs.google.com/spreadsheets/d/…)");return}S.oldSheets[S.ym]=v.trim();render();toast("Sheet lama "+ymLabel(S.ym)+" disimpan");return}
-  if(e.target.closest("[data-olddel]")){delete S.oldSheets[S.ym];render();toast("Link sheet lama "+ymLabel(S.ym)+" dihapus")}});
+  if(e.target.closest("[data-oldsave]")){const v=(document.getElementById("oldIn")||{}).value||"";if(!oldSheetInfo(v)){toast("Link harus berupa link Google Sheets (docs.google.com/spreadsheets/d/…)");return}S.oldSheets=Object.assign({},S.oldSheets,{[S.ym]:v.trim()});render();clearTimeout(setT);if(S.pendSet)persistSettings();toast("Link sheet lama "+ymLabel(S.ym)+" disimpan untuk semua orang");return}
+  if(e.target.closest("[data-olddel]")){const ym=S.ym;confirmBox("Hapus link sheet lama?","Link "+ymLabel(ym)+" hilang untuk semua orang.","Hapus link").then(ok=>{if(!ok)return;const o=Object.assign({},S.oldSheets);delete o[ym];S.oldSheets=o;render();toast("Link sheet lama "+ymLabel(ym)+" dihapus")})}});
 /* height of the sticky column titles, so the sticky date/day sit right under them */
 function watchHead(){const w=document.querySelector(".sheet-wrap"),th=w&&w.querySelector("thead");if(!th)return;const set=()=>{const v=th.offsetHeight+"px";if(w.style.getPropertyValue("--thh")!==v)w.style.setProperty("--thh",v)};set();
   if(window.ResizeObserver&&!th._ro){th._ro=new ResizeObserver(set);th._ro.observe(th)}}
@@ -2094,7 +2119,7 @@ function render(){
   const w0=m.querySelector(".sheet-wrap"), keep=w0?[w0.scrollTop,w0.scrollLeft,S.lastView===S.view]:null;
   const waiting=()=>`<div class="top"><h1>CONTENT PLAN INDO GROUP<small>${esc(ymLabel(S.ym))}</small></h1></div><section class="card empty"><b>${S.err?"Data belum bisa dimuat":"Memuat content plan…"}</b><p>${esc(S.err||"Mengambil data "+ymLabel(S.ym)+" dari database.")}</p></section>`;
   if(S.ro&&S.view==="pengaturan")S.view="beranda";
-  m.innerHTML=heldBar()+(S.ro?`<div class="robar" role="status"><b>Mode baca saja</b><span>Anda bisa melihat, menyalin dan memfilter. ${window.CP_CONFIG?"Untuk mengedit, masuk dengan akun Google yang terdaftar sebagai Editor di tab AKSES.":"Untuk mengubah content plan, minta pemilik menambahkan email Anda sebagai Editor."}</span>${window.CP_CONFIG&&!(window.CP_AUTH&&window.CP_AUTH.me)?`<div id="roLogin" class="rologin"></div>`:""}</div>`:"")+(S.view==="lama"&&S.settingsReady?oldPage():S.view==="pengaturan"&&S.settingsReady?settings():(S.err||!S.settingsReady||(DB.db&&!S.loaded[S.ym]))?waiting():S.view==="beranda"&&!hasData()?empty():S.view==="beranda"?beranda():b?(b.ig?igPage(b):brandPage(b)):beranda());
+  m.innerHTML=heldBar()+(S.ro?`<div class="robar" role="status"><b>Mode baca saja</b><span>Anda bisa melihat, menyalin dan memfilter. ${window.CP_CONFIG?"Untuk mengedit, masuk dengan akun Google yang terdaftar sebagai Editor di tab AKSES.":"Untuk mengubah content plan, minta pemilik menambahkan email Anda sebagai Editor."}</span>${window.CP_CONFIG&&!(window.CP_AUTH&&window.CP_AUTH.me)?`<div id="roLogin" class="rologin"></div>`:""}</div>`:"")+(S.view==="lama"&&S.settingsReady?oldPage():S.view==="catatan"&&S.settingsReady?notesPage():S.view==="pengaturan"&&S.settingsReady?settings():(S.err||!S.settingsReady||(DB.db&&!S.loaded[S.ym]))?waiting():S.view==="beranda"&&!hasData()?empty():S.view==="beranda"?beranda():b?(b.ig?igPage(b):brandPage(b)):beranda());
   if(S.ro)m.querySelectorAll(".sheet input.cin,.sheet textarea.cin").forEach(x=>x.readOnly=true);
   S.lastView=S.view;logView();
   if(keep&&keep[2]){const w=m.querySelector(".sheet-wrap");if(w){w.scrollTop=keep[0];w.scrollLeft=keep[1]}}
@@ -2106,7 +2131,7 @@ function render(){
   const rl=document.getElementById("roLogin");if(rl&&window.CP_AUTH&&window.CP_AUTH.mountButton&&!window.CP_AUTH.mountButton(rl))rl.innerHTML="<button class='btn dark' data-cplogin>Masuk dengan Google</button>"; if(document.querySelector(".findp")){if(curB())runFind(false);else closeFind()}
   m.querySelectorAll(".press[tabindex]").forEach(c=>c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.classList.add("pressed");setTimeout(()=>{c.classList.remove("pressed");go(c.dataset.go)},140)}}));
 }
-function go(v){const sc=document.getElementById("selCount");if(sc)sc.hidden=true;if(v==="pengaturan"&&S.ro)v="beranda";const moved=S.view!==v;S.view=v;S.cs=null;closeMenus();const h=v==="beranda"?"beranda":v==="pengaturan"?"pengaturan":v==="lama"?"lama":"b-"+v;if(location.hash.slice(1)!==h)history.replaceState(null,"","#"+h);render();if(!S.jump)window.scrollTo({top:0,behavior:"smooth"});
+function go(v){const sc=document.getElementById("selCount");if(sc)sc.hidden=true;if(v==="pengaturan"&&S.ro)v="beranda";const moved=S.view!==v;S.view=v;S.cs=null;closeMenus();const h=v==="beranda"?"beranda":v==="pengaturan"?"pengaturan":v==="lama"?"lama":v==="catatan"?"catatan":"b-"+v;if(location.hash.slice(1)!==h)history.replaceState(null,"","#"+h);render();if(!S.jump)window.scrollTo({top:0,behavior:"smooth"});
   const mn=document.getElementById("main");if(moved&&!calm()&&mn.animate)mn.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:280,easing:"cubic-bezier(.2,.8,.3,1)"})}
 
 /* ---- events ---- */
@@ -2134,7 +2159,6 @@ document.addEventListener("change",async e=>{
   if(t.dataset.colorpick)setColor(t.dataset.colorpick,t.value);
   if(t.dataset.thon!==undefined){const i=+t.dataset.thon,b=all()[i];if(b)setColor(t.checked?"th"+i:"thoff"+i,b.color);if(!S.isOwner)t.checked=!t.checked}
   if(t.id==="upLogo"&&t.files[0]){const id=await uploadAsset(t.files[0]);if(id){S.logo={id};render();toast("Logo Indo Group tersimpan")}}
-  if(t.dataset.shot!==undefined&&t.files[0]){const tr=t.closest("tr"),r=tr&&rowById(tr.dataset.id);if(r){const id=await uploadAsset(t.files[0]);if(id){pushUndo();r.shot=id;touch();render();toast("Screenshot tersimpan")}}}
   if(t.dataset.uplogo&&t.files[0]){const b=all()[+t.dataset.uplogo];const id=await uploadAsset(t.files[0]);if(id){b.logo={id};render();toast("Logo "+b.name+" tersimpan")}}
 });
 /* ===== spreadsheet behaviour: cells, ranges, keyboard, clipboard, right-click menus, columns, filters ===== */
@@ -2296,9 +2320,13 @@ document.addEventListener("keydown",e=>{if(S.ro||!S.cs||!(e.key==="Enter"&&!e.sh
 const RTK=["b","i","u","s","fc"];
 const rtText=runs=>(runs||[]).map(x=>x[0]).join("");
 function rtOf(r,key){const runs=r&&r.rt&&r.rt[key];return runs&&rtText(runs)===String(r[key]??"")&&!isFml(String(r[key]??""))?runs:null}
-function rtClean(runs){const out=[];(runs||[]).forEach(([t,s])=>{if(!t)return;const st={};RTK.forEach(k=>{if(s&&s[k])st[k]=s[k]});const p=out[out.length-1];if(p&&JSON.stringify(p[1])===JSON.stringify(st))p[0]+=t;else out.push([t,st])});
+/* default text colours of light and dark mode (and a custom theme). Chrome copies them into the text while typing, joining lines
+   or pasting; stored, they show as white or black text for someone using the other mode. They always mean "normal colour" */
+const AUTO_INK=new Set(["#1c1b1a","#ede9e4"]);
+function isAutoInk(c){c=String(c||"").toLowerCase();return AUTO_INK.has(c)||!!(S.theme&&S.theme.ink&&String(S.theme.ink).toLowerCase()===c)}
+function rtClean(runs){const out=[];(runs||[]).forEach(([t,s])=>{if(!t)return;const st={};RTK.forEach(k=>{if(s&&s[k]&&!(k==="fc"&&isAutoInk(s[k])))st[k]=s[k]});const p=out[out.length-1];if(p&&JSON.stringify(p[1])===JSON.stringify(st))p[0]+=t;else out.push([t,st])});
   return out.some(x=>Object.keys(x[1]).length)?out:null}
-function rtStyle(s){const c=[];if(s.b)c.push("font-weight:700");if(s.i)c.push("font-style:italic");const d=[s.u&&"underline",s.s&&"line-through"].filter(Boolean);if(d.length)c.push("text-decoration:"+d.join(" "));if(s.fc&&/^#[0-9a-f]{3,8}$/i.test(s.fc))c.push("color:"+s.fc);return c.join(";")}
+function rtStyle(s){const c=[];if(s.b)c.push("font-weight:700");if(s.i)c.push("font-style:italic");const d=[s.u&&"underline",s.s&&"line-through"].filter(Boolean);if(d.length)c.push("text-decoration:"+d.join(" "));if(s.fc&&/^#[0-9a-f]{3,8}$/i.test(s.fc)&&!isAutoInk(s.fc))c.push("color:"+s.fc);return c.join(";")}
 function rtHtml(runs){return runs.map(([t,s])=>{const st=rtStyle(s||{});return st?`<span style="${st}">${esc(t)}</span>`:esc(t)}).join("")}
 /* keep the styles of the unchanged start and end when the text was edited as plain text */
 function rtFix(runs,oldT,newT){if(!runs||oldT===newT)return runs;let p=0;while(p<oldT.length&&p<newT.length&&oldT[p]===newT[p])p++;let q=0;while(q<oldT.length-p&&q<newT.length-p&&oldT[oldT.length-1-q]===newT[newT.length-1-q])q++;
@@ -2311,7 +2339,7 @@ function rtFromDom(root){const out=[];
   const walk=(n,st)=>{if(n.nodeType===3){if(n.nodeValue)out.push([n.nodeValue,st]);return}if(n.nodeType!==1)return;const tg=n.tagName,s=Object.assign({},st);
     if(tg==="BR"){out.push(["\n",st]);return}
     if(/^(B|STRONG)$/.test(tg))s.b=1;if(/^(I|EM)$/.test(tg))s.i=1;if(tg==="U")s.u=1;if(/^(S|STRIKE|DEL)$/.test(tg))s.s=1;if(tg==="FONT"&&n.getAttribute("color"))s.fc=toHex(n.getAttribute("color"));
-    const cs=n.style;if(cs){if(/bold|[6-9]00/.test(cs.fontWeight))s.b=1;else if(/normal|[1-4]00/.test(cs.fontWeight))delete s.b;if(cs.fontStyle==="italic")s.i=1;const td=cs.textDecorationLine||cs.textDecoration||"";if(/underline/.test(td))s.u=1;if(/line-through/.test(td))s.s=1;if(cs.color)s.fc=toHex(cs.color)}
+    const cs=n.style;if(cs){if(/bold|[6-9]00/.test(cs.fontWeight))s.b=1;else if(/normal|[1-4]00/.test(cs.fontWeight))delete s.b;if(cs.fontStyle==="italic")s.i=1;const td=cs.textDecorationLine||cs.textDecoration||"";if(/underline/.test(td))s.u=1;if(/line-through/.test(td))s.s=1;if(cs.color){const hx=toHex(cs.color);if(hx&&!isAutoInk(hx)&&hx!==(root.dataset&&root.dataset.ink))s.fc=hx}}
     if((tg==="DIV"||tg==="P")&&out.length&&!/\n$/.test(rtText(out)))out.push(["\n",st]);
     n.childNodes.forEach(c=>walk(c,s))};
   root.childNodes.forEach(c=>walk(c,{}));const t=rtText(out);if(/\n$/.test(t)&&root.lastChild&&root.lastChild.nodeName==="BR"){const l=out[out.length-1];l[0]=l[0].slice(0,-1)}return out}
@@ -2323,7 +2351,7 @@ function richEd(){return document.querySelector(".sheet .rted")}
 function openRich(c,selA,selB,plain){const td=c.closest("td[data-col]");if(!td||richEd())return false;const k=keyOfTd(td),r=rowById(k.rk),col=colByKey(k.ck);if(!col)return false;
   const text=plain!=null?plain:String(r?r[col.key]??"":c.value),runs=r&&(plain==null||plain===String(r[col.key]??""))?rtOf(r,col.key):null;
   const ed=document.createElement("div");ed.className="rted";ed.contentEditable="true";ed.spellcheck=false;ed.dataset.rk=k.rk;ed.dataset.ck=k.ck;ed.dataset.orig=JSON.stringify([text,runs]);
-  const cs=getComputedStyle(c);["paddingTop","paddingRight","paddingBottom","paddingLeft","fontSize","fontFamily","fontWeight","lineHeight","textAlign","fontStyle","textDecoration"].forEach(p=>ed.style[p]=cs[p]);ed.style.color=inkOf(c);
+  const cs=getComputedStyle(c);["paddingTop","paddingRight","paddingBottom","paddingLeft","fontSize","fontFamily","fontWeight","lineHeight","textAlign","fontStyle","textDecoration"].forEach(p=>ed.style[p]=cs[p]);ed.style.color=inkOf(c);ed.dataset.ink=toHex(ed.style.color);
   ed.style.minHeight=c.offsetHeight+"px";ed.innerHTML=runs?rtHtml(runs):esc(text);c.style.display="none";td.querySelectorAll(".rtv").forEach(x=>x.style.display="none");c.after(ed);td.classList.add("rtediting");
   ed.focus({preventScroll:true});S.fresh=false;
   /* caret / selection by character offsets (end of the text by default) */
@@ -2463,7 +2491,7 @@ function buildClip(){const R=rect();if(!R)return null;const b=curB(),full=colsOf
   const cells=R.rows.map(rk=>{const r=rowById(rk),rn=slotNum(rk);return R.cols.map(col=>{const v=r?(col.type==="motif"?(r.motifs||[]).slice():r[col.key]):"";const t=cellText(r,col),fm=r&&r.fmt&&r.fmt[col.key]?Object.assign({},r.fmt[col.key]):null;
     const disp=TEXTY.includes(col.type)&&col.type!=="date"&&(isFml(t)||(fm&&fm.nf))?cellDisplay(t,fm||{}):col.type==="check"?(r&&r[col.key]?"TRUE":"FALSE"):t;
     const dd=col.type==="dropdown"?{label:col.label,opts:getList(colList(col,b)).slice(),oc:Object.assign({},S.optColor[colList(col,b)]||{})}:null;
-    return {t,disp,dd,rt:r?rtOf(r,col.key):null,v:v==null?"":JSON.parse(JSON.stringify(v)),type:col.type,fmt:fm,note:r&&r.notes&&r.notes[col.key]||"",lk:r&&r.lk&&r.lk[col.key]||"",rn,ci:full.indexOf(col)}})});
+    return {t,disp,dd,rt:r?rtOf(r,col.key):null,v:v==null?"":JSON.parse(JSON.stringify(v)),type:col.type,fmt:fm,note:r&&r.notes&&r.notes[col.key]||"",lk:r&&r.lk&&r.lk[col.key]||"",pu:col.type==="motif"&&r&&r.pidUse?JSON.parse(JSON.stringify(r.pidUse)):null,rn,ci:full.indexOf(col)}})});
   return {code:b.code,cells,days:R.rows.map(dOf),full:full1,tsv:cells.map(row=>row.map(c=>tsvCell(String(c.disp))).join("\t")).join("\n"),html:clipHtml(cells)}}
 function copyRange(cut){const c=buildClip();if(!c)return null;S.gclip=c;
   document.querySelectorAll(".sheet .cclip").forEach(x=>x.classList.remove("cclip"));const R=rect();for(const rk of R.rows)for(const col of R.cols){const td=cellTd(rk,col.key);if(td)td.classList.add("cclip")}
@@ -2474,7 +2502,7 @@ function clearRange(quiet){if(!canWrite())return;const R=rect();if(!R)return;con
   for(const rk of R.rows){const r=rowById(rk);if(!r)continue;for(const col of R.cols){if(col.type==="tgl"||col.type==="hari")continue;clearCell(r,col);n++}}
   touch();render();if(!quiet)toast(`Isi ${n} sel dihapus`,"Urungkan",undo)}
 function applyCell(r,col,c,mode,b){if(!col||col.type==="tgl"||col.type==="hari"||col.type==="shot")return;
-  if(mode!=="format"){if(c.type&&c.type===col.type&&c.v!==undefined){if(col.type==="motif")r.motifs=(c.v||[]).slice(0,3);else r[col.key]=JSON.parse(JSON.stringify(c.v))}else setCellText(r,col,c.t,b);
+  if(mode!=="format"){if(c.type&&c.type===col.type&&c.v!==undefined){if(col.type==="motif"){r.motifs=(c.v||[]).slice(0,3);if(c.pu&&Object.keys(c.pu).length)r.pidUse=JSON.parse(JSON.stringify(c.pu));else delete r.pidUse}else r[col.key]=JSON.parse(JSON.stringify(c.v))}else setCellText(r,col,c.t,b);
     setRt(r,col.key,mode!=="values"&&c.rt&&["text","long"].includes(col.type)?JSON.parse(JSON.stringify(c.rt)):null);
     if(mode==="all"&&c.type!==undefined){r.notes=r.notes||{};r.lk=r.lk||{};c.note?r.notes[col.key]=c.note:delete r.notes[col.key];c.lk?r.lk[col.key]=c.lk:delete r.lk[col.key]}}
   if(mode!=="values"&&(c.type!==undefined||c.ext)){r.fmt=r.fmt||{};c.fmt?r.fmt[col.key]=Object.assign({},c.fmt):delete r.fmt[col.key];if(!Object.keys(r.fmt).length)delete r.fmt}}
@@ -3653,7 +3681,14 @@ function motifLibCard(){
 }
 /* ================= database, sharing, Google Sheets ================= */
 const DB={db:null,user:null,assets:null,mcp:null};
-function setSync(state,text){const el=document.getElementById("sync");if(el){el.className="sync "+state;el.querySelector("span").textContent=text}}
+function setSync(state,text){const el=document.getElementById("sync");if(el){el.className="sync "+state;el.querySelector("span").textContent=text}
+  const f=syncFl();if(f){f.className="sync syncfl "+state+(f.dataset.show?" show":"");f.querySelector("span").textContent=text}}
+/* a copy of the status in the top right corner, shown while the status in the top bar is scrolled out of view */
+let syncFlEl=null;
+function syncFl(){if(syncFlEl)return syncFlEl;const src=document.getElementById("sync");if(!src||!document.body)return null;
+  const f=syncFlEl=document.createElement("div");f.className="sync syncfl";f.setAttribute("aria-hidden","true");f.innerHTML="<i></i><span></span>";document.body.appendChild(f);
+  const chk=()=>{const r=src.getBoundingClientRect(),out=r.bottom<4||r.top>innerHeight||!src.offsetParent;if(out)f.dataset.show="1";else delete f.dataset.show;f.classList.toggle("show",out)};
+  addEventListener("scroll",chk,{passive:true,capture:true});addEventListener("resize",chk,{passive:true});setTimeout(chk,0);return f}
 function dbErr(e){const c=e&&e.code||"";if(c==="quota_exceeded")return "Kapasitas database penuh.";if(c==="invalid_argument")return "Perubahan ditolak. Akun Anda mungkin hanya punya akses lihat.";if(c==="resource_exhausted")return "Terlalu banyak perubahan sekaligus, coba lagi sebentar.";return (e&&e.message)||"Terjadi kesalahan."}
 function sheetBusy(){if(S.tzp)return true;const a=document.activeElement;return !!(a&&a.closest&&a.closest(".sheet,.mlt,#actDate,#actWho"))}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(S.needRender&&!sheetBusy()){S.needRender=false;render()}},80));
@@ -3681,10 +3716,10 @@ const tmo=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej({cod
 function jSave(ym){const p=S.pend[ym];if(!p||S.jr[ym])return;const docs=groupDocs(ym),out={};
   for(const id of new Set([...Object.keys(docs),...Object.keys(p.base)])){const d=docs[id];if((d?docSig(d):undefined)!==p.base[id])out[id]={b:p.baseDocs[id]||null,d:d||null}}
   try{localStorage.setItem(JK+ym,JSON.stringify({f:2,t0:p.t0,n:p.n,tried:p.tried,docs:out,at:Date.now()}))}catch(_){if(!S.jWarn){S.jWarn=true;toast("Penyimpanan di perangkat ini penuh. Tunggu sampai status Tersimpan sebelum menutup dashboard")}}}
-function pendCount(){let n=0;for(const p of Object.values(S.pend))n+=p.n||0;if(S.pendSet)n+=S.pendSet.n||1;for(const j of Object.values(S.jr||{}))n+=j.n||1;return n}
-function hasPending(){return !!(persistT||persisting||Object.keys(S.pend).length||S.pendSet||lsGet(JTY,""))}
+function pendCount(){let n=0;for(const p of Object.values(S.pend))n+=p.n||0;if(S.pendSet)n+=S.pendSet.n||1;for(const j of Object.values(S.jr||{}))n+=j.n||1;for(const o of Object.values(OD))if(o.pend)n++;return n}
+function hasPending(){return !!(persistT||persisting||Object.keys(S.pend).length||S.pendSet||lsGet(JTY,"")||odPend())}
 function offlineMsg(){const n=pendCount();return (navigator.onLine===false?"Offline":"Koneksi terputus")+(n?` · ${n} perubahan aman di perangkat`:"")}
-function syncIdle(){if(!persistT&&!persisting&&!Object.keys(S.pend).length&&!S.pendSet&&!Object.keys(S.jr||{}).length)setSync("ok","Tersimpan")}
+function syncIdle(){if(!persistT&&!persisting&&!Object.keys(S.pend).length&&!S.pendSet&&!Object.keys(S.jr||{}).length&&!odPend())setSync("ok","Tersimpan")}
 function touch(ym){S.gcache={};if(S.ro)return;ym=typeof ym==="string"?ym:S.ym;
   if(DB.db&&!S.srv[ym]){toast("Data bulan ini belum selesai dimuat, jadi perubahan terakhir belum disimpan. Tunggu sebentar, lalu ulangi");return} /* never save against an unknown server version */
   const p=S.pend[ym]||(S.pend[ym]={base:Object.assign({},S.saved[ym]||{}),baseDocs:jclone(S.srv[ym]||{}),n:0,v:0,t0:Date.now()});
@@ -3759,6 +3794,49 @@ async function patchSettings(ops){const ref=DB.db.doc("config/settings");
   if(ref.patch&&!S.noPatch){try{return await tmo(ref.patch(ops,{kind:"obj"}),20000)}catch(e){if(!(e&&e.code==="bad_request"))throw e;S.noPatch=true}}
   const s=await tmo(ref.get(),20000),cur=setDoc(s);if(srvSetRaw?!setFull(cur):!!cur)throw {code:"unavailable",message:"Pengaturan di server tidak terbaca"};
   const fin=applyPaths(cur||{},ops),why=cur?setRisk(cur,fin):"";if(why)throw {code:"settings_guard",message:why};await tmo(ref.set(fin),20000);return fin}
+/* ---- small shared documents: Catatan (only the owner writes) and the Slow Moving / Dead Stock lists (one list per brand, for
+   every month). Only the changed parts are sent and the server merges them, so two people editing different rows keep both.
+   Unsent changes are kept on this device (cpig-od-…) and sent again after a refresh. ---- */
+const OD={};
+function odStart(){if(!DB.db||OD.notes)return;odInit("notes","config/notes");odInit("stock","config/stock")}
+function odInit(name,path){const o=OD[name]={name,path,doc:{},base:"{}",loaded:false,pend:null,busy:false,t:null,fail:0};
+  try{const j=JSON.parse(lsGet("cpig-od-"+name,"null"));if(j&&typeof j.base==="string"&&typeof j.data==="string")o.pend=j}catch(_){}
+  DB.db.doc(path).onSnapshot(s=>{const d=s&&s.exists&&isPlain(s.data())?s.data():{},first=!o.loaded;o.loaded=true;
+      if(o.pend){if(first){try{o.doc=applyPaths(d,diffPaths(JSON.parse(o.pend.base),JSON.parse(o.pend.data)))}catch(_){o.doc=jclone(d)}o.base=JSON.stringify(d);odKick(o,800)}}
+      else{o.doc=jclone(d);o.base=JSON.stringify(d)}
+      odShow(o)},()=>{})}
+const odPend=()=>Object.values(OD).some(o=>o.pend);
+function odSet(name,mut){const o=OD[name];if(!o||!o.loaded){toast("Data belum selesai dimuat. Coba lagi sebentar");return false}
+  if(!o.pend)o.pend={base:o.base,data:o.base};mut(o.doc);o.pend.data=JSON.stringify(o.doc);lsSet("cpig-od-"+name,JSON.stringify(o.pend));setSync("wait","Menyimpan…");odKick(o,700);return true}
+function odKick(o,ms){clearTimeout(o.t);o.t=setTimeout(()=>odSave(o),ms)}
+async function odSave(o){const p=o.pend;if(!p||o.busy||!DB.db)return;o.busy=true;const sent=p.data;
+  try{const ops=diffPaths(JSON.parse(p.base),JSON.parse(sent));let fin=null;
+    if(ops.length){const ref=DB.db.doc(o.path);
+      if(ref.patch&&!S.noPatch)fin=await tmo(ref.patch(ops,{kind:"obj"}),20000);
+      else{const s=await tmo(ref.get(),20000),cur=s&&s.exists&&isPlain(s.data())?s.data():{};fin=applyPaths(cur,ops);await tmo(ref.set(fin),20000)}}
+    o.fail=0;
+    if(o.pend===p&&p.data===sent){o.pend=null;lsDel("cpig-od-"+o.name);if(fin){o.doc=jclone(fin);o.base=JSON.stringify(fin)}else o.base=sent}
+    else if(o.pend){o.pend.base=sent;lsSet("cpig-od-"+o.name,JSON.stringify(o.pend));odKick(o,300)}
+    odShow(o);syncIdle()}
+  catch(e){const c=e&&e.code;
+    if(c==="not_owner"||c==="not_editor"||c==="forbidden"){o.pend=null;lsDel("cpig-od-"+o.name);o.doc=JSON.parse(o.base);toast(dbErr(e));odShow(o);syncIdle()}
+    else if(c==="update_required"){setSync("bad","Muat ulang dashboard · perubahan aman di perangkat");odKick(o,60000)}
+    else{o.fail++;setSync("bad",offlineMsg());odKick(o,Math.min(60000,3000*o.fail))}}
+  finally{o.busy=false}}
+function odShow(o){
+  if(o.name==="notes"){if(S.view!=="catatan")return;const ta=document.getElementById("notesTa");if(ta&&document.activeElement===ta){notesMeta();return}render();return}
+  if(o.name==="stock"&&byCode(S.view)){if(sheetBusy())S.needRender=true;else render()}}
+/* Catatan: one page like a notepad. Everyone reads, only the owner writes (the server refuses anybody else) */
+function notesPage(){const o=OD.notes,d=(o&&o.doc)||{},own=S.isOwner&&!S.ro;
+  return `<section class="hello"><div><h1>Catatan</h1><p>${own?"Hanya pemilik yang bisa menulis di sini. Tim bisa membaca. Tersimpan otomatis.":"Catatan dari pemilik dashboard. Hanya bisa dibaca."}</p></div></section>
+  <section class="card notepad">${!o||!o.loaded?`<p class="sub">Memuat catatan…</p>`:own?`<textarea id="notesTa" placeholder="Tulis catatan di sini…" spellcheck="false" aria-label="Catatan">${esc(d.text||"")}</textarea>`:`<div class="notesro">${d.text?esc(d.text):`<span class="sub">Belum ada catatan.</span>`}</div>`}
+  <p class="sub" id="notesMeta">${notesInfo()}</p></section>`}
+function notesInfo(){const o=OD.notes,d=(o&&o.doc)||{};if(o&&o.pend)return "Menyimpan…";if(!d.at)return "";const t=new Date(d.at);
+  return "Terakhir diubah "+t.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+" pukul "+pad2(t.getHours())+"."+pad2(t.getMinutes())+(d.by?" oleh "+d.by:"")}
+function notesMeta(){const m=document.getElementById("notesMeta");if(m)m.textContent=notesInfo()}
+document.addEventListener("input",e=>{if(e.target.id!=="notesTa")return;if(!S.isOwner||S.ro)return;const v=e.target.value;
+  odSet("notes",d=>{d.text=v;d.at=new Date().toISOString();d.by=displayName()});notesMeta()});
+
 /* send one doc's changed cells; the server answers with its merged version */
 async function patchDoc(ym,id,ops,hdr){const ref=DB.db.doc(`months/${ym}/tabs/${id}`);
   if(ref.patch&&!S.noPatch){try{return await tmo(ref.patch(ops,hdr),20000)}catch(e){if(!(e&&e.code==="bad_request"))throw e;S.noPatch=true}}
@@ -4029,11 +4107,29 @@ async function persistSettings(){const ps=S.pendSet;if(!ps||setBusyS||!DB.db||!S
   finally{setBusyS=false}}
 
 /* ---- uploads (logos, screenshots) ---- */
-async function uploadAsset(file){
+/* big photos are made smaller first (longest side 1600 px), so the upload is quick; logos are sent as they are */
+async function shrinkImg(file){if(!/^image\/(png|jpeg|webp)$/.test(file.type||"")||file.size<700*1024||typeof createImageBitmap!=="function")return file;
+  try{const bm=await createImageBitmap(file),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);
+    const bl=await new Promise(res=>c.toBlob(res,"image/jpeg",.86));return bl&&bl.size<file.size?new File([bl],String(file.name||"foto").replace(/\.\w+$/,"")+".jpg",{type:"image/jpeg"}):file}catch(_){return file}}
+async function uploadAsset(file,o){o=o||{};
   if(!DB.assets){toast("Upload hanya bisa dilakukan oleh editor dashboard");return null}
-  try{toast("Mengunggah…");const r=await DB.assets.upload(file);return r.id}
-  catch(e){toast(e.code==="too_large"?"File terlalu besar (maks. 20 MB)":e.code==="unsupported_type"?"Format harus PNG, JPG, WEBP, GIF atau SVG":"Gagal mengunggah: "+(e.message||e.code));return null}
+  if(o.shrink)file=await shrinkImg(file);
+  for(let n=0;;n++){
+    try{toast("Mengunggah…");const r=await DB.assets.upload(file);return r.id}
+    catch(e){const c=e&&e.code;if(n<1&&!["too_large","unsupported_type","not_editor"].includes(c)){await new Promise(res=>setTimeout(res,1500));continue}
+      toast(c==="too_large"?"File terlalu besar (maks. 10 MB)":c==="unsupported_type"?"Format harus PNG, JPG, WEBP, GIF atau SVG":"Gagal mengunggah: "+((e&&e.message)||c)+". Coba lagi");return null}}
 }
+/* screenshots: one file picker outside the table. The table is drawn again whenever the team's changes arrive, which used to
+   drop the chosen file; the row is looked up again by its id after the upload, so the picture lands on the right row */
+let shotPick=null,shotFor=null;S.upl={};
+document.addEventListener("click",e=>{const u=e.target.closest("[data-shotup]");if(!u)return;if(!canWrite())return;const tr=u.closest("tr"),b=curB();if(!tr||!b||!tr.dataset.id)return;
+  if(!shotPick){shotPick=document.createElement("input");shotPick.type="file";shotPick.accept="image/png,image/jpeg,image/webp,image/gif";shotPick.hidden=true;document.body.appendChild(shotPick);
+    shotPick.addEventListener("change",async()=>{const f=shotPick.files&&shotPick.files[0],t=shotFor;shotPick.value="";if(!f||!t||S.upl[t.id])return;S.upl[t.id]=1;render();
+      let id=null;try{id=await uploadAsset(f,{shrink:true})}finally{delete S.upl[t.id]}
+      const r=((S.data[t.ym]||{})[t.code]||[]).find(x=>x.id===t.id);
+      if(id&&r){if(t.ym===S.ym)pushUndo(true);r.shot=id;touch(t.ym);toast("Screenshot tersimpan")}else if(id)toast("Baris itu sudah dihapus, jadi screenshot tidak dipasang");render()})}
+  shotFor={ym:S.ym,code:b.code,id:tr.dataset.id};shotPick.value="";shotPick.click()});
 document.addEventListener("click",e=>{const x=e.target.closest("[data-shotdel]");if(!x)return;const tr=x.closest("tr"),r=tr&&rowById(tr.dataset.id);if(!r)return;pushUndo();r.shot="";render();toast("Screenshot dilepas dari baris ini","Urungkan",undo)});
 
 /* ---- Google Sheets: import the month from the old tabs, back up per brand ---- */
@@ -4194,7 +4290,7 @@ document.addEventListener("click",e=>{
   const a=e.target.closest("[data-campadd]");if(a){S.campaigns.push({name:"Campaign baru",color:CSW[S.campaigns.length%CSW.length],kw:""});render();return}
   const d=e.target.closest("[data-campdel]");if(d){S.campaigns.splice(+d.dataset.campdel,1);render()}});
 /* ---- links: #beranda, #pengaturan, #b-KODE ---- */
-function viewFromHash(){const h=decodeURIComponent(location.hash.slice(1));if(h==="lama")return "lama";if(h==="pengaturan")return S.ro?"beranda":"pengaturan";if(h.startsWith("b-")&&byCode(h.slice(2)))return h.slice(2);return "beranda"}
+function viewFromHash(){const h=decodeURIComponent(location.hash.slice(1));if(h==="lama")return "lama";if(h==="catatan")return "catatan";if(h==="pengaturan")return S.ro?"beranda":"pengaturan";if(h.startsWith("b-")&&byCode(h.slice(2)))return h.slice(2);return "beranda"}
 window.addEventListener("hashchange",()=>{const v=viewFromHash();if(v!==S.view){S.view=v;S.cs=null;render()}});
 
 /* ---- loading the settings. Rule: the built-in defaults are never treated as "my changes".
@@ -4232,7 +4328,7 @@ async function gotSettings(d,gen){
       else{S.pendSet.baseObj=lastSettings;applySettings(applyPaths(cur,ops));S.pendSet.data=JSON.stringify(settingsObj());lsSet(JSET,JSON.stringify(S.pendSet))}}
     catch(_){holdSettings(S.pendSet,"isinya tidak terbaca")}
     if(S.pendSet)setTimeout(persistSettings,1200)}
-  if(first&&Object.keys(S.pend).length)setTimeout(retryAll,1500);if(first)setTimeout(kickJournals,2500);
+  if(first&&Object.keys(S.pend).length)setTimeout(retryAll,1500);if(first)setTimeout(kickJournals,2500);if(first)odStart();
   if(first&&!S.subscribed){S.subscribed=true;S.view=viewFromHash();subMonth(S.ym);teamStart()}
   if(sheetBusy())S.needRender=true;else render()}
 /* ---- start ---- */async function boot(){

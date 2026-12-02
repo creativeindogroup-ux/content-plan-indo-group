@@ -45,7 +45,7 @@
   }
   /* versi Code.gs yang benar-benar aktif dibaca dari setiap jawaban "list". Bila masih lama (belum di-deploy sebagai
      New version), datanya tidak dipakai dan tidak ada yang dikirim: server lama bisa menjawab kosong atau menulis baris ganda */
-  const NEED_SV = 44; let srvOk = null;
+  const NEED_SV = 45; let srvOk = null;
   const oldSrv = () => mkErr("server_old", "Server belum diperbarui (Code.gs belum di-deploy sebagai New version), jadi data belum dimuat. Hubungi pengelola dashboard.");
   async function api(action, body, token) {
     if ((action === "set" || action === "patch" || action === "delete") && !srvOk) throw srvOk === false ? oldSrv() : mkErr("unavailable", "Data server belum selesai dibaca");
