@@ -1021,7 +1021,37 @@ body.ro [data-go="pengaturan"],body.ro [data-newc]{display:none!important}/* ===
 /* Catatan */
 .notepad textarea{width:100%;min-height:62vh;box-sizing:border-box;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font:inherit;font-size:14px;line-height:1.6;background:var(--raised);color:var(--ink);outline:none}
 .notepad textarea:focus{border-color:var(--accent)}
-.notepad .notesro{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;min-height:40vh;padding:4px 2px}
+.notepad .notesro{min-height:40vh;padding:4px 2px}
+.navb[data-go="catatan"]{position:relative}.navb .nbadge{position:absolute;top:5px;left:27px;width:9px;height:9px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px var(--side-bg,var(--surface));pointer-events:none}
+.ntool{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:6px;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:var(--surface);position:sticky;top:0;z-index:3}
+.ntool button{min-width:30px;height:30px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ntool button:hover,.ntool button:focus-visible{background:var(--accent-soft);outline:none}
+.ntool button[aria-pressed="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--line)}
+.ntool select{height:30px;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:var(--ink);font:inherit;font-size:12.5px;padding:0 6px;cursor:pointer}
+.ntool .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.ntool .ca{display:inline-block;border-bottom:3px solid #e5484d;line-height:1.1;padding:0 2px}.ntool .ca.hl{border:0;background:#ffe599;color:#1c1b1a;border-radius:3px;padding:1px 4px}
+.nted{min-height:58vh;box-sizing:border-box;border:1px solid var(--line);border-radius:0 0 14px 14px;padding:16px 18px;background:var(--raised);outline:none;cursor:text}
+.nted:focus{border-color:var(--accent)}
+.nted:empty::before{content:attr(data-ph);color:var(--muted)}
+.nbody{font-size:14px;line-height:1.6;overflow-wrap:anywhere;color:var(--ink)}
+.nbody>:first-child{margin-top:0}
+.nbody h2{font-size:22px;line-height:1.3;margin:.7em 0 .3em}.nbody h3{font-size:17px;line-height:1.35;margin:.7em 0 .25em}.nbody p{margin:0 0 .45em}
+.nbody ul,.nbody ol{margin:.2em 0 .6em;padding-left:1.6em}.nbody li{margin:.1em 0}.nbody blockquote{margin:.4em 0;padding-left:12px;border-left:3px solid var(--line);color:var(--muted)}
+.nbody a{color:#1a73e8;text-decoration:underline}
+.nbody [style*="background-color"]{color:#1c1b1a;border-radius:2px}
+.nbody font[size="1"],.nbody .fs1{font-size:11px}.nbody font[size="2"],.nbody .fs2{font-size:12.5px}.nbody font[size="3"]{font-size:inherit}.nbody font[size="4"],.nbody font[size="5"],.nbody .fs5{font-size:18px}.nbody font[size="6"],.nbody font[size="7"],.nbody .fs6{font-size:24px;line-height:1.3}
+.nbody .ment{display:inline-block;padding:0 5px;border-radius:6px;background:color-mix(in srgb,#1a73e8 14%,transparent);color:#1a73e8;font-weight:700;white-space:nowrap;line-height:1.45}
+.nbody .ment.me{background:#fde68a;color:#7a4b00}
+.mpop{position:fixed;z-index:72;min-width:200px;max-width:300px;max-height:260px;overflow:auto;background:var(--surface);color:var(--ink);border-radius:12px;box-shadow:var(--sh-lift),0 0 0 1px var(--line);padding:6px 0;font-size:13px}
+.mpop .mhead{padding:4px 14px 6px;font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.mpop button{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:7px 14px;cursor:pointer}
+.mpop button[aria-selected="true"],.mpop button:hover{background:var(--accent-soft)}
+.mpop .sub{margin:0;padding:4px 14px 8px;font-size:12px}
+.nreads{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.nreads .nrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.nreads .nlbl{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-right:4px}
+.rchip{display:inline-flex;gap:4px;align-items:center;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+.rchip.ok{background:color-mix(in srgb,#2e7d32 15%,transparent)}.rchip.wait{background:color-mix(in srgb,#e5484d 13%,transparent)}
 .notepad .sub{margin:10px 0 0}
 /* ==== date & day stay visible while scrolling through a long day ==== */
 .sheet td.tgl.multi,.sheet td.hari.multi{vertical-align:top}
@@ -1157,7 +1187,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=46; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=47; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1298,7 +1328,7 @@ function renderNav(){
   const item=b=>`<button class="navb" data-go="${b.code}" title="${esc(b.name)}" aria-label="${esc(b.name)}"><span class="dot" style="--c:${b.color}">${logoUrl(b.logo)?`<img src="${logoUrl(b.logo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`:esc(b.abbr)}</span><span class="nm"><b>${esc(b.name)}</b>${b.sub?`<small>${esc(b.sub)}</small>`:""}</span><span class="ct num">${stats(b)[0]}</span></button>`;
   drawNav(`<button class="navb" data-go="beranda" title="Beranda" aria-label="Beranda">${ic.home}<span class="nm"><b>Beranda</b></span></button>
     <button class="navb" data-go="lama" title="Sheet lama" aria-label="Sheet lama"><svg viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4z M14 3v6h6 M8 13h8 M8 17h8"/></svg><span class="nm"><b>Sheet lama</b></span></button>
-    <button class="navb" data-go="catatan" title="Catatan" aria-label="Catatan"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5"/></svg><span class="nm"><b>Catatan</b></span></button>
+    <button class="navb" data-go="catatan" title="Catatan" aria-label="Catatan"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5"/></svg><span class="nm"><b>Catatan</b></span>${nUnread()?'<i class="nbadge" title="Anda ditandai di catatan terbaru"></i>':""}</button>
     <h3>TikTok</h3>${S.brands.map(item).join("")}<h3>Instagram</h3>${S.channels.map(item).join("")}`);
   document.getElementById("monthLbl").textContent=ymLabel(S.ym);
   document.querySelector('.side-foot [data-go="pengaturan"]').toggleAttribute("aria-current",S.view==="pengaturan");
@@ -3799,7 +3829,7 @@ async function patchSettings(ops){const ref=DB.db.doc("config/settings");
    every month). Only the changed parts are sent and the server merges them, so two people editing different rows keep both.
    Unsent changes are kept on this device (cpig-od-…) and sent again after a refresh. ---- */
 const OD={};
-function odStart(){if(!DB.db||OD.notes)return;odInit("notes","config/notes");odInit("stock","config/stock")}
+function odStart(){if(!DB.db||OD.notes)return;odInit("notes","config/notes");odInit("stock","config/stock");odInit("reads","config/notes-read")}
 function odInit(name,path){const o=OD[name]={name,path,doc:{},base:"{}",loaded:false,pend:null,busy:false,t:null,fail:0};
   try{const j=JSON.parse(lsGet("cpig-od-"+name,"null"));if(j&&typeof j.base==="string"&&typeof j.data==="string")o.pend=j}catch(_){}
   DB.db.doc(path).onSnapshot(s=>{const d=s&&s.exists&&isPlain(s.data())?s.data():{},first=!o.loaded;o.loaded=true;
@@ -3825,18 +3855,205 @@ async function odSave(o){const p=o.pend;if(!p||o.busy||!DB.db)return;o.busy=true
     else{o.fail++;setSync("bad",offlineMsg());odKick(o,Math.min(60000,3000*o.fail))}}
   finally{o.busy=false}}
 function odShow(o){
-  if(o.name==="notes"){if(S.view!=="catatan")return;const ta=document.getElementById("notesTa");if(ta&&document.activeElement===ta){notesMeta();return}render();return}
+  if(o.name==="notes"){nBadge();nToastMe();nMarkRead();if(S.view!=="catatan")return;const ed=document.getElementById("notesEd");
+    if(ed){const f=document.activeElement;if((f&&(f===ed||ed.contains(f)||(f.closest&&f.closest(".ntool,.cpal,.mpop,.modal"))))||S.nDirty||nClean(ed.innerHTML)===nDocHtml(o.doc||{})){notesMeta();nReadsDraw();return}}
+    render();return}
+  if(o.name==="reads"){nBadge();nMarkRead();if(S.view==="catatan")nReadsDraw();return}
   if(o.name==="stock"&&byCode(S.view)){if(sheetBusy())S.needRender=true;else render()}}
-/* Catatan: one page like a notepad. Everyone reads, only the owner writes (the server refuses anybody else) */
+/* Catatan: one page like a notepad with text formatting. Only the owner writes (the server refuses anybody else), everyone reads.
+   "@name" tags an editor: that editor gets a red dot on the Catatan menu until they open the newest version.
+   Who opened which version is kept in config/notes-read (each person writes only their own line); the owner sees that list.
+   The plain text is saved too (text), so a dashboard of an older version still shows the words. */
+const N_OK=new Set(["B","STRONG","I","EM","U","S","STRIKE","DEL","SPAN","FONT","P","DIV","BR","H2","H3","UL","OL","LI","A","BLOCKQUOTE"]);
+const N_DROP=/^(SCRIPT|STYLE|IFRAME|FRAME|OBJECT|EMBED|TEMPLATE|SVG|MATH|NOSCRIPT|TITLE|META|LINK|BASE|HEAD|IMG|PICTURE|VIDEO|AUDIO|SOURCE|CANVAS|INPUT|TEXTAREA|SELECT|BUTTON|FORM)$/;
+const N_FSZ={1:"fs1",2:"fs2",4:"fs5",5:"fs5",6:"fs6",7:"fs6"};
+function nHex(v){v=String(v||"").trim().toLowerCase();if(!v||/^(inherit|initial|unset|revert|currentcolor|transparent)$/.test(v))return "";
+  const m=v.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([\d.]+%?)\s*)?\)$/);
+  if(m){if(m[4]!=null&&parseFloat(m[4])===0)return "";return "#"+[m[1],m[2],m[3]].map(x=>Math.min(255,+x).toString(16).padStart(2,"0")).join("")}
+  if(/^#[0-9a-f]{6}$/.test(v))return v;if(/^#[0-9a-f]{3}$/.test(v))return "#"+v.slice(1).split("").map(c=>c+c).join("");
+  return /^[a-z]{3,20}$/.test(v)?v:""}
+function nFs(v){v=String(v||"").trim().toLowerCase();if(!v)return "";
+  const k={"xx-small":"fs1","x-small":"fs1",small:"fs2",smaller:"fs2",large:"fs5",larger:"fs5","x-large":"fs5","xx-large":"fs6","xxx-large":"fs6"}[v];if(k)return k;
+  const m=v.match(/^([\d.]+)(px|pt)$/);if(!m)return "";const px=parseFloat(m[1])*(m[2]==="pt"?4/3:1);return px>=22?"fs6":px>=17?"fs5":px<=11.5?"fs1":px<=13?"fs2":""}
+/* keeps only the formatting the toolbar makes; the default ink (and black/white from pasted text) is left out so it shows right in every theme */
+function nClean(html,o){o=o||{};let src;try{src=new DOMParser().parseFromString("<body>"+String(html||"")+"</body>","text/html").body}catch(_){return ""}
+  const out=document.createElement("div");
+  const walk=(from,to)=>{for(const n of [...from.childNodes]){
+    if(n.nodeType===3){to.appendChild(document.createTextNode(o.paste?n.nodeValue.replace(/[\r\n]+/g," "):n.nodeValue));continue}
+    if(n.nodeType!==1)continue;
+    let tag=n.tagName.toUpperCase();if(N_DROP.test(tag))continue;
+    if(tag==="H1")tag="H2";else if(/^H[4-6]$/.test(tag))tag="H3";
+    if(!N_OK.has(tag)){walk(n,to);continue}
+    if(tag==="BR"){to.appendChild(document.createElement("br"));continue}
+    if(tag==="SPAN"&&n.classList.contains("ment")){const u=String(n.getAttribute("data-u")||"").replace(/[<>"@]/g,"").trim().slice(0,24);
+      if(u){const m=document.createElement("span");m.className="ment"+(o.me&&u.toLowerCase()===o.me?" me":"");m.setAttribute("data-u",u);if(o.edit)m.setAttribute("contenteditable","false");m.textContent="@"+u;to.appendChild(m);continue}}
+    const s=n.style||{},fw=String(s.fontWeight||""),deco=String(s.textDecorationLine||s.textDecoration||"");
+    let fc=nHex(n.getAttribute("color")||s.color),bg=nHex(s.backgroundColor);
+    if(fc&&(isAutoInk(fc)||fc==="#000000"||fc==="#ffffff"||fc==="black"||fc==="white"))fc="";
+    if(bg==="#ffffff"||bg==="white")bg="";
+    const fs=tag==="FONT"?(N_FSZ[n.getAttribute("size")]||nFs(s.fontSize)):nFs(s.fontSize);
+    const bold=fw==="bold"||fw==="bolder"||+fw>=600,thin=fw==="normal"||fw==="lighter"||(+fw>0&&+fw<600);
+    let el=null;
+    if(tag==="B"||tag==="STRONG")el=thin?null:document.createElement("b");
+    else if(tag==="I"||tag==="EM")el=s.fontStyle==="normal"?null:document.createElement("i");
+    else if(tag==="U")el=document.createElement("u");
+    else if(tag==="S"||tag==="STRIKE"||tag==="DEL")el=document.createElement("s");
+    else if(tag==="A"){const hr=String(n.getAttribute("href")||"").trim();if(/^(https?:\/\/|mailto:)/i.test(hr)){el=document.createElement("a");el.setAttribute("href",hr);el.setAttribute("target","_blank");el.setAttribute("rel","noopener noreferrer")}}
+    else if(tag!=="SPAN"&&tag!=="FONT")el=document.createElement(tag.toLowerCase());
+    const css=[],et=el?el.tagName:"";if(fc)css.push("color:"+fc);if(bg)css.push("background-color:"+bg);
+    if(bold&&et!=="B")css.push("font-weight:700");if(s.fontStyle==="italic"&&et!=="I")css.push("font-style:italic");
+    const dl=[];if(/underline/.test(deco)&&et!=="U")dl.push("underline");if(/line-through/.test(deco)&&et!=="S")dl.push("line-through");if(dl.length)css.push("text-decoration-line:"+dl.join(" "));
+    if((css.length||fs)&&!el)el=document.createElement("span");
+    if(!el){walk(n,to);continue}
+    if(css.length)el.setAttribute("style",css.join(";"));if(fs)el.className=fs;
+    walk(n,el);
+    if(!el.childNodes.length&&!/^(P|DIV|LI)$/.test(el.tagName))continue;
+    to.appendChild(el)}};
+  walk(src,out);
+  if(!out.textContent.replace(/\u00a0/g," ").trim()&&!out.querySelector(".ment"))return "";
+  return out.innerHTML}
+/* html is used only while it belongs to the saved text: an older dashboard that changed just the text shows that text */
+function nDocHtml(d,o){if(d.html&&d.hx===d.text)return nClean(d.html,o);return d.text?esc(d.text).replace(/\n/g,"<br>"):""}
+const nMe=()=>String(displayName()||"").trim();
+function nTaggedMe(){try{const d=(OD.notes&&OD.notes.loaded&&OD.notes.doc)||{},me=nMe().toLowerCase();return !!me&&(d.tags||[]).some(t=>String(t).toLowerCase()===me)}catch(_){return false}}
+function nUnread(){try{if(S.isOwner||!nTaggedMe())return false;const d=OD.notes.doc||{};if(!d.at)return false;
+  const r=OD.reads&&OD.reads.doc&&OD.reads.doc[nMe().toLowerCase()],v=String((r&&r.v)||"");return !(v>=d.at||lsGet("cpig-notes-seen","")>=d.at)}catch(_){return false}}
+function nBadge(){const b=document.querySelector('.navb[data-go="catatan"]');if(!b)return;const on=nUnread();let i=b.querySelector(".nbadge");
+  if(on&&!i){i=document.createElement("i");i.className="nbadge";i.title="Anda ditandai di catatan terbaru";b.appendChild(i)}else if(!on&&i)i.remove();
+  b.setAttribute("aria-label",on?"Catatan, ada catatan baru untuk Anda":"Catatan")}
+function nToastMe(){if(S.view==="catatan"||!nUnread()||document.querySelector(".modal"))return;if(Date.now()-(S.nToastT||0)<600000)return;S.nToastT=Date.now();
+  toast("Pemilik menandai Anda di Catatan","Buka",()=>go("catatan"))}
+/* opening the page marks the newest version as read (at most every 15 seconds while the owner is still typing) */
+function nMarkRead(){try{if(S.view!=="catatan"||document.hidden||S.isOwner)return;const o=OD.notes,r=OD.reads;if(!o||!o.loaded)return;const d=o.doc||{};if(!d.at)return;
+  if(lsGet("cpig-notes-seen","")<d.at)lsSet("cpig-notes-seen",d.at);
+  const me=nMe(),k=me.toLowerCase();if(S.ro||!r||!r.loaded||!k||k==="tim indo group"){nBadge();return}
+  const cur=r.doc&&r.doc[k];if(cur&&String(cur.v||"")>=d.at){nBadge();return}
+  const wait=15000-(Date.now()-(S.nMarkT||0));if(wait>0){clearTimeout(S.nMarkTo);S.nMarkTo=setTimeout(nMarkRead,wait);return}
+  S.nMarkT=Date.now();odSet("reads",x=>{x[k]={n:me,at:new Date().toISOString(),v:d.at}});nBadge()}catch(_){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)nMarkRead()});
+function nWhen(iso){const t=new Date(iso);if(isNaN(t))return "";const same=t.toDateString()===new Date().toDateString();
+  return (same?"":t.toLocaleDateString("id-ID",{day:"numeric",month:"short"})+" ")+pad2(t.getHours())+"."+pad2(t.getMinutes())}
+function nReadsHtml(){const d=(OD.notes&&OD.notes.doc)||{},R=(OD.reads&&OD.reads.doc)||{};if(!d.at)return "";
+  const lc=x=>String(x||"").trim().toLowerCase(),list=Object.values(R).filter(x=>x&&x.n);
+  const cur=list.filter(x=>String(x.v||"")>=d.at).sort((a,b)=>String(a.at)<String(b.at)?1:-1),old=list.filter(x=>!(String(x.v||"")>=d.at));
+  const tags=d.tags||[],notYet=tags.filter(t=>!cur.some(x=>lc(x.n)===lc(t))),rest=old.filter(x=>!tags.some(t=>lc(t)===lc(x.n)));
+  const chip=(n,s,c)=>`<span class="rchip ${c||""}"><b>${esc(n)}</b>${s?` &middot; ${esc(s)}`:""}</span>`;
+  return `<div class="nrow"><span class="nlbl">Sudah membaca versi terbaru</span>${cur.length?cur.map(x=>chip(x.n,nWhen(x.at),"ok")).join(""):`<span class="sub" style="margin:0">Belum ada</span>`}</div>
+    ${notYet.length?`<div class="nrow"><span class="nlbl">Ditandai, belum membaca</span>${notYet.map(t=>{const x=old.find(y=>lc(y.n)===lc(t));return chip("@"+t,x?"terakhir membuka "+nWhen(x.at):"belum pernah membuka","wait")}).join("")}</div>`:""}
+    ${rest.length?`<div class="nrow"><span class="nlbl">Membuka versi sebelumnya</span>${rest.map(x=>chip(x.n,nWhen(x.at))).join("")}</div>`:""}`}
+function nReadsDraw(){const el=document.getElementById("notesReads");if(el)el.innerHTML=nReadsHtml()}
 function notesPage(){const o=OD.notes,d=(o&&o.doc)||{},own=S.isOwner&&!S.ro;
-  return `<section class="hello"><div><h1>Catatan</h1><p>${own?"Hanya pemilik yang bisa menulis di sini. Tim bisa membaca. Tersimpan otomatis.":"Catatan dari pemilik dashboard. Hanya bisa dibaca."}</p></div></section>
-  <section class="card notepad">${!o||!o.loaded?`<p class="sub">Memuat catatan…</p>`:own?`<textarea id="notesTa" placeholder="Tulis catatan di sini…" spellcheck="false" aria-label="Catatan">${esc(d.text||"")}</textarea>`:`<div class="notesro">${d.text?esc(d.text):`<span class="sub">Belum ada catatan.</span>`}</div>`}
-  <p class="sub" id="notesMeta">${notesInfo()}</p></section>`}
-function notesInfo(){const o=OD.notes,d=(o&&o.doc)||{};if(o&&o.pend)return "Menyimpan…";if(!d.at)return "";const t=new Date(d.at);
+  if(own)loadActPeople();else setTimeout(nMarkRead,800);
+  const B=(a,t,x,k)=>`<button type="button" ${a} title="${t}" aria-label="${t}"${k?` aria-pressed="false"`:""}>${x}</button>`,sep=`<span class="sep"></span>`;
+  const tool=`<div class="ntool" role="toolbar" aria-label="Format catatan">
+    <select data-nblk aria-label="Gaya paragraf" title="Gaya paragraf"><option value="p">Teks normal</option><option value="h2">Judul besar</option><option value="h3">Judul sedang</option></select>
+    <select data-nsize aria-label="Ukuran huruf" title="Ukuran huruf"><option value="">Ukuran huruf</option><option value="2">Kecil</option><option value="3">Normal</option><option value="5">Besar</option><option value="6">Sangat besar</option></select>${sep}
+    ${B('data-nf="bold"',"Tebal (Ctrl+B)","<b>B</b>",1)}${B('data-nf="italic"',"Miring (Ctrl+I)","<i>I</i>",1)}${B('data-nf="underline"',"Garis bawah (Ctrl+U)","<u>U</u>",1)}${B('data-nf="strikeThrough"',"Coret","<s>S</s>",1)}${sep}
+    ${B('data-npal="fc"',"Warna teks",`<span class="ca">A</span>`)}${B('data-npal="bg"',"Stabilo (warna latar teks)",`<span class="ca hl">ab</span>`)}${sep}
+    ${B('data-nf="insertUnorderedList"',"Daftar poin","&bull; Poin",1)}${B('data-nf="insertOrderedList"',"Daftar nomor","1. Nomor",1)}${B("data-nlink","Sisipkan link (Ctrl+K)","Link")}${B('data-nf="removeFormat"',"Hapus format teks yang dipilih","Hapus format")}${sep}
+    ${B("data-ntag","Tandai editor: mereka mendapat tanda merah di menu Catatan","@ Tandai editor")}</div>`;
+  return `<section class="hello"><div><h1>Catatan</h1><p>${own?"Hanya pemilik yang bisa menulis di sini. Ketik <b>@</b> untuk menandai editor, mereka mendapat tanda merah di menu Catatan sampai membacanya. Tersimpan otomatis.":nTaggedMe()?"Anda ditandai di catatan ini oleh pemilik dashboard. Hanya bisa dibaca.":"Catatan dari pemilik dashboard. Hanya bisa dibaca."}</p></div></section>
+  <section class="card notepad">${!o||!o.loaded?`<p class="sub">Memuat catatan…</p>`:own?`${tool}<div id="notesEd" class="nted nbody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Catatan" spellcheck="false" data-ph="Tulis catatan di sini…">${nDocHtml(d,{edit:true})}</div>`:`<div class="notesro nbody">${nDocHtml(d,{me:nMe().toLowerCase()})||`<span class="sub">Belum ada catatan.</span>`}</div>`}
+  <p class="sub" id="notesMeta">${notesInfo()}</p>${own&&o&&o.loaded?`<div class="nreads" id="notesReads" aria-live="polite">${nReadsHtml()}</div>`:""}</section>`}
+function notesInfo(){const o=OD.notes,d=(o&&o.doc)||{};if((o&&o.pend)||S.nDirty)return "Menyimpan…";if(!d.at)return "";const t=new Date(d.at);
   return "Terakhir diubah "+t.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+" pukul "+pad2(t.getHours())+"."+pad2(t.getMinutes())+(d.by?" oleh "+d.by:"")}
 function notesMeta(){const m=document.getElementById("notesMeta");if(m)m.textContent=notesInfo()}
-document.addEventListener("input",e=>{if(e.target.id!=="notesTa")return;if(!S.isOwner||S.ro)return;const v=e.target.value;
-  odSet("notes",d=>{d.text=v;d.at=new Date().toISOString();d.by=displayName()});notesMeta()});
+/* ---- the owner's editor ---- */
+const nEd=()=>document.getElementById("notesEd");
+function nSaveEd(){clearTimeout(S.nT);if(!S.nDirty)return;const ed=nEd(),o=OD.notes;if(!ed||!S.isOwner||S.ro||!o||!o.loaded)return;S.nDirty=false;
+  const html=nClean(ed.innerHTML),text=String(ed.innerText||"").replace(/\u00a0/g," ").replace(/\n{3,}/g,"\n\n").trim(),d=o.doc||{};
+  if(html===(d.html||"")&&d.hx===d.text&&text===(d.text||"")){notesMeta();return}
+  if(html.length>300000){toast("Catatan terlalu panjang untuk disimpan. Pendekkan sedikit");return}
+  const tags=[...new Set([...ed.querySelectorAll(".ment")].map(m=>String(m.dataset.u||"").trim()).filter(Boolean))];
+  odSet("notes",x=>{x.html=html;x.text=text;x.hx=text;x.tags=tags;x.at=new Date().toISOString();x.by=displayName()});notesMeta();nReadsDraw()}
+function nSaveSel(){const ed=nEd(),s=getSelection();if(ed&&s&&s.rangeCount&&ed.contains(s.getRangeAt(0).commonAncestorContainer))S.nRange=s.getRangeAt(0).cloneRange()}
+/* the caret stays where it is; the saved one is used only when the caret went outside the note (a colour box, the link form…) */
+function nRestore(){const ed=nEd();if(!ed||!S.isOwner||S.ro)return false;const s=getSelection(),now=s.rangeCount&&ed.contains(s.getRangeAt(0).commonAncestorContainer)?s.getRangeAt(0).cloneRange():null;
+  ed.focus({preventScroll:true});const r=now||(S.nRange&&ed.contains(S.nRange.commonAncestorContainer)?S.nRange:null);
+  if(r){s.removeAllRanges();s.addRange(r)}return true}
+function nCmd(c,v){if(!nRestore())return;const css=c==="foreColor"||c==="hiliteColor";
+  try{document.execCommand("styleWithCSS",false,css)}catch(_){}document.execCommand(c,false,v);if(css)try{document.execCommand("styleWithCSS",false,false)}catch(_){}
+  nSaveSel();nTool()}
+function nTool(){const t=document.querySelector(".ntool");if(!t)return;
+  t.querySelectorAll("[data-nf][aria-pressed]").forEach(b=>{let on=false;try{on=document.queryCommandState(b.dataset.nf)}catch(_){}b.setAttribute("aria-pressed",String(!!on))});
+  const s=t.querySelector("[data-nblk]");if(s&&document.activeElement!==s){let v="";try{v=String(document.queryCommandValue("formatBlock")||"").toLowerCase()}catch(_){}s.value=v==="h2"||v==="h3"?v:"p"}}
+function nPal(prop,x,y){nSaveSel();closeMenus();let recent=[];try{recent=JSON.parse(lsGet("cpig-recent-colors","[]"))}catch(_){}
+  const sw=c=>`<button type="button" data-npc="${esc(c)}" style="--sw:${esc(c)}" aria-label="Warna ${esc(c)}" title="${esc(c)}"></button>`;
+  const p=document.createElement("div");p.className="cpal";p.setAttribute("role","dialog");p.setAttribute("aria-label",prop==="bg"?"Warna stabilo":"Warna teks");
+  p.innerHTML=`<div class="mhead">${prop==="bg"?"Warna stabilo":"Warna teks"}</div>
+    <button type="button" class="pnone" data-npc="">${prop==="bg"?"Tanpa stabilo":"Warna bawaan"}</button>
+    <div class="pgrid">${PAL.map(sw).join("")}</div>
+    ${recent.length?`<span class="plbl">Kustom terakhir</span><div class="pgrid">${recent.map(sw).join("")}</div>`:""}
+    <label class="pcust">+ Warna kustom<input type="color" value="${prop==="bg"?"#fff2cc":"#22302b"}" aria-label="Pilih warna kustom"></label>`;
+  placeMenu(p,x,y);
+  const put=c=>{closeMenus();const ed=nEd();nCmd(prop==="bg"?"hiliteColor":"foreColor",c||(prop==="bg"?"transparent":(ed?getComputedStyle(ed).color:"inherit")))};
+  p.addEventListener("mousedown",e=>{if(e.target.closest("[data-npc]"))e.preventDefault()});
+  p.addEventListener("click",e=>{const c=e.target.closest("[data-npc]");if(c)put(c.dataset.npc)});
+  p.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closeMenus();nRestore()}});
+  p.querySelector(".pcust input").addEventListener("change",e=>{const v=e.target.value.toLowerCase();recent=[v,...recent.filter(c=>c!==v)].slice(0,10);lsSet("cpig-recent-colors",JSON.stringify(recent));put(v)})}
+async function nLink(){if(!S.isOwner||S.ro)return;nSaveSel();const ed=nEd(),r=S.nRange;if(!ed)return;
+  const sn=r&&(r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement),a0=sn&&sn.closest&&sn.closest("a"),a=a0&&ed.contains(a0)?a0:null;
+  const o=await formBox(a?"Ubah link":"Sisipkan link",`<label class="field">Alamat link<input name="url" required maxlength="2000" value="${esc(a?a.getAttribute("href"):"")}" placeholder="https://…" inputmode="url"></label>${!a&&(!r||r.collapsed)?`<label class="field">Teks yang tampil<input name="txt" maxlength="200" placeholder="Kosongkan untuk memakai alamatnya"></label>`:""}`,"Simpan");
+  if(!o)return;let u=String(o.url||"").trim();if(!u)return;if(!/^(https?:\/\/|mailto:)/i.test(u))u="https://"+u.replace(/^\/+/,"");
+  if(!nRestore())return;
+  if(a){a.setAttribute("href",u);S.nDirty=true;nSaveEd()}
+  else if(S.nRange&&!S.nRange.collapsed)nCmd("createLink",u);
+  else document.execCommand("insertHTML",false,`<a href="${esc(u)}">${esc(String(o.txt||"").trim()||u)}</a>&nbsp;`)}
+/* "@" opens the list of team names (from the activity log and who is online); picking one puts a tag in the note */
+function nCands(){const me=nMe().toLowerCase(),m=new Map(),add=n=>{n=String(n||"").trim();const k=n.toLowerCase();if(!n||n.length>24||k===me||k==="tim"||k==="tim indo group"||m.has(k))return;m.set(k,n)};
+  try{actPeople().forEach(x=>add(x[1]))}catch(_){}(S.team.online||[]).forEach(x=>{if(!x.guest)add(x.name)});
+  try{((OD.notes&&OD.notes.doc&&OD.notes.doc.tags)||[]).forEach(add);Object.values((OD.reads&&OD.reads.doc)||{}).forEach(x=>x&&add(x.n))}catch(_){}
+  return [...m.values()].sort((a,b)=>a.localeCompare(b,"id"))}
+function nMention(){const ed=nEd(),s=getSelection();if(!ed||!s||!s.rangeCount||!s.isCollapsed)return nmClose();
+  const nd=s.anchorNode,off=s.anchorOffset;if(!nd||nd.nodeType!==3||!ed.contains(nd))return nmClose();
+  const mt=nd.nodeValue.slice(0,off).match(/(^|[\s\u00a0(])@([^\s\u00a0@]{0,24})$/);if(!mt)return nmClose();
+  const q=mt[2],start=off-q.length-1;if(S.nmSkip&&S.nmSkip.nd===nd&&S.nmSkip.start===start)return nmClose();
+  const ql=q.toLowerCase(),all=nCands();
+  const items=all.filter(n=>n.toLowerCase().includes(ql)).sort((a,b)=>(b.toLowerCase().startsWith(ql)?1:0)-(a.toLowerCase().startsWith(ql)?1:0)).slice(0,8).map(n=>({n}));
+  if(q&&!all.some(n=>n.toLowerCase()===ql))items.push({n:q,c:1});
+  const keep=S.nm&&S.nm.nd===nd&&S.nm.start===start?Math.min(S.nm.i,Math.max(0,items.length-1)):0;
+  S.nm={nd,start,end:off,items,i:keep};nmDraw()}
+function nmDraw(){const m=S.nm;if(!m)return;let p=document.querySelector(".mpop");
+  if(!p){p=document.createElement("div");p.className="mpop";p.setAttribute("role","listbox");p.setAttribute("aria-label","Tandai editor");
+    p.addEventListener("mousedown",e=>{e.preventDefault();const b=e.target.closest("[data-nmi]");if(b)nmPick(+b.dataset.nmi)});document.body.appendChild(p)}
+  p.innerHTML=`<div class="mhead">Tandai editor</div>`+(m.items.length?m.items.map((it,i)=>`<button type="button" role="option" data-nmi="${i}" aria-selected="${i===m.i}">${it.c?`Tandai &ldquo;${esc(it.n)}&rdquo;`:"@"+esc(it.n)}</button>`).join(""):`<p class="sub">Belum ada nama tim. Nama muncul setelah orangnya pernah membuka dashboard, atau ketik namanya.</p>`);
+  const r=document.createRange();try{r.setStart(m.nd,m.start);r.setEnd(m.nd,m.end)}catch(_){nmClose();return}
+  const rc=r.getBoundingClientRect(),w=p.offsetWidth,hh=p.offsetHeight;
+  p.style.left=Math.max(8,Math.min(rc.left,innerWidth-w-8))+"px";p.style.top=(rc.bottom+hh+8>innerHeight?Math.max(8,rc.top-hh-4):rc.bottom+4)+"px"}
+function nmClose(){S.nm=null;document.querySelectorAll(".mpop").forEach(x=>x.remove())}
+function nmPick(i){const m=S.nm;if(!m||!m.items[i])return;const n=m.items[i].n,r=document.createRange();
+  try{r.setStart(m.nd,m.start);r.setEnd(m.nd,m.end)}catch(_){nmClose();return}
+  nmClose();nPutMent(r,n);toast("@"+n+" akan mendapat tanda merah di menu Catatan")}
+/* put in by hand: the browser's own "insert" drops a span that has no style, and the tag would become plain words */
+function nPutMent(r,n){const ed=nEd();if(!ed)return;const m=document.createElement("span");m.className="ment";m.setAttribute("contenteditable","false");m.setAttribute("data-u",n);m.textContent="@"+n;
+  const sp=document.createTextNode(" ");r.deleteContents();r.insertNode(sp);r.insertNode(m);
+  const c=document.createRange();c.setStart(sp,1);c.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(c);S.nRange=c.cloneRange();
+  S.nDirty=true;clearTimeout(S.nT);S.nT=setTimeout(nSaveEd,300);notesMeta()}
+document.addEventListener("input",e=>{if(e.target.id!=="notesEd")return;if(!S.isOwner||S.ro)return;S.nDirty=true;nMention();clearTimeout(S.nT);S.nT=setTimeout(nSaveEd,300);notesMeta()});
+document.addEventListener("focusout",e=>{if(e.target.id!=="notesEd")return;nSaveEd();setTimeout(()=>{const ed=nEd();if(!ed||document.activeElement!==ed)nmClose()},150)});
+document.addEventListener("selectionchange",()=>{const ed=nEd();if(!ed)return;const a=document.activeElement;if(a!==ed)return;nSaveSel();nTool();
+  if(S.nm){const s=getSelection();if(!s.rangeCount||s.anchorNode!==S.nm.nd)nmClose()}});
+document.addEventListener("keydown",e=>{if(!(e.target&&e.target.id==="notesEd"))return;
+  if(S.nm&&document.querySelector(".mpop")){const n=S.nm.items.length;
+    if(e.key==="ArrowDown"&&n){e.preventDefault();S.nm.i=(S.nm.i+1)%n;nmDraw();return}
+    if(e.key==="ArrowUp"&&n){e.preventDefault();S.nm.i=(S.nm.i-1+n)%n;nmDraw();return}
+    if((e.key==="Enter"||e.key==="Tab")&&n){e.preventDefault();nmPick(S.nm.i);return}
+    if(e.key==="Escape"){e.preventDefault();S.nmSkip={nd:S.nm.nd,start:S.nm.start};nmClose();return}}
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="k"){e.preventDefault();nLink()}},true);
+document.addEventListener("paste",e=>{const ed=e.target&&e.target.closest&&e.target.closest("#notesEd");if(!ed)return;e.preventDefault();e.stopImmediatePropagation();if(!S.isOwner||S.ro)return;
+  const cd=e.clipboardData,hm=cd&&cd.getData("text/html"),t=(cd&&cd.getData("text/plain")||"").replace(/\r\n?/g,"\n"),c=hm?nClean(hm,{paste:true,edit:true}):"";
+  if(c)document.execCommand("insertHTML",false,c);else if(t)document.execCommand("insertText",false,t)},true);
+document.addEventListener("mousedown",e=>{if(e.target.closest&&e.target.closest(".ntool button"))e.preventDefault()});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#notesEd a[href]");if(a&&(e.ctrlKey||e.metaKey)){e.preventDefault();window.open(a.href,"_blank","noopener")}
+  const b=e.target.closest&&e.target.closest(".ntool button");if(!b)return;
+  if(b.dataset.nf)nCmd(b.dataset.nf);
+  else if(b.dataset.npal){const r=b.getBoundingClientRect();nPal(b.dataset.npal,r.left,r.bottom+6)}
+  else if(b.hasAttribute("data-nlink"))nLink();
+  else if(b.hasAttribute("data-ntag")){if(!nRestore())return;const s=getSelection(),nd=s.anchorNode,prev=nd&&nd.nodeType===3?nd.nodeValue.slice(0,s.anchorOffset).slice(-1):"";
+    document.execCommand("insertText",false,(prev&&!/[\s\u00a0]/.test(prev)?" ":"")+"@")}});
+document.addEventListener("change",e=>{const s=e.target;if(!s.matches)return;
+  if(s.matches(".ntool [data-nblk]"))nCmd("formatBlock",s.value);
+  else if(s.matches(".ntool [data-nsize]")){const v=s.value;s.value="";if(v)nCmd("fontSize",v)}});
 
 /* send one doc's changed cells; the server answers with its merged version */
 async function patchDoc(ym,id,ops,hdr){const ref=DB.db.doc(`months/${ym}/tabs/${id}`);
