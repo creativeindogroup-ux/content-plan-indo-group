@@ -1157,7 +1157,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=45; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=46; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1796,7 +1796,7 @@ function sheetTable(b,rows,ctx){
     its.forEach((x,ix)=>{
       const r=x.r,v=r||{_ghost:d},c=r&&campOf(r),promo=r&&!c&&/promo/i.test(v.pil||"");
       body+=`<tr class="${alt} ${ix===0?"daystart":""} ${r?"":"ghost"} ${c?"camp":""} ${promo?"promo":""}" ${r?`data-id="${r.id}"`:`data-date="${d}"`} data-n="${x.num}" style="${c?`--cc:${c.color};`:""}${r&&r.rh?`height:${+r.rh}px`:""}">`;
-      body+=`<td class="rn" title="Baris ${x.num}">${x.num}${r?`<span class="rrz" data-rrz title="Tarik untuk mengubah tinggi baris, klik dua kali untuk otomatis"></span>`:""}</td>`;
+      body+=`<td class="rn" title="Baris ${x.num}">${x.num}${r&&S.isOwner&&!S.ro?`<span class="rrz" data-rrz title="Tarik untuk mengubah tinggi baris, klik dua kali untuk otomatis"></span>`:""}</td>`;
       for(const col of cols){
         /* the date & day stick under the column titles while the rows of that day scroll by */
         if(col.type==="tgl"){if(ix===0)body+=`<td class="tgl ${fz(col.key)} ${isToday(d)?"today":""} ${n2>1?"multi":""}" data-k="${col.key}" rowspan="${n2}" ${isToday(d)?'id="todayCell"':""}><div class="dstk">${d}${isToday(d)?`<small>HARI INI</small>`:""}</div></td>`;continue}
@@ -1810,7 +1810,8 @@ function sheetTable(b,rows,ctx){
   if(!body)body=`<tr><td class="rn"></td><td colspan="${span}" class="nores">Tidak ada konten yang cocok dengan filter. <button class="btn sm press" data-fclear>Hapus filter</button></td></tr>`;
   const dn=S.density,kind=b.ig?"ig":"tt",scope=filterScope(b.code),dense=dn!=="normal";
   const stk=k=>ctx.frz.has(k)?"stk":"";
-  const rz=col=>`<span class="rz" data-rz="${col.key}" title="Tarik untuk mengubah lebar kolom, klik dua kali untuk ukuran awal" aria-hidden="true"></span>`;
+  /* column widths and row heights are the same for everyone: only the owner changes them */
+  const rz=col=>!S.isOwner||S.ro?"":`<span class="rz" data-rz="${col.key}" title="Tarik untuk mengubah lebar kolom, klik dua kali untuk ukuran awal" aria-hidden="true"></span>`;
   const L=col=>colLetter(allCols.indexOf(col));
   /* hidden columns keep their letter; a small ◂▸ marker on the next visible column shows them again */
   const hidBefore=col=>{const out=[];for(let i=allCols.indexOf(col)-1;i>=0&&allCols[i].hidden;i--)out.unshift(allCols[i].key);return out};
@@ -1823,7 +1824,7 @@ function sheetTable(b,rows,ctx){
   const fchips=Object.entries(flt).map(([k,vals])=>`<span class="fchip">${esc(colLabel(k))}: ${esc(vals.slice(0,3).join(", "))}${vals.length>3?" +"+(vals.length-3):""}<button data-fdel="${k}" aria-label="Hapus filter ${esc(colLabel(k))}">✕</button></span>`).join("");
   return `${guideHtml(b.ig)}
   <div class="tbar">${S.isOwner&&!S.ro?`<button class="btn sm press" data-stripe title="Atur warna selang-seling hari di tabel ini">🎨 Warna hari</button>`:""}<span class="hint">${cols.length} kolom · klik kanan pada sel, nomor baris atau huruf kolom untuk semua opsi${hid.size&&!S.ro?` · <button class="linkb" data-unhide>Tampilkan lagi ${hid.size} baris kosong yang dihapus</button>`:""}</span>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${!S.ro?`<button class="btn sm press" data-pdf title="Export konten bulan ini ke PDF">Export PDF</button>`:""}${S.isOwner&&!S.ro?`<button class="btn sm press" data-adddate title="Munculkan lagi tanggal yang hilang atau terhapus">+ Tanggal</button>`:""}<button class="btn sm press ${fon?"acc":""}" data-ftoggle title="Tampilkan / sembunyikan tombol filter di judul kolom">${fon?"Matikan filter":"Buat filter"}</button><button class="btn sm press" data-colreset="${kind}" title="Kembalikan semua lebar kolom ke ukuran awal">Reset lebar kolom</button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${!S.ro?`<button class="btn sm press" data-pdf title="Export konten bulan ini ke PDF">Export PDF</button>`:""}${S.isOwner&&!S.ro?`<button class="btn sm press" data-adddate title="Munculkan lagi tanggal yang hilang atau terhapus">+ Tanggal</button>`:""}<button class="btn sm press ${fon?"acc":""}" data-ftoggle title="Tampilkan / sembunyikan tombol filter di judul kolom">${fon?"Matikan filter":"Buat filter"}</button>${S.isOwner&&!S.ro?`<button class="btn sm press" data-colreset="${kind}" title="Kembalikan semua lebar kolom ke ukuran awal">Reset lebar kolom</button>`:""}
     <div class="seg" role="group" aria-label="Ukuran tabel">${[["normal","Normal"],["dense","Ringkas"],["fit","Muat layar"]].map(([k,l])=>`<button data-density="${k}" aria-pressed="${dn===k}">${l}</button>`).join("")}</div></div></div>
   ${fon?`<div class="fbar"><b>Filter</b>${fchips||`<span class="sub">Klik ▾ di judul kolom untuk memfilter atau mengurutkan.</span>`}<span style="flex:1"></span><span class="sub">Berlaku untuk:</span><div class="seg" role="group" aria-label="Filter berlaku untuk"><button data-fscope="me" aria-pressed="${scope==="me"}">Saya saja</button><button data-fscope="all" aria-pressed="${scope==="all"}">Semua tim</button></div>${filtering?`<button class="btn sm press" data-fclear>Hapus semua filter</button>`:""}</div>`:""}
   <div class="tzone">${gbar()}<div class="sheet-wrap ${dense?"dense":""} ${dn==="fit"?"fit":""} ${S.fmlOn?"fml":""} ${b.thOn?"thc":""} stc" tabindex="-1" data-kind="${kind}" data-code="${b.code}" style="--c:${b.color};${stripeVars(b.code)}${b.thOn?`;--thc:${b.color};--thc-ink:${lum(b.color)>.55?"#1E1B18":"#FFFFFF"}`:""}">${motifDatalists(b.ig?S.brands.map(x=>x.code):[b.code],b.ig)}<table class="sheet" style="width:${tot}px${isTz()&&dn!=="fit"&&S.tz!==1?`;zoom:${S.tz}`:""}"><colgroup><col style="width:${COLRN}px">${cg}</colgroup><thead><tr class="letters"><th class="rn corner" data-all title="Pilih semua sel"></th>${letters}</tr><tr class="labels"><th class="rn" data-all title="Pilih semua sel">1</th>${th}</tr></thead><tbody>${body}</tbody></table></div><div class="hbar" hidden aria-hidden="true"><div></div></div></div>`;
@@ -2413,12 +2414,12 @@ function pasteText(clip){if(!canWrite())return;const R=rect(),b=curB(),rs=curRow
   touch();render();toast(`Teks ditempel ke ${n} sel`,"Urungkan",undo)}
 function enterEdit(c,txt){if(!c)return;if(txt===undefined&&richOk(c)&&openRich(c))return;if(txt!==undefined)c.value=txt;else if(c.dataset.raw!==undefined&&c.value===c.dataset.disp)c.value=c.dataset.raw;c.focus({preventScroll:true});const n=c.value.length;try{c.setSelectionRange(n,n)}catch(_){}S.fresh=false;if(txt!==undefined)c.dispatchEvent(new Event("input",{bubbles:true}));syncFx()}
 /* row height: drag the line under a row number */
-function startRowResize(e,tr){e.preventDefault();e.stopPropagation();if(!canWrite())return;const r=rowById(tr.dataset.id);if(!r)return;const bar=e.target.closest(".rrz");bar.classList.add("on");
+function startRowResize(e,tr){e.preventDefault();e.stopPropagation();if(!canWrite())return;if(!S.isOwner){toast("Tinggi baris hanya bisa diubah pemilik dashboard");return}const r=rowById(tr.dataset.id);if(!r)return;const bar=e.target.closest(".rrz");bar.classList.add("on");
   const y0=e.clientY,h0=tr.getBoundingClientRect().height,sc=h0/(tr.offsetHeight||h0)||1;let h=null;
   const mv=ev=>{h=Math.max(20,Math.round((h0+(ev.clientY-y0))/sc));tr.style.height=h+"px"};
   const up=()=>{removeEventListener("mousemove",mv);removeEventListener("mouseup",up);bar.classList.remove("on");if(h==null)return;pushUndo(true);r.rh=h;touch();toast("Tinggi baris disimpan. Klik dua kali garisnya untuk kembali otomatis")};
   addEventListener("mousemove",mv);addEventListener("mouseup",up)}
-document.addEventListener("dblclick",e=>{const z=e.target.closest(".rrz");if(!z||!canWrite())return;const r=rowById(z.closest("tr").dataset.id);if(!r||!r.rh)return;pushUndo(true);delete r.rh;touch();render();toast("Tinggi baris kembali otomatis")});
+document.addEventListener("dblclick",e=>{const z=e.target.closest(".rrz");if(!z||!canWrite()||!S.isOwner)return;const r=rowById(z.closest("tr").dataset.id);if(!r||!r.rh)return;pushUndo(true);delete r.rh;touch();render();toast("Tinggi baris kembali otomatis")});
 document.addEventListener("mouseover",e=>{
   if(S.fill){const td=e.target.closest&&e.target.closest(".sheet tbody td[data-col]");if(td)fillPreview(keyOfTd(td));return}
   if(S.rowDrag&&S.cs){const rn=e.target.closest&&e.target.closest(".sheet tbody td.rn");if(rn){const tr=rn.closest("tr"),rk=tr.dataset.id||(tr.dataset.date?"g"+tr.dataset.date:null);if(rk&&rk!==S.cs.f.rk){S.cs.f.rk=rk;paintSel()}}return}
@@ -4354,14 +4355,14 @@ const colStyle=document.createElement("style");document.head.appendChild(colStyl
 function applyColW(){colStyle.textContent="";const w=document.querySelector(".sheet-wrap[data-kind]"),b=curB();if(!w||!b)return;const kind=w.dataset.kind,dense=w.classList.contains("dense"),cols=colsOf(b);let tot=COLRN;
   w.querySelectorAll("colgroup col[data-col]").forEach(c=>{const col=cols.find(x=>x.key===c.dataset.col);const px=col?colW(kind,col,dense):100;c.style.width=px+"px";tot+=px});
   const t=w.querySelector("table.sheet");if(t)t.style.width=tot+"px";applyFreeze();syncHbar()}
-document.addEventListener("pointerdown",e=>{const rz=e.target.closest(".rz");if(!rz)return;e.preventDefault();e.stopPropagation();
+document.addEventListener("pointerdown",e=>{const rz=e.target.closest(".rz");if(!rz)return;e.preventDefault();e.stopPropagation();if(!S.isOwner||S.ro)return;
   const th=rz.closest("th"),kind=th.closest(".sheet-wrap").dataset.kind,key=rz.dataset.rz,r0=th.getBoundingClientRect(),scale=r0.width/th.offsetWidth,x0=e.clientX;
   rz.setPointerCapture(e.pointerId);rz.classList.add("on");
   const mv=ev=>{S.colW[kind][key]=Math.round(Math.max(48,(r0.width+(ev.clientX-x0))/scale));applyColW()};
   const up=()=>{rz.removeEventListener("pointermove",mv);rz.removeEventListener("pointerup",up);rz.classList.remove("on");fitTables();toast(`Lebar kolom disimpan untuk ${kind==="tt"?"semua brand TikTok":"Instagram"}`)};
   rz.addEventListener("pointermove",mv);rz.addEventListener("pointerup",up)},true);
-document.addEventListener("dblclick",e=>{const rz=e.target.closest(".rz");if(!rz)return;const kind=rz.closest(".sheet-wrap").dataset.kind;delete S.colW[kind][rz.dataset.rz];applyColW();fitTables();toast("Lebar kolom kembali ke ukuran awal")});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-colreset]");if(!b)return;S.colW[b.dataset.colreset]={};applyColW();fitTables();toast("Semua lebar kolom kembali ke ukuran awal")});
+document.addEventListener("dblclick",e=>{const rz=e.target.closest(".rz");if(!rz||!S.isOwner||S.ro)return;const kind=rz.closest(".sheet-wrap").dataset.kind;delete S.colW[kind][rz.dataset.rz];applyColW();fitTables();toast("Lebar kolom kembali ke ukuran awal")});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-colreset]");if(!b||!S.isOwner||S.ro)return;S.colW[b.dataset.colreset]={};applyColW();fitTables();toast("Semua lebar kolom kembali ke ukuran awal")});
 /* ---- font choice ---- */
 const FONTS=["Plus Jakarta Sans","Poppins","Inter","Montserrat","DM Sans","Nunito"];
 S.font="Inter";
