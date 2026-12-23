@@ -13,7 +13,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Outfit:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Layout: fixed sidebar (logo, Beranda, brand tabs, Instagram channels, Pengaturan + theme at the bottom)
    + sage workspace. Beranda = pending + one card per brand with its own pillar donut.
@@ -993,6 +993,17 @@ body.ro [data-go="pengaturan"],body.ro [data-newc]{display:none!important}/* ===
 .stpop .sttd b{border-radius:6px;padding:3px 9px}
 .stpop .stsec{font-size:12px;font-weight:700;margin:10px 0 2px}
 .stpop .stsw{display:flex;gap:6px;flex-wrap:wrap}.stpop .stsw button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--sw);cursor:pointer;padding:0}
+/* ==== New Year pop-up (1 January): white card in a brown batik kawung frame ==== */
+.scrim.nyscrim{background:rgba(20,13,9,.76)}
+.nyfx{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
+.modal.nypop{width:min(480px,calc(100% - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:22px;border:0;border-radius:20px;background:#5B3A24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke='%23EBD9C3' stroke-width='1.1'%3E%3Cellipse cx='7' cy='7' rx='3.4' ry='7' transform='rotate(45 7 7)'/%3E%3Cellipse cx='21' cy='7' rx='3.4' ry='7' transform='rotate(-45 21 7)'/%3E%3Cellipse cx='7' cy='21' rx='3.4' ry='7' transform='rotate(-45 7 21)'/%3E%3Cellipse cx='21' cy='21' rx='3.4' ry='7' transform='rotate(45 21 21)'/%3E%3C/g%3E%3Cg fill='%23EBD9C3'%3E%3Ccircle cx='14' cy='14' r='1.3'/%3E%3Ccircle cx='0' cy='0' r='1.3'/%3E%3Ccircle cx='28' cy='0' r='1.3'/%3E%3Ccircle cx='0' cy='28' r='1.3'/%3E%3Ccircle cx='28' cy='28' r='1.3'/%3E%3C/g%3E%3C/svg%3E");box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.nypop .nyin{background:#FFFDF9;color:#5A4636;border-radius:8px;padding:28px 24px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.modal.nypop h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(25px,6.4vw,33px);line-height:1.15;font-weight:700;color:#4A2F1D;text-wrap:balance}
+.modal.nypop p{margin:0;font-size:15px;line-height:1.65;color:#5A4636;text-wrap:pretty}
+.modal.nypop .btn{margin-top:4px;min-width:124px;justify-content:center;background:#5B3A24;color:#fff;border-color:transparent;font-weight:600}
+.nysnd{font:inherit;font-size:13px;font-weight:600;background:none;border:0;color:#7A5638;cursor:pointer;padding:6px 10px;border-radius:8px;min-height:32px}.nysnd:hover{background:#F3E9DC}.nysnd:focus-visible{outline:2px solid #C08A5A}
+.modal.nypop .btn:focus-visible{outline:2px solid #C08A5A;outline-offset:3px;box-shadow:none}
+@media (prefers-reduced-motion:no-preference){.modal.nypop{animation:nyin .45s cubic-bezier(.2,.9,.3,1.2)}@keyframes nyin{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}}}
 /* ==== quick menu on top of every brand page ==== */
 .qnav{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:6px;height:44px;margin:0 0 -8px;padding:0 0 0 2px;background:var(--bg);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .qnav::-webkit-scrollbar{display:none}
@@ -1220,7 +1231,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=49; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=52; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1582,9 +1593,9 @@ function refreshNick(){const me=window.CP_AUTH&&window.CP_AUTH.me;
   if(!S.team.nick){S.team.nick=lsGet(nickKey(),"")||lsGet("cp-nick","");if(S.team.nick&&DB.db&&!S.ro&&S.team.uid)DB.db.doc("people/"+S.team.uid).set({nick:S.team.nick}).catch(()=>{})}
   if(S.team.nick)lsSet(nickKey(),S.team.nick);
   else if(DB.team||S.team.uid||DB.user){if(S.settingsReady)askNick()}}
-async function askNick(change){if(S.askingNick||document.querySelector(".modal"))return;if(!change&&S.team.nick)return;S.askingNick=true;
+async function askNick(change){if(document.querySelector(".nypop")){S.nickWait=true;return}if(S.askingNick||document.querySelector(".modal"))return;if(!change&&S.team.nick)return;S.askingNick=true;
   try{const o=await formBox(change?"Ubah nama panggilan":"Tuliskan nama panggilanmu",`<p class="sub" style="margin:0">Dipakai untuk sapaan di beranda, daftar yang sedang online, dan catatan aktivitas. Samakan dengan namamu di kolom PIC supaya tugas harianmu terhitung.</p><label class="field">Nama panggilan<input name="nick" required maxlength="24" value="${esc(S.team.nick||"")}" placeholder="misalnya Rani" autocomplete="nickname"></label>`,"Simpan");
-    if(o&&String(o.nick||"").trim())await saveNick(String(o.nick).trim())}finally{S.askingNick=false}}
+    if(o&&String(o.nick||"").trim())await saveNick(String(o.nick).trim())}finally{S.askingNick=false;if(nyDue())setTimeout(maybeGreet,300)}}
 async function saveNick(n){n=n.replace(/[<>]/g,"").slice(0,24);
   try{if(DB.team&&DB.team.kind==="server")n=await DB.team.setNick(n);else if(DB.db&&!S.ro&&S.team.uid)await DB.db.doc("people/"+S.team.uid).set({nick:n});else lsSet("cp-nick",n)}
   catch(e){toast("Nama panggilan belum tersimpan: "+(e.message||e.code));return}
@@ -1693,7 +1704,41 @@ function myToday(){const n=String(S.team.nick||"").trim().toLowerCase();if(!n)re
 function popup(title,text){return new Promise(res=>{const sc=document.createElement("div");sc.className="scrim";const m=document.createElement("div");m.className="modal hello-pop";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
   m.innerHTML=`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="acts"><button class="btn dark" data-x>Oke</button></div>`;
   const done=()=>{sc.remove();m.remove();res()};m.querySelector("[data-x]").onclick=done;sc.onclick=done;m.addEventListener("keydown",e=>{if(e.key==="Escape")done()});document.body.append(sc,m);m.querySelector("[data-x]").focus()})}
-function maybeGreet(){if(document.querySelector(".modal"))return;const nick=S.team.nick;const my=myToday();if(!my)return;
+/* 1 January: New Year greeting with small fireworks, for everyone, once per device per year; the usual daily greeting follows after it */
+const nyKey=()=>"cp-newyear-"+new Date().getFullYear(),nyDue=()=>{const t=new Date();return t.getMonth()===0&&t.getDate()===1&&!S.nyShown&&!lsGet(nyKey(),"")};
+/* sound made by the browser itself (no audio file): soft fireworks, and optionally a music-box "Auld Lang Syne" (traditional, public domain) */
+const NY_TUNE=[[60,1],[65,1.5],[65,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[65,.5],[69,1],[72,1],[74,3],[74,1],[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,3]],
+  NY_BASS=[[41,53,57],[48,55,58],[41,53,57],[46,53,58],[41,53,57],[48,55,58],[46,53,58],[41,53,57]],NY_BEAT=.6;
+function nyNote(c,out,m,t,len,vol){const hz=440*Math.pow(2,(m-69)/12);[[1,1],[2,.28],[4,.1]].forEach(([k,a])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=hz*k;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol*a,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len/Math.sqrt(k));o.connect(g).connect(out);o.start(t);o.stop(t+len+.05)})}
+function nyMusic(c,out,t){let b=0;for(const [m,n] of NY_TUNE){nyNote(c,out,m+12,t+b*NY_BEAT,Math.max(1.1,n*NY_BEAT*1.7),.16);b+=n}NY_BASS.forEach((ch,i)=>ch.forEach((m,j)=>nyNote(c,out,m,t+(1+i*4+j*.5)*NY_BEAT,2.2,j?.045:.075)));return b*NY_BEAT}
+function nyBoom(c,out,t,vol){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.3);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.42);o.connect(g).connect(out);o.start(t);o.stop(t+.45);
+  const n=Math.floor(c.sampleRate*.9),bf=c.createBuffer(1,n,c.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++){const x=i/c.sampleRate;d[i]=(Math.random()*2-1)*(Math.exp(-x*9)*.6+(x>.12&&Math.random()<.012?Math.exp(-x*3.2)*1.1:0))}
+  const s=c.createBufferSource(),q=c.createBiquadFilter(),h=c.createGain();s.buffer=bf;q.type="lowpass";q.frequency.value=2600;h.gain.value=vol*.55;s.connect(q).connect(h).connect(out);s.start(t)}
+function nySound(music,onState){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return {ok:false,boom(){},toggle(){},stop(){}};const c=new AC(),out=c.createGain();let on=false,played=false,ended=false;out.gain.value=.8;out.connect(c.destination);
+  const set=v=>{on=v;if(v&&music&&!played){played=true;nyMusic(c,out,c.currentTime+.1)}onState(v)};
+  c.onstatechange=()=>{if(!ended)set(c.state==="running")};if(c.state==="running")setTimeout(()=>set(true),0);else{onState(false);c.resume().catch(()=>{})}
+  return {ok:true,ctx:c,boom(){if(on)nyBoom(c,out,c.currentTime+.02,.2+Math.random()*.12)},toggle(){on?c.suspend():c.resume()},stop(){if(ended)return;ended=true;const t=c.currentTime;out.gain.setValueAtTime(.8,t);out.gain.linearRampToValueAtTime(.0001,t+.5);setTimeout(()=>c.close().catch(()=>{}),600)}}}
+function fireworks(cv,onBurst){const g=cv.getContext("2d"),C=["#FFFFFF","#F3E3CC","#D9B48A","#C08A5A","#FFE9C7"],R=(a,b)=>a+Math.random()*(b-a),dpr=Math.min(2,devicePixelRatio||1);let P=[],W,H,next=0,last=0,t0=0,raf=0;
+  const size=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener("resize",size);
+  /* small bursts around the card, never on the text */
+  const burst=()=>{const side=W>820,x=side?(Math.random()<.5?R(W*.08,W/2-290):R(W/2+290,W*.92)):R(W*.12,W*.88),y=side?R(H*.12,H*.72):Math.random()<.65?R(H*.06,H*.2):R(H*.84,H*.93),c=C[Math.floor(Math.random()*C.length)],n=22,v=R(55,95);
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2+R(-.08,.08),k=v*R(.75,1.05);P.push({x,y,vx:Math.cos(a)*k,vy:Math.sin(a)*k,l:1,c:Math.random()<.2?"#FFFFFF":c})}};
+  const draw=()=>{g.clearRect(0,0,W,H);g.lineCap="round";g.lineWidth=2;for(const p of P){g.globalAlpha=Math.max(0,Math.min(1,p.l*1.4));g.strokeStyle=p.c;g.beginPath();g.moveTo(p.x-p.vx*.07,p.y-p.vy*.07);g.lineTo(p.x,p.y);g.stroke()}g.globalAlpha=1};
+  const move=dt=>{for(const p of P){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-1.5*dt;p.vy=p.vy*(1-1.5*dt)+32*dt;p.l-=dt/1.35}P=P.filter(p=>p.l>0)};
+  /* people who turned animations off get one still picture */
+  if(calm()){for(let i=0;i<5;i++)burst();move(.4);draw()}
+  else{const step=t=>{if(!t0)t0=last=t;const dt=Math.min(.05,(t-last)/1000);last=t;if(t>=next&&t-t0<12000){burst();if(onBurst)onBurst();next=t+R(280,620)}move(dt);draw();if(P.length||t-t0<12000)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+  return()=>{cancelAnimationFrame(raf);removeEventListener("resize",size)}}
+function newYearPop(){S.nyShown=true;const key=nyKey(),back=document.activeElement,sc=document.createElement("div"),cv=document.createElement("canvas"),m=document.createElement("div");sc.className="scrim nyscrim";cv.className="nyfx";cv.setAttribute("aria-hidden","true");m.className="modal nypop";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-labelledby","nyT");
+  m.innerHTML=`<div class="nyin"><h2 id="nyT">Selamat Tahun Baru!</h2><p>Terima kasih untuk setiap ide, tenaga, waktu, dan kreativitas yang telah dituangkan sepanjang tahun ini. Tidak semua proses terlihat, tidak semua usaha mendapat sorotan, tetapi setiap karya punya cerita dan kontribusinya sendiri. Mari ciptakan lebih banyak hal hebat bersama.</p><button class="btn" data-x>Oke</button><button type="button" class="nysnd" data-nys></button></div>`;
+  document.body.append(sc,cv,m);const sb=m.querySelector("[data-nys]"),t0=performance.now();let snd=null;const boom=()=>{if(snd)snd.boom()};let stop=fireworks(cv,boom);
+  /* browsers keep sound off until the person has clicked something: the button then turns it on (and the fireworks start again with it) */
+  snd=nySound(true,v=>{sb.textContent=v?"🔊 Matikan suara":"🔇 Nyalakan suara";if(v&&!calm()&&performance.now()-t0>2500){stop();stop=fireworks(cv,boom)}});if(!snd.ok)sb.hidden=true;sb.onclick=()=>snd.toggle();
+  const done=()=>{lsSet(key,"1");stop();snd.stop();sc.remove();cv.remove();m.remove();if(back&&back.isConnected&&back.focus)back.focus({preventScroll:true});if(S.nickWait){S.nickWait=false;askNick()}setTimeout(maybeGreet,300)};
+  m.querySelector("[data-x]").onclick=done;sc.onclick=done;m.addEventListener("keydown",e=>{if(e.key==="Escape")done();if(e.key==="Tab"){e.preventDefault();(document.activeElement===sb||sb.hidden?m.querySelector("[data-x]"):sb).focus()}});m.querySelector("[data-x]").focus({preventScroll:true})}
+/* also for a dashboard that is still open when the date changes */
+setInterval(()=>{if(nyDue()&&S.loaded[S.ym]&&!document.hidden&&!sheetBusy()&&!document.querySelector(".modal"))newYearPop()},30000);
+function maybeGreet(){if(document.querySelector(".modal"))return;if(nyDue()){newYearPop();return}const nick=S.team.nick;const my=myToday();if(!my)return;
   if(!S.greeted){S.greeted=true;
     if(my.length){const pm={};my.forEach(x=>{const p=x.r.pil||"tanpa pilar";pm[p]=(pm[p]||0)+1});const ps=Object.entries(pm).sort((a,c)=>c[1]-a[1]).map(([p,k])=>`${p} (${k})`).join(", ");
       popup("Halo, "+nick+"!",`Hai ${nick}, hari ini kamu akan mengerjakan ${my.length} konten video dengan pilar ${ps}. Semangat yaa!`)}
