@@ -982,6 +982,39 @@ body.ro [data-go="pengaturan"],body.ro [data-newc]{display:none!important}/* ===
 .sheet-wrap.stc .sheet tr.alt td.tgl,.sheet-wrap.stc .sheet tr.alt td.hari{background:color-mix(in srgb,var(--stB) calc(var(--stK) * 1.7),var(--raised))}
 .sheet-wrap.stc .sheet tr.sun{--rowbg:color-mix(in srgb,var(--stSun) calc(var(--stK) * 1.5),var(--raised))}
 .sheet-wrap.stc .sheet tr.sun td.tgl,.sheet-wrap.stc .sheet tr.sun td.hari{background:color-mix(in srgb,var(--stSun) calc(var(--stK) * 3),var(--raised))}
+/* ==== today: every row of today's date in one clear color (owner picks it in "Warna hari") ==== */
+.sheet-wrap.stc{--tdC:#F5B301;--tdK:28%;--tdInk:#1E1B18}
+.sheet-wrap.stc .sheet tr.tday,.sheet-wrap.stc .sheet tr.minggu.tday{--rowbg:color-mix(in srgb,var(--tdC) var(--tdK),var(--raised))}
+.sheet-wrap.stc .sheet tr.minggu.tday td{background:var(--rowbg)}
+.sheet-wrap.stc .sheet tr.tday td.tgl,.sheet-wrap.stc .sheet tr.tday td.hari,.sheet-wrap.stc .sheet tr.tday td.rn{background:var(--tdC)!important;color:var(--tdInk)!important;font-weight:800}
+.sheet-wrap.stc .sheet tr.tday.daystart td{border-top:3px solid var(--tdC)}
+.sheet-wrap.stc .sheet tr.tdlast td{border-bottom:3px solid var(--tdC)}
+.stpop .sttd{border-radius:10px;padding:9px 12px;margin:8px 0;font-weight:700;font-size:12.5px;display:flex;gap:10px;align-items:center}
+.stpop .sttd b{border-radius:6px;padding:3px 9px}
+.stpop .stsec{font-size:12px;font-weight:700;margin:10px 0 2px}
+.stpop .stsw{display:flex;gap:6px;flex-wrap:wrap}.stpop .stsw button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--sw);cursor:pointer;padding:0}
+/* ==== quick menu on top of every brand page ==== */
+.qnav{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:6px;height:44px;margin:0 0 -8px;padding:0 0 0 2px;background:var(--bg);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.qnav::-webkit-scrollbar{display:none}
+.qnav .btn{flex:none;white-space:nowrap;box-shadow:none;border:1px solid var(--line)}.qnav .btn.acc{border-color:transparent}
+.main:has(>.qnav) .gbar{top:46px}
+.main:has(>.qnav) .sheet-wrap{max-height:calc((100vh - 122px) / var(--z,1))}
+[id^="qn-"]{scroll-margin-top:58px}
+@media (max-width:860px){.main:has(>.qnav) .sheet-wrap{max-height:calc((100vh - 212px) / var(--z,1))}.qnav{padding-right:130px}}
+/* ==== drag rows by their number ==== */
+.rgrip{position:absolute;left:0;top:0;bottom:4px;width:13px;display:grid;place-items:center;font-size:12px;line-height:1;opacity:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.sheet tbody tr:hover .rgrip,.sheet td.rn.rsel .rgrip{opacity:.8}
+.sheet td.rn.rsel{cursor:grab}
+@media (hover:none){.rgrip{opacity:.6;width:18px}}
+body.rowmoving,body.rowmoving *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.sheet tr.rmv td{opacity:.45}
+.rmline{position:fixed;height:4px;margin-top:-2px;border-radius:4px;background:#1a73e8;z-index:44;pointer-events:none;box-shadow:0 0 0 1px var(--raised)}
+.rmtip{position:fixed;z-index:46;pointer-events:none;background:#1a73e8;color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:var(--sh-lift)}
+/* ==== how each upload status counts ==== */
+.stas{display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--line);padding-top:10px}
+.stas label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.stas select{border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--surface);color:var(--ink);font-size:12px}
+.stpop{max-height:calc(100vh - 32px);overflow:auto}
 .stpop .strow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}.stpop input[type=color]{width:42px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0;background:none;cursor:pointer}
 .stpop .stprev{display:grid;gap:2px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:8px 0}.stpop .stprev span{padding:5px 10px;font-size:12px}
 /* ==== warna dashboard & online avatars ==== */
@@ -1187,7 +1220,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=47; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=49; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1263,10 +1296,22 @@ const STRIPE_PRESETS={"Bawaan":{},"Abu tegas":{a:"#FFFFFF",b:"#5F5A55",sun:"#C84
 const hexOk=v=>/^#[0-9a-f]{6}$/i.test(String(v||""));
 function stripeVars(code){const s=S.stripe[code]||{};let o="";if(hexOk(s.a))o+=`--stA:${s.a};`;if(hexOk(s.b))o+=`--stB:${s.b};`;if(hexOk(s.sun))o+=`--stSun:${s.sun};`;if(s.k>=2&&s.k<=60)o+=`--stK:${+s.k}%;`;return o}
 function stripeLive(code){const w=document.querySelector(`.sheet-wrap[data-code="${code}"]`);if(!w)return;["--stA","--stB","--stSun","--stK"].forEach(p=>w.style.removeProperty(p));stripeVars(code).split(";").filter(Boolean).forEach(x=>{const i=x.indexOf(":");w.style.setProperty(x.slice(0,i),x.slice(i+1))})}
+/* ---- color of today's rows: one color for every table (owner only) ---- */
+S.todayC={};
+const TODAY_SW=["#F5B301","#FF8A3D","#E5484D","#E93D82","#8E4EC6","#3E63DD","#0091FF","#12A594","#30A46C"];
+const tdCol=()=>hexOk(S.todayC&&S.todayC.c)?S.todayC.c:"#F5B301",tdK=()=>S.todayC&&S.todayC.k>=5&&S.todayC.k<=70?+S.todayC.k:28,tdInk=()=>lum(tdCol())>.36?"#1E1B18":"#FFFFFF";
+function todayVars(){return `--tdC:${tdCol()};--tdK:${tdK()}%;--tdInk:${tdInk()};`}
+function todayLive(){const w=document.querySelector(".sheet-wrap.stc");if(!w)return;w.style.setProperty("--tdC",tdCol());w.style.setProperty("--tdK",tdK()+"%");w.style.setProperty("--tdInk",tdInk())}
 function openStripe(){const b=curB();if(!b||!S.isOwner||S.ro){toast("Hanya pemilik dashboard yang bisa mengubah warna hari");return}closeMenus();
-  const before=JSON.stringify(S.stripe[b.code]||null),cur=()=>S.stripe[b.code]||{},val=(k,def)=>hexOk(cur()[k])?cur()[k]:def;
+  const beforeT=JSON.stringify(S.todayC||{}),before=JSON.stringify(S.stripe[b.code]||null),cur=()=>S.stripe[b.code]||{},val=(k,def)=>hexOk(cur()[k])?cur()[k]:def;
   const sc=document.createElement("div");sc.className="scrim";const m=document.createElement("div");m.className="modal stpop";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
-  const draw=()=>{const k=cur().k||9;m.innerHTML=`<h2>Warna selang-seling hari · ${esc(b.ig?"Instagram":b.name)}</h2><p class="sub" style="margin:0 0 6px">Tanggal ganjil memakai warna A, tanggal genap warna B, hari Minggu warnanya sendiri. Berlaku untuk tabel brand ini.</p>
+  const draw=()=>{const k=cur().k||9;m.innerHTML=`<h2>Warna hari</h2>
+    <div class="stsec">Penanda HARI INI · semua tabel</div>
+    <div class="sttd" data-sttd style="background:color-mix(in srgb,${tdCol()} ${tdK()}%,var(--raised));border:2px solid ${tdCol()}"><b style="background:${tdCol()};color:${tdInk()}">${new Date().getDate()} HARI INI</b><span>Contoh baris hari ini</span></div>
+    <div class="stsw">${TODAY_SW.map(c=>`<button type="button" data-tdsw="${c}" style="--sw:${c}" title="${c}" aria-label="Warna hari ini ${c}"></button>`).join("")}</div>
+    <div class="strow"><span>Warna lain</span><input type="color" data-tdk="c" value="${tdCol()}" aria-label="Warna penanda hari ini"></div>
+    <label class="strow"><span>Kepekatan baris <b data-tdv>${tdK()}%</b></span><input type="range" min="5" max="70" step="1" value="${tdK()}" data-tdk="k" style="flex:1;max-width:220px"></label>
+    <div class="stsec">Selang-seling tanggal · ${esc(b.ig?"Instagram":b.name)}</div><p class="sub" style="margin:0 0 6px">Tanggal ganjil memakai warna A, tanggal genap warna B, hari Minggu warnanya sendiri. Berlaku untuk tabel brand ini.</p>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${Object.keys(STRIPE_PRESETS).map(n=>`<button class="btn sm press" data-stp="${esc(n)}">${esc(n)}</button>`).join("")}</div>
     <div class="strow"><span>Warna hari A (tanggal ganjil)</span><input type="color" data-stk="a" value="${val("a","#ffffff")}"></div>
     <div class="strow"><span>Warna hari B (tanggal genap)</span><input type="color" data-stk="b" value="${val("b","#1c1b1a")}"></div>
@@ -1274,10 +1319,11 @@ function openStripe(){const b=curB();if(!b||!S.isOwner||S.ro){toast("Hanya pemil
     <label class="strow"><span>Kepekatan <b data-stkv>${k}%</b></span><input type="range" min="3" max="40" step="1" value="${k}" data-stk="k" style="flex:1;max-width:220px"></label>
     <div class="acts"><button class="btn" data-stx>Batal</button><button class="btn acc" data-stok>Simpan</button></div>`};
   const set=(k,v)=>{const s=Object.assign({a:val("a","#ffffff"),b:val("b","#1c1b1a"),sun:val("sun","#c8473b"),k:cur().k||9},cur());s[k]=v;S.stripe=Object.assign({},S.stripe,{[b.code]:s});stripeLive(b.code)};
-  const close=ok=>{sc.remove();m.remove();if(!ok){const o=JSON.parse(before);const n=Object.assign({},S.stripe);if(o)n[b.code]=o;else delete n[b.code];S.stripe=n;stripeLive(b.code);return}
+  const setT=(k,v)=>{S.todayC=Object.assign({c:tdCol(),k:tdK()},{[k]:v});todayLive();const p=m.querySelector("[data-sttd]");p.style.background=`color-mix(in srgb,${tdCol()} ${tdK()}%,var(--raised))`;p.style.borderColor=tdCol();const n=p.querySelector("b");n.style.background=tdCol();n.style.color=tdInk();m.querySelector("[data-tdv]").textContent=tdK()+"%";m.querySelector('[data-tdk="c"]').value=tdCol()};
+  const close=ok=>{sc.remove();m.remove();if(!ok){S.todayC=JSON.parse(beforeT);todayLive();const o=JSON.parse(before);const n=Object.assign({},S.stripe);if(o)n[b.code]=o;else delete n[b.code];S.stripe=n;stripeLive(b.code);return}
     render();toast("Warna hari "+(b.ig?"Instagram":b.name)+" disimpan")};
-  m.addEventListener("input",e=>{const k=e.target.dataset.stk;if(!k)return;if(k==="k"){set("k",+e.target.value);const t=m.querySelector("[data-stkv]");if(t)t.textContent=e.target.value+"%"}else set(k,e.target.value)});
-  m.addEventListener("click",e=>{const p=e.target.closest("[data-stp]");if(p){const pr=STRIPE_PRESETS[p.dataset.stp];const n=Object.assign({},S.stripe);if(pr&&Object.keys(pr).length)n[b.code]=Object.assign({},pr);else delete n[b.code];S.stripe=n;stripeLive(b.code);draw();return}
+  m.addEventListener("input",e=>{const tk=e.target.dataset.tdk;if(tk){setT(tk,tk==="k"?+e.target.value:e.target.value);return}const k=e.target.dataset.stk;if(!k)return;if(k==="k"){set("k",+e.target.value);const t=m.querySelector("[data-stkv]");if(t)t.textContent=e.target.value+"%"}else set(k,e.target.value)});
+  m.addEventListener("click",e=>{const ts=e.target.closest("[data-tdsw]");if(ts){setT("c",ts.dataset.tdsw);return}const p=e.target.closest("[data-stp]");if(p){const pr=STRIPE_PRESETS[p.dataset.stp];const n=Object.assign({},S.stripe);if(pr&&Object.keys(pr).length)n[b.code]=Object.assign({},pr);else delete n[b.code];S.stripe=n;stripeLive(b.code);draw();return}
     if(e.target.closest("[data-stx]"))close(false);else if(e.target.closest("[data-stok]"))close(true)});
   sc.onclick=()=>close(false);draw();document.body.append(sc,m);m.querySelector("[data-stok]").focus()}
 document.addEventListener("click",e=>{if(e.target.closest("[data-stripe]"))openStripe()});
@@ -1344,14 +1390,23 @@ function renderNav(){
 /* ---- numbers, all computed from the rows ---- */
 const todayISO=()=>{const t=new Date();return t.getFullYear()+"-"+pad2(t.getMonth()+1)+"-"+pad2(t.getDate())};
 const DONE_RE=/^(uploaded|terminated|sudah upload|posted)$/i;
-const isDoneSt=s=>DONE_RE.test(String(s||"").trim());
+/* how a status counts: done / run (pending once its date has passed) / pend (always pending) / skip (not counted at all).
+   The owner sets it per status in Pengaturan (S.stAs); the rest keeps the built-in meaning */
+S.stAs={};
+const ST_AS=[["done","Selesai"],["run","Berjalan"],["pend","Pending"],["skip","Tidak dihitung"]];
+const stKey=s=>String(s||"").trim().replace(/\s+/g," ").toUpperCase();
+const stBase=k=>DONE_RE.test(k)?"done":k==="PENDING"?"pend":k==="PINDAH JADWAL"?"skip":"run";
+function statusAs(s){const k=stKey(s),v=S.stAs&&S.stAs[k];return ST_AS.some(x=>x[0]===v)?v:stBase(k)}
+const isDoneSt=s=>statusAs(s)==="done";
+/* content that counts in totals, progress and recaps */
+const counted=r=>hasContent(r)&&statusAs(r.st)!=="skip";
 function hasContent(r){return !!(r&&(r.pil||(r.motifs&&r.motifs.length)||r.st||r.scr||r.ide||r.brief||r.brand||r.pic))}
-function isPendingRow(r,ym){if(!hasContent(r)||isDoneSt(r.st))return false;return String(r.st||"").toUpperCase()==="PENDING"||(ym+"-"+pad2(r.d))<todayISO()}
+function isPendingRow(r,ym){if(!counted(r)||isDoneSt(r.st))return false;return statusAs(r.st)==="pend"||(ym+"-"+pad2(r.d))<todayISO()}
 function campOf(r){if(!r)return null;if(r.camp){const c=S.campaigns.find(c=>c.name===r.camp);if(c)return c}
   const hay=[r.pil,r.scr,r.ide,r.hook,r.judul,r.note].join(" ").toLowerCase();
   return S.campaigns.find(c=>String(c.kw||c.name).split(",").map(k=>k.trim().toLowerCase()).filter(Boolean).some(k=>hay.includes(k)))||null}
-function stats(b,rows){const real=(rows||rowsOf(b.code)).filter(hasContent);return [real.length,real.filter(r=>isDoneSt(r.st)).length,real.filter(r=>isPendingRow(r,S.ym)).length]}
-function pillarsOf(b,rows){const real=(rows||rowsOf(b.code)).filter(hasContent);const L=b.ig?S.lists["pil:ig"]:S.lists["pil:tt"];const m={};real.forEach(r=>{if(r.pil)m[r.pil]=(m[r.pil]||0)+1});const labels=[...new Set([...L,...Object.keys(m)])];return [labels,labels.map(l=>m[l]||0)]}
+function stats(b,rows){const real=(rows||rowsOf(b.code)).filter(counted);return [real.length,real.filter(r=>isDoneSt(r.st)).length,real.filter(r=>isPendingRow(r,S.ym)).length]}
+function pillarsOf(b,rows){const real=(rows||rowsOf(b.code)).filter(counted);const L=b.ig?S.lists["pil:ig"]:S.lists["pil:tt"];const m={};real.forEach(r=>{if(r.pil)m[r.pil]=(m[r.pil]||0)+1});const labels=[...new Set([...L,...Object.keys(m)])];return [labels,labels.map(l=>m[l]||0)]}
 function motifCounts(rows){const m={};rows.forEach(r=>(r.motifs||[]).forEach(x=>{if(!x)return;m[x]=m[x]||{n:0,kk:0};m[x].n++;if(r.kerkun)m[x].kk++}));return Object.entries(m).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]))}
 const shortDate=d=>{const [y,m]=S.ym.split("-").map(Number);const t=new Date(y,m-1,d);return ["Min","Sen","Sel","Rab","Kam","Jum","Sab"][t.getDay()]+", "+d+" "+BULAN[m-1].slice(0,3)};
 
@@ -1365,7 +1420,7 @@ function donut(labels,vals,size=120,center=""){
   return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Porsi pilar">${out}<text x="${cx}" y="${cy+2}" text-anchor="middle" style="font-size:18px;font-weight:800;fill:var(--ink)">${center}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" style="font-size:9.5px">konten</text></svg>`;
 }
 function dailyBars(b,rows){
-  const real=(rows||rowsOf(b.code)).filter(hasContent),days=daysIn(S.ym),cnt=Array(days+1).fill(0);real.forEach(r=>{if(r.d>=1&&r.d<=days)cnt[r.d]++});
+  const real=(rows||rowsOf(b.code)).filter(counted),days=daysIn(S.ym),cnt=Array(days+1).fill(0);real.forEach(r=>{if(r.d>=1&&r.d<=days)cnt[r.d]++});
   const mx=Math.max(1,...cnt),w=560,h=150,x0=26,bw=(w-x0-6)/days,today=todayISO(),mn=BULAN[+S.ym.slice(5)-1].slice(0,3);
   let s=`<svg viewBox="0 0 ${w} ${h+22}" role="img" aria-label="Konten per hari">`;
   [0,mx].forEach(v=>{const y=h-v/mx*h*.9;s+=`<line x1="${x0}" x2="${w}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${x0-6}" y="${y+4}" text-anchor="end">${v}</text>`});
@@ -1380,9 +1435,9 @@ function hbars(list,color){const m=Math.max(1,...list.map(x=>x[1]));return list.
 function pendingCard(filter){
   if(!hasData())return "";
   const list=[];(filter?[byCode(filter)]:all()).forEach(b=>rowsOf(b.code).forEach(r=>{if(isPendingRow(r,S.ym))list.push([b,r])}));list.sort((a,b)=>a[1].d-b[1].d);
-  if(!list.length)return `<section class="card" style="border-left:5px solid var(--ok)"><h2>Tidak ada konten pending</h2><p class="sub">Semua konten yang tanggalnya sudah lewat berstatus selesai.</p></section>`;
+  if(!list.length)return `<section class="card" id="qn-pend" style="border-left:5px solid var(--ok)"><h2>Tidak ada konten pending</h2><p class="sub">Semua konten yang tanggalnya sudah lewat berstatus selesai.</p></section>`;
   const shown=list.slice(0,8);
-  return `<section class="card pending"><div class="head"><div><h2>Catatan: ${list.length} konten pending</h2><p class="sub">Tanggal sudah lewat tapi status belum diganti ke selesai</p></div></div><div class="plist">${shown.map(([b,r])=>{const bb=b.ig?(byCode(r.brand)||b):b;return `<div class="prow"><span class="chip" style="--c:${bb.color}"><i></i>${esc(b.ig?(r.brand||"Instagram")+" · IG":b.name)}</span><span class="num">${esc(shortDate(r.d))}</span><span class="g"><b>${esc(r.pil||"(tanpa pilar)")}</b> · ${esc((r.motifs||[]).join(", ")||"motif belum diisi")}</span><span class="st late">${esc(r.st||"BELUM ADA STATUS")}</span>${r.pic?`<span style="color:var(--muted)">PIC ${esc(r.pic)}</span>`:""}<button class="btn sm press" data-go="${b.code}" data-jump="${r.id}">Buka</button></div>`}).join("")}${list.length>shown.length?`<p class="sub" style="margin:4px 2px 0">dan ${list.length-shown.length} konten pending lainnya.</p>`:""}</div></section>`;
+  return `<section class="card pending" id="qn-pend"><div class="head"><div><h2>Catatan: ${list.length} konten pending</h2><p class="sub">Tanggal sudah lewat tapi statusnya belum selesai. Arti tiap status diatur pemilik di Pengaturan, kartu Status.</p></div></div><div class="plist">${shown.map(([b,r])=>{const bb=b.ig?(byCode(r.brand)||b):b;return `<div class="prow"><span class="chip" style="--c:${bb.color}"><i></i>${esc(b.ig?(r.brand||"Instagram")+" · IG":b.name)}</span><span class="num">${esc(shortDate(r.d))}</span><span class="g"><b>${esc(r.pil||"(tanpa pilar)")}</b> · ${esc((r.motifs||[]).join(", ")||"motif belum diisi")}</span><span class="st late">${esc(r.st||"BELUM ADA STATUS")}</span>${r.pic?`<span style="color:var(--muted)">PIC ${esc(r.pic)}</span>`:""}<button class="btn sm press" data-go="${b.code}" data-jump="${r.id}">Buka</button></div>`}).join("")}${list.length>shown.length?`<p class="sub" style="margin:4px 2px 0">dan ${list.length-shown.length} konten pending lainnya.</p>`:""}</div></section>`;
 }
 /* ===== dashboard (beranda + brand page top): period, stats, brand table, status board, calendar, brand card ===== */
 const ISO=(y,m,d)=>y+"-"+pad2(m)+"-"+pad2(d);
@@ -1407,7 +1462,7 @@ async function loadMonthOnce(ym){if(S.data[ym]||S.once[ym]||!DB.db)return;S.once
   if(!sheetBusy())render()}
 function itemsIn(range,code){const [a,b]=range,out=[];let ym=a.slice(0,7),g=0;
   while(ym<=b.slice(0,7)&&g++<36){const m=S.data[ym];if(!m&&ym!==S.ym)loadMonthOnce(ym);
-    if(m)for(const bb of all()){if(code&&bb.code!==code)continue;(m[bb.code]||[]).forEach(r=>{if(!hasContent(r))return;const iso=ym+"-"+pad2(r.d);if(iso<a||iso>b)return;out.push({b:bb,r,ym,iso})})}
+    if(m)for(const bb of all()){if(code&&bb.code!==code)continue;(m[bb.code]||[]).forEach(r=>{if(!counted(r))return;const iso=ym+"-"+pad2(r.d);if(iso<a||iso>b)return;out.push({b:bb,r,ym,iso})})}
     ym=ymAdd(ym,1)}
   return out.sort((x,y)=>x.iso<y.iso?-1:x.iso>y.iso?1:0)}
 const STAGES=["Ide / brief","Script","Produksi","Upload"];
@@ -1431,7 +1486,7 @@ function boardHtml(items){const cols=[[],[],[],[]];items.forEach(x=>{const s=sta
   const card=x=>{const r=x.r,b=x.b,bb=b.ig?(byCode(r.brand)||b):b,pd=isPendingRow(r,x.ym);return `<button class="kcard" data-go="${b.code}" data-jump="${r.id}" data-jym="${x.ym}"><b>${esc(titleOf(r))}</b><small>${esc(bb.name)}${b.ig?" · Instagram":""}</small><div class="km">${r.pil?`<span class="pill blue">${esc(r.pil)}</span>`:""}<span class="datec">${ICS.cal}${esc(shortISO(x.iso))}</span>${pd?`<span class="pill red">Pending</span>`:""}${r.pic?`<span class="kav" title="PIC ${esc(r.pic)}">${esc(String(r.pic).slice(0,2).toUpperCase())}</span>`:""}</div></button>`};
   return `<section><div class="phead"><div><h2>Papan status</h2><p>Konten ${esc(perLabel())} per tahap produksi</p></div></div><div class="board">${cols.map((c,i)=>`<div class="bcol"><header>${STAGES[i]}<span>${c.length}</span></header>${c.slice(0,6).map(card).join("")}${c.length>6?`<div class="kmore">+${c.length-6} lainnya</div>`:""}</div>`).join("")}</div></section>`}
 function calHtml(code){const [y,m]=S.ym.split("-").map(Number),nd=daysIn(S.ym),first=(new Date(y,m-1,1).getDay()+6)%7,today=todayISO(),[ra,rb]=perRange();
-  const by={};all().forEach(b=>{if(code&&b.code!==code)return;rowsOf(b.code).forEach(r=>{if(!hasContent(r))return;(by[r.d]=by[r.d]||[]).push(b.ig?(byCode(r.brand)||b).color:b.color)})});
+  const by={};all().forEach(b=>{if(code&&b.code!==code)return;rowsOf(b.code).forEach(r=>{if(!counted(r))return;(by[r.d]=by[r.d]||[]).push(b.ig?(byCode(r.brand)||b).color:b.color)})});
   let cells=["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(d=>`<div class="dn">${d}</div>`).join("")+Array.from({length:first},()=>`<span class="dc blank"></span>`).join("");
   for(let d=1;d<=nd;d++){const iso=S.ym+"-"+pad2(d),c=by[d]||[];cells+=`<button class="dc ${c.length?"has":""} ${iso===today?"today":""} ${S.per.mode!=="month"&&iso>=ra&&iso<=rb?"sel":""}" data-calday="${iso}" title="${d} ${esc(BULAN[m-1])}: ${c.length} konten">${pad2(d)}<span class="dots">${c.slice(0,4).map(x=>`<i style="background:${x}"></i>`).join("")}</span></button>`}
   return `<article class="panel calw"><div class="calh"><b>Kalender · ${esc(ymLabel(S.ym))}</b><div class="mnav"><button data-month="-1" aria-label="Bulan sebelumnya">‹</button><button data-month="1" aria-label="Bulan berikutnya">›</button></div></div><div class="cgrid">${cells}</div><p class="sub" style="margin:10px 0 0">Klik tanggal untuk melihat konten hari itu.</p></article>`}
@@ -1484,7 +1539,7 @@ const hitHtml=(b,r,extra)=>{const bb=b.ig?(byCode(r.brand)||b):b;return `<button
 document.addEventListener("input",e=>{if(e.target.id!=="gsearch")return;const q=e.target.value;if(q.trim().length<2){closeTpop();return}const hits=searchHits(q);
   openTpop(e.target.closest(".gsearch"),`<div class="th">${hits.length?hits.length+(hits.length>=30?"+":"")+" hasil · "+esc(ymLabel(S.ym)):"Hasil pencarian"}</div>${hits.map(h=>hitHtml(h.b,h.r,h.s)).join("")||`<div class="empty">Tidak ada yang cocok di ${esc(ymLabel(S.ym))}.</div>`}`,"search")});
 document.addEventListener("keydown",e=>{if(e.target.id!=="gsearch")return;if(e.key==="Enter"){const f=document.querySelector("#tpop .ti");if(f){e.preventDefault();f.click()}}else if(e.key==="Escape"){closeTpop();e.target.blur()}});
-function bellItems(){const today=todayISO(),out=[];for(const b of all())for(const r of rowsOf(b.code)){if(!hasContent(r)||isDoneSt(r.st))continue;const iso=S.ym+"-"+pad2(r.d);if(iso===today)out.push({b,r,k:"today"});else if(isPendingRow(r,S.ym))out.push({b,r,k:"pend"})}return out}
+function bellItems(){const today=todayISO(),out=[];for(const b of all())for(const r of rowsOf(b.code)){if(!counted(r)||isDoneSt(r.st))continue;const iso=S.ym+"-"+pad2(r.d);if(iso===today)out.push({b,r,k:"today"});else if(isPendingRow(r,S.ym))out.push({b,r,k:"pend"})}return out}
 function syncBell(){const it=bellItems(),n=it.length,bd=document.getElementById("bellBadge");if(bd){bd.hidden=!n;bd.textContent=n>99?"99+":String(n)}
   const bb=document.getElementById("bellBtn");if(bb){const pend=it.some(x=>x.k==="pend"),was=bb.classList.contains("alert");bb.classList.toggle("alert",pend);if(pend&&!was&&S.loaded[S.ym])setTimeout(ringBell,600)}}
 document.addEventListener("click",e=>{
@@ -1634,7 +1689,7 @@ function diffActs(ym,docs,saved){const out=[],O={},N={},mon=BULAN[+ym.slice(5)-1
 /* pop-ups: greeting with today's tasks (once per opening), and "done" when all of today's content is scheduled/uploaded (once per day) */
 function myToday(){const n=String(S.team.nick||"").trim().toLowerCase();if(!n)return null;const t=new Date(),ym=t.getFullYear()+"-"+pad2(t.getMonth()+1),d=t.getDate();
   const m=S.data[ym];if(!m||(ym===S.ym&&!S.loaded[ym])){if(ym!==S.ym)loadMonthOnce(ym);return null}
-  const out=[];for(const b of all())(m[b.code]||[]).forEach(r=>{if(r.d===d&&hasContent(r)&&String(r.pic||"").trim().toLowerCase()===n&&String(r.st||"").trim().toUpperCase()!=="TERMINATED")out.push({b,r})});return out}
+  const out=[];for(const b of all())(m[b.code]||[]).forEach(r=>{if(r.d===d&&counted(r)&&String(r.pic||"").trim().toLowerCase()===n&&String(r.st||"").trim().toUpperCase()!=="TERMINATED")out.push({b,r})});return out}
 function popup(title,text){return new Promise(res=>{const sc=document.createElement("div");sc.className="scrim";const m=document.createElement("div");m.className="modal hello-pop";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
   m.innerHTML=`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="acts"><button class="btn dark" data-x>Oke</button></div>`;
   const done=()=>{sc.remove();m.remove();res()};m.querySelector("[data-x]").onclick=done;sc.onclick=done;m.addEventListener("keydown",e=>{if(e.key==="Escape")done()});document.body.append(sc,m);m.querySelector("[data-x]").focus()})}
@@ -1645,7 +1700,7 @@ function maybeGreet(){if(document.querySelector(".modal"))return;const nick=S.te
     else popup("Halo, "+nick+"!",`Hai ${nick}, hari ini tidak ada konten terjadwal untukmu. Coba crosscheck ke content leadermu ya.`);
     return}
   const key="cp-done-"+todayISO()+"-"+nick.toLowerCase();
-  if(my.length&&my.every(x=>TODAY_DONE.test(String(x.r.st||"").trim()))&&!lsGet(key,"")){lsSet(key,"1");popup("Yey!","Yey, kamu sudah menyelesaikan tugasmu. Terima kasih atas kerja kerasnya, sampai jumpa besok!")}}
+  if(my.length&&my.every(x=>TODAY_DONE.test(String(x.r.st||"").trim())||isDoneSt(x.r.st))&&!lsGet(key,"")){lsSet(key,"1");popup("Yey!","Yey, kamu sudah menyelesaikan tugasmu. Terima kasih atas kerja kerasnya, sampai jumpa besok!")}}
 /* bell: red and shaking every 5 minutes while there is pending content */
 function ringBell(){const b=document.getElementById("bellBtn");if(!b||!b.classList.contains("alert"))return;b.classList.remove("ring");void b.offsetWidth;b.classList.add("ring");setTimeout(()=>b.classList.remove("ring"),2600)}
 setInterval(ringBell,300000);
@@ -1717,7 +1772,7 @@ function cellText(r,col){if(!r)return "";const v=r[col.key];
   return v==null?"":String(v)}
 function setCellText(r,col,txt,b){txt=String(txt??"");
   if(col.type==="check"){r[col.key]=/^(true|ya|yes|1|✓|v|x)$/i.test(txt.trim());return}
-  if(col.type==="motif"){const br=b.ig?byCode(r.brand):b;r.motifs=txt.split(/\n|,|;/).map(s=>s.trim()).filter(Boolean).slice(0,3).map(n=>{const m=br&&findMotif(br.code,n);return m?m.name:n});return}
+  if(col.type==="motif"){const br=b.ig?byCode(r.brand):b;r.motifs=txt.split(/\n|,|;/).map(s=>s.trim()).filter(Boolean).map(n=>{const m=br&&findMotif(br.code,n);return m?m.name:n});return}
   if(col.type==="shot")return;
   if(col.type==="brand"){const bb=brandFromText(txt)||S.brands.find(x=>x.name.toLowerCase()===txt.trim().toLowerCase());r.brand=bb?bb.name:txt.trim();return}
   if(col.type==="time"){const m=txt.trim().match(/^(\d{1,2})[:.](\d{2})/);r[col.key]=m&&+m[1]<24&&+m[2]<60?pad2(+m[1])+":"+m[2]:txt.trim();return}
@@ -1768,9 +1823,9 @@ function cellHtml(col,v,ctx){
   const occ=cfs&&cfs.bg?"":col.type==="dropdown"?cellColor(colList(col,b),val):col.type==="brand"?cellColor("brand",val):"";let fa=fmtAttr(v,key,cfs);if(occ){cls+=" occ";fa=fa.includes('style="')?fa.replace('style="','style="--oc:'+occ+';'):fa+' style="--oc:'+occ+'"'}
   return `<td data-col="${key}" data-k="${key}" class="${cls}" ${ctx.span||""} ${fa} ${note?`title="Catatan: ${esc(note)}"`:""}>${inner}${lk?`<a class="celllink" href="${esc(lk)}" target="_blank" rel="noopener" title="${esc(lk)}" aria-label="Buka link sel">↗</a>`:""}${note?`<i class="notetri" aria-hidden="true"></i>`:""}</td>`;
 }
-/* MOTIF cell: type a motif, suggestions come from that brand's list; a match shows its PIDs. Up to 3 motifs per content. */
+/* MOTIF cell: type a motif, suggestions come from that brand's list; a match shows its PIDs. As many motifs per content as needed: an empty box always follows the last one. */
 function motifCell(v,br,ig){
-  const ms=(v.motifs||[]).filter(Boolean).slice(0,3), show=ms.length<3?[...ms,""]:ms, list=br?"ml-"+br.code:"ml-ALL";
+  const ms=(v.motifs||[]).filter(Boolean), show=[...ms,""], list=br?"ml-"+br.code:"ml-ALL";
   return `<div class="mcell">${show.map((name,i)=>{
     const m=br&&name?findMotif(br.code,name):null;
     if(ig){/* Instagram: product name only, no PID */
@@ -1805,6 +1860,12 @@ function layoutOf(b,rows){const cols=colsOf(b),nd=daysIn(S.ym),G={rows:[null,{he
     lay.push({d,items:(its.length?its:[null]).map(r=>{n++;G.rows.push({d,r});return {r,num:n}})})}
   return {G,lay,hid}}
 function gridOf(b){if(!b)return null;if(S.grid&&S.grid.code===b.code&&S.view===b.code)return S.grid;const k=b.code+"|"+S.ym;return S.gcache[k]||(S.gcache[k]=layoutOf(b,rowsOf(b.code)).G)}
+/* merged cells of one date: stored on the top-left row as mg[key]=[rows,cols] */
+function mergesOf(real,cols,anchor){const cover=new Set(),spans={};
+  real.forEach((r,ix)=>{if(!r.mg)return;for(const [k,sz] of Object.entries(r.mg)){const ci=cols.findIndex(c=>c.key===k);if(ci<2||cover.has(r.id+"|"+k))continue;
+    const R2=Math.min(+sz[0]||1,real.length-ix),C2=Math.min(+sz[1]||1,cols.length-ci);if(R2*C2<2)continue;spans[r.id+"|"+k]=[R2,C2];
+    for(let i=0;i<R2;i++)for(let j=0;j<C2;j++)if(i||j){const kk=real[ix+i].id+"|"+cols[ci+j].key;cover.add(kk);if(anchor)anchor[kk]={rk:r.id,ck:k}}}});
+  return {cover,spans}}
 function sheetTable(b,rows,ctx){
   const allCols=colsOf(b),cols=allCols.filter(c=>!c.hidden),nd=daysIn(S.ym),span=cols.length,flt=activeFilters(b.code),filtering=Object.keys(flt).length>0,fon=filterOn(b.code)||filtering;
   ctx.b=b;ctx.frz=new Set(allCols.slice(0,Math.min(frzOf(b),allCols.length)).map(c=>c.key));S.mAnchor={};S.hasF=false;S.gcache={};
@@ -1814,19 +1875,15 @@ function sheetTable(b,rows,ctx){
   S.grid=G;
   let body="";
   for(const L of lay){const d=L.d,wd=dow(d),alt=wd===0?"sun":(d%2===0)?"alt":"dayA",fz=k=>ctx.frz.has(k)?"stk":"";
-    if(L.sun){if(filtering)continue;body+=`<tr class="minggu daystart" data-n="${L.num}" data-sund="${d}"><td class="rn">${L.num}</td><td class="tgl ${fz("tgl")}" data-k="tgl">${d}</td><td class="hari ${fz("hari")}" data-k="hari">MINGGU</td><td colspan="${span-2}"><button class="btn sm press" data-opensun="${esc(L.sun)}">+ Isi konten hari Minggu</button></td></tr>`;continue}
+    if(L.sun){if(filtering)continue;const td=isToday(d);body+=`<tr class="minggu daystart ${td?"tday tdlast":""}" data-n="${L.num}" data-sund="${d}"><td class="rn">${L.num}</td><td class="tgl ${fz("tgl")} ${td?"today":""}" ${td?'id="todayCell"':""} data-k="tgl">${d}${td?"<small>HARI INI</small>":""}</td><td class="hari ${fz("hari")}" data-k="hari">MINGGU</td><td colspan="${span-2}"><button class="btn sm press" data-opensun="${esc(L.sun)}">+ Isi konten hari Minggu</button></td></tr>`;continue}
     let its=L.items;if(filtering){its=its.filter(x=>x.r&&passFilter(x.r,flt,cols));if(!its.length)continue}
-    /* merged cells: stored on the top-left row as mg[key]=[rows,cols]; only inside one date, not while filtering */
-    const cover=new Set(),spans={};
-    if(!filtering){const real=its.filter(x=>x.r).map(x=>x.r);
-      real.forEach((r,ix)=>{if(!r.mg)return;for(const [k,sz] of Object.entries(r.mg)){const ci=cols.findIndex(c=>c.key===k);if(ci<2||cover.has(r.id+"|"+k))continue;
-        const R2=Math.min(+sz[0]||1,real.length-ix),C2=Math.min(+sz[1]||1,cols.length-ci);if(R2*C2<2)continue;spans[r.id+"|"+k]=[R2,C2];
-        for(let i=0;i<R2;i++)for(let j=0;j<C2;j++)if(i||j){const kk=real[ix+i].id+"|"+cols[ci+j].key;cover.add(kk);S.mAnchor[kk]={rk:r.id,ck:k}}}})}
+    /* merged cells: only inside one date, not while filtering */
+    const {cover,spans}=mergesOf(filtering?[]:its.filter(x=>x.r).map(x=>x.r),cols,S.mAnchor);
     const n2=its.length;
     its.forEach((x,ix)=>{
       const r=x.r,v=r||{_ghost:d},c=r&&campOf(r),promo=r&&!c&&/promo/i.test(v.pil||"");
-      body+=`<tr class="${alt} ${ix===0?"daystart":""} ${r?"":"ghost"} ${c?"camp":""} ${promo?"promo":""}" ${r?`data-id="${r.id}"`:`data-date="${d}"`} data-n="${x.num}" style="${c?`--cc:${c.color};`:""}${r&&r.rh?`height:${+r.rh}px`:""}">`;
-      body+=`<td class="rn" title="Baris ${x.num}">${x.num}${r&&S.isOwner&&!S.ro?`<span class="rrz" data-rrz title="Tarik untuk mengubah tinggi baris, klik dua kali untuk otomatis"></span>`:""}</td>`;
+      body+=`<tr class="${alt} ${ix===0?"daystart":""} ${isToday(d)?"tday"+(ix===n2-1?" tdlast":""):""} ${r?"":"ghost"} ${c?"camp":""} ${promo?"promo":""}" ${r?`data-id="${r.id}"`:`data-date="${d}"`} data-n="${x.num}" style="${c?`--cc:${c.color};`:""}${r&&r.rh?`height:${+r.rh}px`:""}">`;
+      body+=`<td class="rn" title="Baris ${x.num}${r&&!S.ro?" · tahan lalu geser untuk memindah":""}">${r&&!S.ro?`<span class="rgrip" title="Tahan lalu geser ke atas / bawah untuk memindah baris" aria-hidden="true">⠿</span>`:""}${x.num}${r&&S.isOwner&&!S.ro?`<span class="rrz" data-rrz title="Tarik untuk mengubah tinggi baris, klik dua kali untuk otomatis"></span>`:""}</td>`;
       for(const col of cols){
         /* the date & day stick under the column titles while the rows of that day scroll by */
         if(col.type==="tgl"){if(ix===0)body+=`<td class="tgl ${fz(col.key)} ${isToday(d)?"today":""} ${n2>1?"multi":""}" data-k="${col.key}" rowspan="${n2}" ${isToday(d)?'id="todayCell"':""}><div class="dstk">${d}${isToday(d)?`<small>HARI INI</small>`:""}</div></td>`;continue}
@@ -1853,15 +1910,15 @@ function sheetTable(b,rows,ctx){
   let tot=COLRN;const cg=cols.map(col=>{const w=colW(kind,col,dense);tot+=w;return `<col data-col="${col.key}" style="width:${w}px">`}).join("");
   const fchips=Object.entries(flt).map(([k,vals])=>`<span class="fchip">${esc(colLabel(k))}: ${esc(vals.slice(0,3).join(", "))}${vals.length>3?" +"+(vals.length-3):""}<button data-fdel="${k}" aria-label="Hapus filter ${esc(colLabel(k))}">✕</button></span>`).join("");
   return `${guideHtml(b.ig)}
-  <div class="tbar">${S.isOwner&&!S.ro?`<button class="btn sm press" data-stripe title="Atur warna selang-seling hari di tabel ini">🎨 Warna hari</button>`:""}<span class="hint">${cols.length} kolom · klik kanan pada sel, nomor baris atau huruf kolom untuk semua opsi${hid.size&&!S.ro?` · <button class="linkb" data-unhide>Tampilkan lagi ${hid.size} baris kosong yang dihapus</button>`:""}</span>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${!S.ro?`<button class="btn sm press" data-pdf title="Export konten bulan ini ke PDF">Export PDF</button>`:""}${S.isOwner&&!S.ro?`<button class="btn sm press" data-adddate title="Munculkan lagi tanggal yang hilang atau terhapus">+ Tanggal</button>`:""}<button class="btn sm press ${fon?"acc":""}" data-ftoggle title="Tampilkan / sembunyikan tombol filter di judul kolom">${fon?"Matikan filter":"Buat filter"}</button>${S.isOwner&&!S.ro?`<button class="btn sm press" data-colreset="${kind}" title="Kembalikan semua lebar kolom ke ukuran awal">Reset lebar kolom</button>`:""}
+  <div class="tbar">${S.isOwner&&!S.ro?`<button class="btn sm press" data-stripe title="Atur warna penanda hari ini dan selang-seling tanggal">🎨 Warna hari ini & tanggal</button>`:""}<span class="hint">${cols.length} kolom · klik kanan untuk semua opsi${S.ro?"":" · tahan nomor baris (⠿) lalu geser untuk memindah baris"}${hid.size&&!S.ro?` · <button class="linkb" data-unhide>Tampilkan lagi ${hid.size} baris kosong yang dihapus</button>`:""}</span>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${!S.ro?`<button class="btn sm press" data-pdf title="Export tabel bulan ini ke PDF, tampilannya sama dengan content plan">Export PDF</button>`:""}${S.isOwner&&!S.ro?`<button class="btn sm press" data-adddate title="Munculkan lagi tanggal yang hilang atau terhapus">+ Tanggal</button>`:""}<button class="btn sm press ${fon?"acc":""}" data-ftoggle title="Tampilkan / sembunyikan tombol filter di judul kolom">${fon?"Matikan filter":"Buat filter"}</button>${S.isOwner&&!S.ro?`<button class="btn sm press" data-colreset="${kind}" title="Kembalikan semua lebar kolom ke ukuran awal">Reset lebar kolom</button>`:""}
     <div class="seg" role="group" aria-label="Ukuran tabel">${[["normal","Normal"],["dense","Ringkas"],["fit","Muat layar"]].map(([k,l])=>`<button data-density="${k}" aria-pressed="${dn===k}">${l}</button>`).join("")}</div></div></div>
   ${fon?`<div class="fbar"><b>Filter</b>${fchips||`<span class="sub">Klik ▾ di judul kolom untuk memfilter atau mengurutkan.</span>`}<span style="flex:1"></span><span class="sub">Berlaku untuk:</span><div class="seg" role="group" aria-label="Filter berlaku untuk"><button data-fscope="me" aria-pressed="${scope==="me"}">Saya saja</button><button data-fscope="all" aria-pressed="${scope==="all"}">Semua tim</button></div>${filtering?`<button class="btn sm press" data-fclear>Hapus semua filter</button>`:""}</div>`:""}
-  <div class="tzone">${gbar()}<div class="sheet-wrap ${dense?"dense":""} ${dn==="fit"?"fit":""} ${S.fmlOn?"fml":""} ${b.thOn?"thc":""} stc" tabindex="-1" data-kind="${kind}" data-code="${b.code}" style="--c:${b.color};${stripeVars(b.code)}${b.thOn?`;--thc:${b.color};--thc-ink:${lum(b.color)>.55?"#1E1B18":"#FFFFFF"}`:""}">${motifDatalists(b.ig?S.brands.map(x=>x.code):[b.code],b.ig)}<table class="sheet" style="width:${tot}px${isTz()&&dn!=="fit"&&S.tz!==1?`;zoom:${S.tz}`:""}"><colgroup><col style="width:${COLRN}px">${cg}</colgroup><thead><tr class="letters"><th class="rn corner" data-all title="Pilih semua sel"></th>${letters}</tr><tr class="labels"><th class="rn" data-all title="Pilih semua sel">1</th>${th}</tr></thead><tbody>${body}</tbody></table></div><div class="hbar" hidden aria-hidden="true"><div></div></div></div>`;
+  <div class="tzone">${gbar()}<div class="sheet-wrap ${dense?"dense":""} ${dn==="fit"?"fit":""} ${S.fmlOn?"fml":""} ${b.thOn?"thc":""} stc" tabindex="-1" data-kind="${kind}" data-code="${b.code}" style="--c:${b.color};${todayVars()}${stripeVars(b.code)}${b.thOn?`;--thc:${b.color};--thc-ink:${lum(b.color)>.55?"#1E1B18":"#FFFFFF"}`:""}">${motifDatalists(b.ig?S.brands.map(x=>x.code):[b.code],b.ig)}<table class="sheet" style="width:${tot}px${isTz()&&dn!=="fit"&&S.tz!==1?`;zoom:${S.tz}`:""}"><colgroup><col style="width:${COLRN}px">${cg}</colgroup><thead><tr class="letters"><th class="rn corner" data-all title="Pilih semua sel"></th>${letters}</tr><tr class="labels"><th class="rn" data-all title="Pilih semua sel">1</th>${th}</tr></thead><tbody>${body}</tbody></table></div><div class="hbar" hidden aria-hidden="true"><div></div></div></div>`;
 }
 /* rekap motif TikTok: keranjang kuning vs non keranjang */
 function motifKKTable(b){
-  const real=rowsOf(b.code).filter(hasContent), total=real.length, kk=real.filter(r=>r.kerkun).length, non=total-kk, pct=x=>total?Math.round(x/total*100):0;
+  const real=rowsOf(b.code).filter(counted), total=real.length, kk=real.filter(r=>r.kerkun).length, non=total-kk, pct=x=>total?Math.round(x/total*100):0;
   const rows=motifCounts(real).map(([m,v])=>[m,v.kk,v.n-v.kk,v.n]);
   const sum=rows.reduce((a,r)=>[a[0]+r[1],a[1]+r[2],a[2]+r[3]],[0,0,0]);
   if(!total)return `<article class="card lift"><div class="head"><div><h2>Rekap motif</h2><p class="sub">Berapa kali tiap motif dikontenkan, dipisah keranjang kuning</p></div></div><p class="sub">Belum ada konten di bulan ini.</p></article>`;
@@ -1875,7 +1932,7 @@ function motifKKTable(b){
 /* rekap Instagram: motif per brand, pilar, konten per brand, format */
 function countBy(rows,f){const m={};rows.forEach(r=>{const k=r[f];if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function cbars(list,colorFn){const mx=Math.max(1,...list.map(x=>x[1]));return list.map(([n,v])=>`<div class="hb" style="--c:${colorFn(n)}"><span class="n" title="${esc(n)}">${esc(n)}</span><div class="track"><span style="width:${Math.round(v/mx*100)}%"></span></div><b class="num">${v}</b></div>`).join("")||`<p class="sub">Belum ada data.</p>`}
-function igRecaps(rows){
+function igRecaps(rows){rows=rows.filter(counted);
   const brands=S.brands.filter(x=>rows.some(r=>r.brand===x.name));
   const motifPerBrand=brands.map(x=>{const cnt={};rows.filter(r=>r.brand===x.name).forEach(r=>(r.motifs||[]).forEach(m=>{if(m)cnt[m]=(cnt[m]||0)+1}));const ms=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);return `<div class="mpb"><span class="chip" style="--c:${x.color}"><i></i>${esc(x.name)}</span>${ms.map(([m,n])=>`<div class="mrow2"><span>${esc(m)}</span><b class="num">${n}</b></div>`).join("")}</div>`}).join("")||`<p class="sub">Belum ada data.</p>`;
   return `<article class="card lift"><div class="head"><div><h2>Rekap motif tiap brand</h2><p class="sub">Motif yang dipakai di Instagram, per brand</p></div></div><div class="mpbgrid">${motifPerBrand}</div></article>
@@ -1916,7 +1973,7 @@ function mlTable(b,kind){if(b.ig)return mlGroups(b,kind);const top=kind==="top",
   return `<article class="card mltab" style="--c:${b.color}"><div class="head"><div><h2>${top?"Daftar 10 Motif Teratas":ML_T[kind]}</h2><p class="sub">${esc(b.name)} · ${stk?"satu daftar untuk semua bulan":esc(ymLabel(S.ym))} · diisi manual${top?", urutan 1 = teratas":""}</p></div></div>
     <div class="mlwrap"><table class="mini mlt"><thead><tr><th class="n">No</th><th>Nama motif</th>${PIDK.map(k=>`<th>PID ${k.toUpperCase()}</th>`).join("")}<th></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>
     ${top||S.ro?"":`<button class="btn sm press" data-tadd="${kind}" style="margin-top:10px">+ Tambah motif baru</button>`}</article>`}
-function mlSection(b){return `<section class="mlists">${mlTable(b,"nw")}${mlTable(b,"top")}</section><section class="mlists">${mlTable(b,"slow")}${mlTable(b,"dead")}</section>`}
+function mlSection(b){return `<section class="mlists" id="qn-lists">${mlTable(b,"nw")}${mlTable(b,"top")}</section><section class="mlists" id="qn-stock">${mlTable(b,"slow")}${mlTable(b,"dead")}</section>`}
 function mlMoved(){toast("Baris ini baru diubah atau dihapus orang lain. Periksa lagi daftarnya");render()}
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.tl===undefined)return;const b=curB();if(!b)return;if(!canWrite()){render();return}
   const kind=el.dataset.tl,f=el.dataset.tf,stk=STOCKK.includes(kind),tr=el.closest("tr"),i=mlIndex(mlList(b,kind),+el.dataset.ti,tr.dataset.sig);if(i<0){mlMoved();return}
@@ -1932,11 +1989,11 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-tadd]"),d=
   const k=d.dataset.tdel,stk=STOCKK.includes(k),l=mlList(b,k).slice(),sig=d.closest("tr").dataset.sig,i=mlIndex(l,+d.dataset.ti,sig);if(i<0){mlMoved();return}if(i>=l.length)return;
   if(stk&&!stockReady())return;if(!stk)pushUndo(true);if(k==="top"&&!b.ig)l[i]={};else l.splice(i,1);if(!mlPut(b,k,l))return;render();if(b.ig&&!stk)toast("Baris motif dihapus","Urungkan",undo)});
 /* ---- content count per PIC for the open month (TERMINATED excluded, empty PIC shown as "Belum ada PIC") ---- */
-function picCount(rows){const m=new Map();(rows||[]).forEach(r=>{if(!hasContent(r)||String(r.st||"").trim().toUpperCase()==="TERMINATED")return;const k=String(r.pic||"").trim().replace(/\s+/g," ").toUpperCase();m.set(k,(m.get(k)||0)+1)});return m}
+function picCount(rows){const m=new Map();(rows||[]).forEach(r=>{if(!counted(r)||String(r.st||"").trim().toUpperCase()==="TERMINATED")return;const k=String(r.pic||"").trim().replace(/\s+/g," ").toUpperCase();m.set(k,(m.get(k)||0)+1)});return m}
 function picSorted(m){return [...m.entries()].sort((a,c)=>(a[0]?0:1)-(c[0]?0:1)||c[1]-a[1]||a[0].localeCompare(c[0]))}
 function picName(k){return k?esc(k):`<span class="sub">Belum ada PIC</span>`}
 function picCard(b){const m=picCount(rowsOf(b.code)),L=picSorted(m),tot=L.reduce((s,x)=>s+x[1],0);
-  return `<article class="card picsum"><div class="head"><div><h2>Jumlah konten per PIC</h2><p class="sub">${esc(b.ig?"Instagram":b.name)} · ${esc(ymLabel(S.ym))} · tanpa status TERMINATED</p></div></div>
+  return `<article class="card picsum" id="qn-pic"><div class="head"><div><h2>Jumlah konten per PIC</h2><p class="sub">${esc(b.ig?"Instagram":b.name)} · ${esc(ymLabel(S.ym))} · tanpa status TERMINATED</p></div></div>
   ${L.length?`<table class="btbl pictbl"><thead><tr><th>PIC</th><th class="num">Jumlah konten</th></tr></thead><tbody>${L.map(([k,n])=>`<tr><td>${picName(k)}</td><td class="num">${n}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="num">${tot}</td></tr></tfoot></table>`:`<p class="sub" style="margin:0">Belum ada konten bulan ini.</p>`}</article>`}
 function picPanel(){const per=all().map(b=>[b,picSorted(picCount(rowsOf(b.code)))]).filter(x=>x[1].length),g=new Map();per.forEach(([,L])=>L.forEach(([k,n])=>g.set(k,(g.get(k)||0)+n)));const G=picSorted(g),tot=G.reduce((s,x)=>s+x[1],0);
   const body=per.map(([b,L])=>L.map(([k,n],i)=>`<tr${i?"":` class="pgrp"`}>${i?"":`<td rowspan="${L.length}" data-go="${b.code}" style="cursor:pointer"><div class="bnm">${av(b)}<div><b>${esc(b.ig?"Instagram":b.name)}</b><small>${L.reduce((s,x)=>s+x[1],0)} konten</small></div></div></td>`}<td>${picName(k)}</td><td class="num">${n}</td></tr>`).join("")).join("");
@@ -1944,18 +2001,30 @@ function picPanel(){const per=all().map(b=>[b,picSorted(picCount(rowsOf(b.code))
   ${per.length?`<div style="overflow-x:auto"><table class="btbl pictbl"><thead><tr><th>Brand</th><th>PIC</th><th class="num">Jumlah</th></tr></thead><tbody>${body}</tbody></table></div>
   <h3 class="pich">Total per PIC · semua brand</h3><table class="btbl pictbl"><tbody>${G.map(([k,n])=>`<tr><td>${picName(k)}</td><td class="num">${n}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="num">${tot}</td></tr></tfoot></table>`:`<p class="sub" style="margin:0">Belum ada konten bulan ini.</p>`}</article>`}
 function emptyRecap(){return `<section class="card" style="border-left:5px solid var(--line)"><h2>Rekap ${esc(ymLabel(S.ym))}</h2><p class="sub">Rekap motif, pilar, campaign dan grafik harian muncul setelah konten bulan ini diisi.</p></section>`}
+/* quick menu: always on top of a brand page, jumps straight to a part of it */
+function quickNav(b){const pd=stats(b)[2],B=(k,t)=>`<button type="button" class="btn sm press" data-qn="${k}">${t}</button>`;
+  return `<nav class="qnav" aria-label="Menu cepat"><button type="button" class="btn sm acc press" data-qn="today" title="Buka tabel tepat di tanggal hari ini">📍 Hari Ini</button>${B("top","Ringkasan")}${B("table","Tabel")}${B("recap","Rekap motif")}${B("lists","Daftar motif")}${B("stock","Slow & dead stock")}${B("pic","Konten per PIC")}${B("pend","Pending"+(pd?` (${pd})`:""))}${S.ro?"":B("lib","Daftar PID")}</nav>`}
+/* page position with the table right under the quick menu and the toolbar */
+function sheetToTop(w,smooth){const H=q=>{const x=document.querySelector(q);return x?x.getBoundingClientRect().height:0};window.scrollTo({top:Math.max(0,window.scrollY+w.getBoundingClientRect().top-H("#main .qnav")-H("#main .gbar")-14),behavior:smooth&&!calm()?"smooth":"auto"})}
+document.addEventListener("click",e=>{const q=e.target.closest("[data-qn]");if(!q)return;const k=q.dataset.qn,b=curB();if(!b)return;
+  if(k==="today"){const t=todayYm();if(S.ym!==t){if(persistT){clearTimeout(persistT);persistT=null;persistMonth(S.ym)}S.ym=t;S.cs=null;subMonth(t)}S.scrolledFor="";S.land=true;render();
+    if(!S.land&&!document.getElementById("todayCell"))toast("Tanggal hari ini tersembunyi oleh filter","Hapus filter",()=>{setFilters(b.code,{});S.scrolledFor="";S.land=true;render()});return}
+  if(k==="lib"){if(!b.ig)S.motifBrand=b.code;go("pengaturan");setTimeout(()=>document.getElementById("motifLib")?.scrollIntoView({behavior:"smooth"}),150);return}
+  if(k==="top"){window.scrollTo({top:0,behavior:calm()?"auto":"smooth"});return}
+  if(k==="table"){const w=document.querySelector(".sheet-wrap[data-code]");if(w)sheetToTop(w,true);return}
+  const s=document.getElementById("qn-"+k);if(s)s.scrollIntoView({block:"start",behavior:calm()?"auto":"smooth"})});
 function brandPage(b){
   const rows=rowsOf(b.code);
   const table=sheetTable(b,rows,{});
   const [L,V]=pillarsOf(b); const [t,dn,pd]=stats(b,rows);
-  const campCount=S.campaigns.map(c=>[c.name,rows.filter(r=>campOf(r)===c).length,c.color]);
-  return `${brandDash(b)}
+  const campCount=S.campaigns.map(c=>[c.name,rows.filter(r=>campOf(r)===c&&counted(r)).length,c.color]);
+  return `${quickNav(b)}${brandDash(b)}
   ${table}
   <p class="note">Setiap bulan otomatis berisi semua tanggal dengan nama hari yang benar. Setiap tanggal punya 1 baris. Butuh lebih? Klik kanan → Sisipkan baris. Klik kanan pada sel untuk potong, salin, tempel, sisipkan baris/kolom, dan lainnya.</p>
   ${picCard(b)}
   ${undatedCard(b)}${pendingCard(b.code)}
   ${mlSection(b)}
-  <section class="recap">
+  <section class="recap" id="qn-recap">
     ${motifKKTable(b)}
     <article class="card lift"><div class="head"><div><h2>Rekap pilar</h2><p class="sub">${t} konten bulan ini</p></div></div>${hbars(L.map((l,i)=>[l,V[i]]).filter(x=>x[1]).sort((a,c)=>c[1]-a[1]),b.color)}</article>
     <article class="card lift"><div class="head"><div><h2>Rekap campaign</h2><p class="sub">Konten per campaign</p></div></div>${campCount.map(([n,v,c])=>`<div class="hb" style="--c:${c}"><span class="n"><span class="chip" style="--c:${c}"><i></i>${esc(n)}</span></span><div class="track"><span style="width:${v?Math.min(100,v*25):0}%"></span></div><b class="num">${v}</b></div>`).join("")}</article>
@@ -1966,19 +2035,24 @@ function igPage(b){
   const rows=rowsOf(b.code);
   const table=sheetTable(b,rows,{});
   const [L,V]=pillarsOf(b); const [t,dn,pd]=stats(b,rows);
-  const perBrand=S.brands.map(x=>[x.name,rows.filter(r=>r.brand===x.name).length]).filter(x=>x[1]);
-  return `${brandDash(b)}
+  return `${quickNav(b)}${brandDash(b)}
   ${table}
   <p class="note">Kolom awal sama dengan tab INSTAGRAM di Google Sheets. Setiap bulan otomatis berisi semua tanggal. Klik kanan pada sel untuk potong, salin, tempel, sisipkan baris/kolom, dan lainnya.</p>
   ${picCard(b)}
   ${undatedCard(b)}${pendingCard(b.code)}
   ${mlSection(b)}
-  <section class="recap">
+  <section class="recap" id="qn-recap">
     ${igRecaps(rows)}
   </section>`;
 }
 function pal(id,cur,sw){return `<div class="pal">${sw.map(c=>`<button data-color="${id}" data-c="${c}" style="--sw:${c}" aria-label="Warna ${c}" aria-pressed="${cur.toLowerCase()===c.toLowerCase()}"></button>`).join("")}<input type="color" value="${cur}" data-colorpick="${id}" aria-label="Warna kustom"></div>`}
-function chips(key){const list=getList(key);return `<div class="chips">${list.map((x,i)=>{const c=optColor(key,x);return `<span class="${c?"hasc":""}" style="${c?`--oc:${c}`:""}"><input type="color" class="optc" data-optc="${esc(key)}" data-opt="${esc(x)}" value="${c||"#cccccc"}" title="${c?"Ganti warna":"Beri warna"}" aria-label="Warna ${esc(x)}">${esc(x)}${c?`<button data-optclear="${esc(key)}" data-opt="${esc(x)}" title="Hapus warna" aria-label="Hapus warna ${esc(x)}">○</button>`:""}<button data-rm="${esc(key)}" data-i="${i}" aria-label="Hapus ${esc(x)}">✕</button></span>`}).join("")||`<span style="background:transparent;color:var(--muted);padding-left:0">Belum ada</span>`}</div><div class="addrow"><input data-addin="${esc(key)}" placeholder="Tambah pilihan" aria-label="Tambah ${esc(labelOf(key))}"><button class="btn sm press" data-add="${esc(key)}">Tambah</button></div>`}
+/* Pengaturan, status cards: what each status counts as (owner only) */
+function stAsBox(key){if(!/^st:/.test(key))return "";const l=getList(key);if(!l.length)return "";const ro=!S.isOwner||S.ro;
+  return `<div class="stas"><b style="font-size:12.5px">Dihitung sebagai</b>${l.map(s=>`<label><span>${esc(s)}</span><select data-stas="${esc(stKey(s))}" ${ro?"disabled":""} aria-label="Status ${esc(s)} dihitung sebagai">${ST_AS.map(([v,t])=>`<option value="${v}" ${statusAs(s)===v?"selected":""}>${t}</option>`).join("")}</select></label>`).join("")}
+    <small class="note">Berjalan: jadi pending bila tanggalnya sudah lewat. Pending: selalu masuk daftar pending. Tidak dihitung: tidak masuk total, progress, pending dan rekap.${ro?" Hanya pemilik yang bisa mengubah.":""}</small></div>`}
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||t.dataset.stas===undefined)return;if(!S.isOwner||S.ro){render();return}
+  const k=t.dataset.stas,o=Object.assign({},S.stAs);if(t.value===stBase(k))delete o[k];else o[k]=t.value;S.stAs=o;render();toast(`Status ${k} dihitung sebagai ${t.selectedOptions[0].textContent}`)});
+function chips(key){const list=getList(key);return `<div class="chips">${list.map((x,i)=>{const c=optColor(key,x);return `<span class="${c?"hasc":""}" style="${c?`--oc:${c}`:""}"><input type="color" class="optc" data-optc="${esc(key)}" data-opt="${esc(x)}" value="${c||"#cccccc"}" title="${c?"Ganti warna":"Beri warna"}" aria-label="Warna ${esc(x)}">${esc(x)}${c?`<button data-optclear="${esc(key)}" data-opt="${esc(x)}" title="Hapus warna" aria-label="Hapus warna ${esc(x)}">○</button>`:""}<button data-rm="${esc(key)}" data-i="${i}" aria-label="Hapus ${esc(x)}">✕</button></span>`}).join("")||`<span style="background:transparent;color:var(--muted);padding-left:0">Belum ada</span>`}</div><div class="addrow"><input data-addin="${esc(key)}" placeholder="Tambah pilihan" aria-label="Tambah ${esc(labelOf(key))}"><button class="btn sm press" data-add="${esc(key)}">Tambah</button></div>${stAsBox(key)}`}
 function accessCard(){if(window.CP_CONFIG)return accessCardGs();return `<article class="card access"><div class="head" style="margin:0"><div><h2>Akses tim</h2><p class="sub">Anda: ${S.isOwner?"Pemilik":"Editor"} · bisa mengubah semua isi dashboard</p></div></div>
   <div class="roles"><div><b>Editor</b><span>Email yang Anda daftarkan. Bisa mengisi, mengubah, menghapus konten, dan membuka Pengaturan.</span></div><div><b>Viewer</b><span>Semua tim internal lainnya. Hanya bisa melihat, menyalin dan memfilter. Pengaturan disembunyikan.</span></div></div>
   <ol class="steps"><li>Klik <b>Share</b> di bagian atas halaman dashboard ini.</li><li>Atur akses umum ke organisasi Indo Group sebagai <b>Viewer</b>, agar seluruh tim internal bisa membaca.</li><li>Ketik email orang yang boleh mengubah, pilih <b>Editor</b>, lalu undang.</li><li>Untuk mencabut, ubah orang itu ke Viewer atau hapus emailnya di menu Share.</li></ol>
@@ -2127,11 +2201,29 @@ function setOldZoom(z){z=Math.round(Math.min(2.5,Math.max(.3,z))*100)/100;S.oz=z
 document.addEventListener("click",e=>{const b=e.target.closest("[data-oz]");if(!b)return;const v=b.dataset.oz;setOldZoom(v==="1"?1:S.oz+(+v))});
 function oldSheetInfo(url){const m=/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/.exec(String(url||""));if(!m)return null;const g=/[#&?]gid=(\d+)/.exec(url);
   return {view:`https://docs.google.com/spreadsheets/d/${m[1]}/htmlview?rm=minimal${g?"&gid="+g[1]:""}`,open:`https://docs.google.com/spreadsheets/d/${m[1]}/edit${g?"#gid="+g[1]:""}`}}
-function oldPage(){const url=S.oldSheets[S.ym]||"",inf=oldSheetInfo(url),own=S.isOwner&&!S.ro;
-  return `<section class="hello"><div><h1>Sheet lama · ${esc(ymLabel(S.ym))}</h1><p>Spreadsheet content plan lama bulan ini, tampil persis seperti aslinya (hanya lihat). Ganti bulan dengan tombol ‹ ›.</p></div>
-    <div class="hello-act"><div class="mnav"><button data-month="-1" aria-label="Bulan sebelumnya">‹</button><button data-month="1" aria-label="Bulan berikutnya">›</button></div>${inf?`<a class="btn" href="${esc(inf.open)}" target="_blank" rel="noopener">Buka di Google Sheets ↗</a>`:""}</div></section>
-  ${own?`<section class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="field" style="flex:1;min-width:240px;margin:0">Link spreadsheet lama untuk ${esc(ymLabel(S.ym))}<input class="cin" id="oldIn" value="${esc(url)}" placeholder="https://docs.google.com/spreadsheets/d/…" style="border:1px solid var(--line)"></label><button class="btn acc press" data-oldsave>Simpan link</button>${url?`<button class="btn" data-olddel>Hapus link</button>`:""}</section>`:""}
-  ${inf?`<section class="card oldwrap"><div class="ozbar"><span class="sub">Zoom sheet</span><button class="btn sm" data-oz="-0.1" aria-label="Perkecil sheet">−</button><b data-ozv>${Math.round(S.oz*100)}%</b><button class="btn sm" data-oz="0.1" aria-label="Perbesar sheet">+</button><button class="btn sm" data-oz="1">100%</button><span class="sub ozhint">Ctrl+scroll di luar sheet atau Ctrl + / − juga bisa</span></div>
+/* backup spreadsheet bulanan dari dashboard (dibuat server tiap malam, atau tombol Pemilik): config/backups.months[ym] = {url,at,by,final,tabs} */
+const sbRec=ym=>{const m=OD.backups&&OD.backups.doc&&OD.backups.doc.months;const r=m&&m[ym];return r&&oldSheetInfo(r.url)?r:null};
+S.oldSrc=S.oldSrc||{};
+function sbWhen(iso){const d=new Date(iso);return isNaN(d)?"":d.toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).replace(/\./g,":")+" WIB"}
+async function sbBackupNow(){const ym=S.ym;if(!(S.isOwner&&!S.ro)||S.sbBusy)return;
+  if(!DB.mcp){toast("Backup hanya bisa dari dashboard yang tersambung ke server.");return}
+  S.sbBusy=ym;render();toast("Membuat backup "+ymLabel(ym)+"… bisa 1–3 menit, halaman tetap bisa dipakai.");
+  try{const r=await DB.mcp.callTool(GS,"backup_month",{ym},{cache:false}),p=r&&r.payload||{};
+    if(p.empty)toast("Belum ada konten di "+ymLabel(ym)+", jadi belum ada yang di-backup.");
+    else{if(OD.backups&&p.url){OD.backups.doc=Object.assign({},OD.backups.doc);OD.backups.doc.months=Object.assign({},OD.backups.doc.months,{[ym]:p})}S.oldSrc[ym]="backup";toast("Backup "+ymLabel(ym)+" selesai: "+(p.tabs||0)+" tab.")}}
+  catch(e){toast("Backup gagal: "+String(e&&e.message||"coba lagi sebentar").slice(0,200))}
+  finally{S.sbBusy=null;if(S.view==="lama"||S.view==="pengaturan")render()}}
+document.addEventListener("click",e=>{if(e.target.closest("[data-sbnow]"))sbBackupNow();const s=e.target.closest("[data-oldsrc]");if(s){S.oldSrc[S.ym]=s.dataset.oldsrc;render()}});
+function oldPage(){const bk=sbRec(S.ym),man=S.oldSheets[S.ym]||"",src=bk&&(!oldSheetInfo(man)||S.oldSrc[S.ym]==="backup")?"backup":"manual";
+  const url=src==="backup"?bk.url:man,inf=oldSheetInfo(url),own=S.isOwner&&!S.ro,busy=S.sbBusy===S.ym;
+  const both=bk&&oldSheetInfo(man)?`<div class="seg" role="group" aria-label="Sumber sheet" style="display:flex;gap:6px"><button class="btn sm${src==="manual"?" acc":""}" data-oldsrc="manual" aria-pressed="${src==="manual"}">Sheet lama</button><button class="btn sm${src==="backup"?" acc":""}" data-oldsrc="backup" aria-pressed="${src==="backup"}">Backup dashboard</button></div>`:"";
+  const bkInfo=`<section class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><b>Backup spreadsheet dari dashboard</b><p class="sub" style="margin:2px 0 0">${bk?`Terakhir ${esc(sbWhen(bk.at))} · ${bk.tabs||0} tab${bk.final?" · final (bulan sudah selesai)":" · diperbarui otomatis tiap malam"}`:"Belum ada. Dibuat otomatis tiap malam (±01.00 WIB) untuk bulan berjalan; bulan lalu dibackup final setelah bulan berganti."}</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${bk?`<a class="btn sm" href="${esc(bk.url)}" target="_blank" rel="noopener">Buka backup ↗</a>`:""}${own?`<button class="btn sm acc press" data-sbnow ${busy?"disabled":""}>${busy?"Membuat backup…":"Backup "+esc(ymLabel(S.ym))+" sekarang"}</button>`:""}</div></section>`;
+  return `<section class="hello"><div><h1>Sheet lama · ${esc(ymLabel(S.ym))}</h1><p>Spreadsheet content plan bulan ini, tampil persis seperti aslinya (hanya lihat). Ganti bulan dengan tombol ‹ ›.</p></div>
+    <div class="hello-act">${both}<div class="mnav"><button data-month="-1" aria-label="Bulan sebelumnya">‹</button><button data-month="1" aria-label="Bulan berikutnya">›</button></div>${inf?`<a class="btn" href="${esc(inf.open)}" target="_blank" rel="noopener">Buka di Google Sheets ↗</a>`:""}</div></section>
+  ${bkInfo}
+  ${own?`<section class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="field" style="flex:1;min-width:240px;margin:0">Link spreadsheet lama untuk ${esc(ymLabel(S.ym))}<input class="cin" id="oldIn" value="${esc(man)}" placeholder="https://docs.google.com/spreadsheets/d/…" style="border:1px solid var(--line)"></label><button class="btn acc press" data-oldsave>Simpan link</button>${man?`<button class="btn" data-olddel>Hapus link</button>`:""}</section>`:""}
+  ${inf?`<section class="card oldwrap">${src==="backup"?`<p class="sub" style="margin:0 0 8px">Menampilkan backup dari dashboard (${esc(sbWhen(bk.at))}).</p>`:""}<div class="ozbar"><span class="sub">Zoom sheet</span><button class="btn sm" data-oz="-0.1" aria-label="Perkecil sheet">−</button><b data-ozv>${Math.round(S.oz*100)}%</b><button class="btn sm" data-oz="0.1" aria-label="Perbesar sheet">+</button><button class="btn sm" data-oz="1">100%</button><span class="sub ozhint">Ctrl+scroll di luar sheet atau Ctrl + / − juga bisa</span></div>
     <div class="oldbox" style="--oz:${S.oz}"><iframe class="oldframe" src="${esc(inf.view)}" title="Spreadsheet lama ${esc(ymLabel(S.ym))}" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
     <p class="note" style="margin:8px 0 0">Tidak tampil? Pastikan kamu sudah login Google di browser ini dan punya akses ke spreadsheet itu, lalu pakai tombol "Buka di Google Sheets".</p></section>`
    :`<section class="card empty"><b>Belum ada sheet lama untuk ${esc(ymLabel(S.ym))}</b><p>${own?"Tempel link spreadsheet lama di atas lalu klik Simpan link.":"Pemilik dashboard belum menautkan spreadsheet lama untuk bulan ini."}</p></section>`}`}
@@ -2154,15 +2246,15 @@ function render(){
   if(S.ro)m.querySelectorAll(".sheet input.cin,.sheet textarea.cin").forEach(x=>x.readOnly=true);
   S.lastView=S.view;logView();
   if(keep&&keep[2]){const w=m.querySelector(".sheet-wrap");if(w){w.scrollTop=keep[0];w.scrollLeft=keep[1]}}
-  scrollToToday(); syncFmtBar();
-  if(S.jump){const tr=document.querySelector(`.sheet tr[data-id="${S.jump}"]`);if(tr){const w=tr.closest(".sheet-wrap"),th=w.querySelector("thead");w.scrollTop=Math.max(0,(tr.offsetTop-(th?th.offsetHeight:0))*tabZ(w)-6);tr.classList.add("flash");setTimeout(()=>tr.classList.remove("flash"),2200);w.scrollIntoView({block:"start"})}S.jump=null}
+  syncFmtBar();
+  const hop=S.jump;if(S.jump){const tr=document.querySelector(`.sheet tr[data-id="${S.jump}"]`);if(tr){const w=tr.closest(".sheet-wrap"),th=w.querySelector("thead");w.scrollTop=Math.max(0,(tr.offsetTop-(th?th.offsetHeight:0))*tabZ(w)-6);tr.classList.add("flash");setTimeout(()=>tr.classList.remove("flash"),2200);S.scrolledFor=S.view+"|"+S.ym;S.land=false;setTimeout(()=>{const r=document.querySelector(`.sheet tr[data-id="${hop}"]`);if(r){const x=r.closest(".sheet-wrap");x.scrollTop=rowTop(x,r);sheetToTop(x)}},0)}S.jump=null}
   maybeSaveSettings();
   paintSel(); if(S.refocus){const rf=S.refocus;S.refocus=null;focusCell(rf.rk,rf.ck,true)}else if(hadF&&S.cs&&rect()){if(rect().n>1){const w=m.querySelector(".sheet-wrap");w&&w.focus({preventScroll:true})}else{const fr=S.fresh;focusCell(S.cs.f.rk,S.cs.f.ck,fr)}}
-  fitTables(); applyFreeze(); autoSize(); syncBell(); syncHbar(); renderOnline(); watchHead(); syncTz(); syncRt(); requestAnimationFrame(syncRt); if(S.loaded[S.ym])setTimeout(maybeGreet,400);
+  fitTables(); applyFreeze(); autoSize(); if(!hop)scrollToToday(); syncBell(); syncHbar(); renderOnline(); watchHead(); syncTz(); syncRt(); requestAnimationFrame(syncRt); if(S.loaded[S.ym])setTimeout(maybeGreet,400);
   const rl=document.getElementById("roLogin");if(rl&&window.CP_AUTH&&window.CP_AUTH.mountButton&&!window.CP_AUTH.mountButton(rl))rl.innerHTML="<button class='btn dark' data-cplogin>Masuk dengan Google</button>"; if(document.querySelector(".findp")){if(curB())runFind(false);else closeFind()}
   m.querySelectorAll(".press[tabindex]").forEach(c=>c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.classList.add("pressed");setTimeout(()=>{c.classList.remove("pressed");go(c.dataset.go)},140)}}));
 }
-function go(v){const sc=document.getElementById("selCount");if(sc)sc.hidden=true;if(v==="pengaturan"&&S.ro)v="beranda";const moved=S.view!==v;S.view=v;S.cs=null;closeMenus();const h=v==="beranda"?"beranda":v==="pengaturan"?"pengaturan":v==="lama"?"lama":v==="catatan"?"catatan":"b-"+v;if(location.hash.slice(1)!==h)history.replaceState(null,"","#"+h);render();if(!S.jump)window.scrollTo({top:0,behavior:"smooth"});
+function go(v){const sc=document.getElementById("selCount");if(sc)sc.hidden=true;if(v==="pengaturan"&&S.ro)v="beranda";const moved=S.view!==v;S.view=v;S.cs=null;closeMenus();const h=v==="beranda"?"beranda":v==="pengaturan"?"pengaturan":v==="lama"?"lama":v==="catatan"?"catatan":"b-"+v;if(location.hash.slice(1)!==h)history.replaceState(null,"","#"+h);const hop=!!S.jump,tab=!!byCode(v);if(tab&&!hop){S.scrolledFor="";S.land=true}render();if(!hop&&!tab)window.scrollTo({top:0,behavior:"smooth"});
   const mn=document.getElementById("main");if(moved&&!calm()&&mn.animate)mn.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:280,easing:"cubic-bezier(.2,.8,.3,1)"})}
 
 /* ---- events ---- */
@@ -2443,6 +2535,48 @@ function pasteText(clip){if(!canWrite())return;const R=rect(),b=curB(),rs=curRow
       setCellText(r,col,clip.t,b);if(["text","long"].includes(col.type))setRt(r,col.key,clip.runs);else setRt(r,col.key,null);n++})});
   touch();render();toast(`Teks ditempel ke ${n} sel`,"Urungkan",undo)}
 function enterEdit(c,txt){if(!c)return;if(txt===undefined&&richOk(c)&&openRich(c))return;if(txt!==undefined)c.value=txt;else if(c.dataset.raw!==undefined&&c.value===c.dataset.disp)c.value=c.dataset.raw;c.focus({preventScroll:true});const n=c.value.length;try{c.setSelectionRange(n,n)}catch(_){}S.fresh=false;if(txt!==undefined)c.dispatchEvent(new Event("input",{bubbles:true}));syncFx()}
+/* ---- move rows like Google Sheets: hold the grip ⠿ (or the number of a selected row) and drag up or down; a blue line shows the new place.
+   Dropping on another date moves the content to that date. ---- */
+S.rmove=null;
+const rowSel=id=>{const R=rect();return !!(R&&R.rows.includes(id)&&R.cols.length===selCols().length)};
+function rmEnd(){const M=S.rmove;if(!M)return null;S.rmove=null;cancelAnimationFrame(M.raf);["line","tip"].forEach(k=>M[k]&&M[k].remove());document.body.classList.remove("rowmoving");document.querySelectorAll(".sheet tr.rmv").forEach(x=>x.classList.remove("rmv"));return M}
+function rmPlace(){const M=S.rmove,w=document.querySelector(".sheet-wrap[data-code]");if(!M||!M.on||!w)return;const r=w.getBoundingClientRect(),hb=w.querySelector("thead").getBoundingClientRect().bottom,bot=Math.min(r.bottom,innerHeight-(isPh()?86:0));
+  M.dy=M.y<hb+34?-1:M.y>bot-34?1:0;const y=Math.min(bot-18,Math.max(hb+3,M.y)),el=document.elementFromPoint(r.left+10,y),tr=el&&el.closest(".sheet tbody tr");
+  if(tr){const q=tr.getBoundingClientRect(),up=y<q.top+q.height/2,id=tr.dataset.id;
+    if(id&&M.ids.has(id))M.t=null;
+    else{const d=id?(rowById(id)||{}).d:+(tr.dataset.date||tr.dataset.sund);M.t=d?{d,id:id||"",before:up,y:up?q.top:q.bottom}:null}}
+  const t=M.t;M.line.hidden=!t;if(t){M.line.style.left=r.left+"px";M.line.style.width=Math.min(r.width,innerWidth-r.left)+"px";M.line.style.top=Math.min(bot,Math.max(hb,t.y))+"px"}
+  M.tip.textContent=`${M.rows.length} baris`+(t?` → tanggal ${t.d}, ${HARI[dow(t.d)]}`:"");M.tip.style.left=Math.min(innerWidth-M.tip.offsetWidth-8,M.x+16)+"px";M.tip.style.top=Math.max(4,M.y-34)+"px"}
+function rmLoop(){const M=S.rmove;if(!M)return;if(M.dy){const w=document.querySelector(".sheet-wrap[data-code]"),y=w&&w.scrollTop;if(w){w.scrollTop+=M.dy*9;if(w.scrollTop!==y)rmPlace()}}M.raf=requestAnimationFrame(rmLoop)}
+document.addEventListener("pointerdown",e=>{const rn=e.target.closest&&e.target.closest(".sheet tbody td.rn");if(!rn||S.ro||e.button!==0||S.rmove||e.target.closest(".rrz"))return;
+  const id=rn.closest("tr").dataset.id,grip=!!e.target.closest(".rgrip"),cs=selCols();if(!id||!cs.length||!rowById(id))return;
+  if(!grip&&(e.pointerType!=="mouse"||e.shiftKey||!rowSel(id)))return;
+  e.preventDefault();closeMenus();const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();
+  if(!rowSel(id))setSel({rk:id,ck:cs[0].key},{rk:id,ck:cs[cs.length-1].key});
+  const rows=rangeRows();if(!rows.length)return;try{document.body.setPointerCapture(e.pointerId)}catch(_){}
+  S.rmove={id,rows,ids:new Set(rows.map(r=>r.id)),pid:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,dy:0,t:null,on:false,raf:0}},true);
+document.addEventListener("pointermove",e=>{const M=S.rmove;if(!M||e.pointerId!==M.pid)return;M.x=e.clientX;M.y=e.clientY;
+  if(!M.on){if(Math.hypot(M.x-M.x0,M.y-M.y0)<5)return;M.on=true;document.body.classList.add("rowmoving");M.rows.forEach(r=>{const tr=trOf(r.id);if(tr)tr.classList.add("rmv")});
+    M.line=document.createElement("div");M.line.className="rmline";M.tip=document.createElement("div");M.tip.className="rmtip";document.body.append(M.line,M.tip);rmLoop()}
+  rmPlace()});
+document.addEventListener("pointerup",e=>{if(!S.rmove||e.pointerId!==S.rmove.pid)return;const M=rmEnd(),cs=selCols();
+  if(!M.on){if(cs.length)setSel({rk:M.id,ck:cs[0].key},{rk:M.id,ck:cs[cs.length-1].key})}else if(M.t)dropRows(M.rows.map(r=>r.id),M.t);
+  const w=document.querySelector(".sheet-wrap");if(w)w.focus({preventScroll:true});if(S.needRender&&!sheetBusy()){S.needRender=false;render()}});
+document.addEventListener("pointercancel",e=>{if(S.rmove&&e.pointerId===S.rmove.pid)rmEnd()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.rmove){e.preventDefault();e.stopPropagation();rmEnd()}},true);
+document.addEventListener("contextmenu",e=>{if(S.rmove){e.preventDefault();e.stopPropagation()}},true);
+function dropRows(ids,t){if(!canWrite())return;const rs=curRows(),b=curB();if(!rs||!b)return;const set=new Set(ids),rows=ids.map(rowById).filter(Boolean);if(!rows.length||(t.id&&set.has(t.id)))return;
+  const rest=rs.filter(r=>!set.has(r.id));let at=t.id?rest.findIndex(r=>r.id===t.id):rest.findIndex(r=>r.d>t.d);if(t.id&&at<0)return;if(at<0)at=rest.length;else if(t.id&&!t.before)at++;
+  /* cells merged over several rows stay whole: neither pull one of their rows out nor drop something in between */
+  const cols=colsOf(b).filter(c=>!c.hidden),nb=[rest.slice(0,at).reverse().find(r=>r.d===t.d),rest.slice(at).find(r=>r.d===t.d)];
+  for(const d of new Set([...rows.map(r=>r.d),t.d])){const real=rs.filter(r=>r.d===d),{spans}=mergesOf(real,cols);
+    for(const [k,sz] of Object.entries(spans)){if(sz[0]<2)continue;const i=real.findIndex(r=>r.id===k.slice(0,k.indexOf("|"))),mem=real.slice(i,i+sz[0]),n=mem.filter(r=>set.has(r.id)).length;
+      if((n&&n<mem.length)||(!n&&nb[0]&&nb[1]&&mem.includes(nb[0])&&mem.includes(nb[1]))){toast("Ada sel gabungan di baris itu. Blok semua barisnya, atau pisahkan selnya dulu");return}}}
+  const next=[...rest.slice(0,at),...rows,...rest.slice(at)],ord=l=>l.filter(r=>r.d===t.d).map(r=>r.id).join();
+  if(rows.every(r=>r.d===t.d)&&ord(next)===ord(rs))return;
+  const from=new Set(rows.map(r=>r.d));pushUndo(true);rows.forEach(r=>r.d=t.d);rs.splice(0,rs.length,...next);
+  const cs=selCols();if(cs.length)S.cs={code:b.code,a:{rk:rows[0].id,ck:cs[0].key},f:{rk:rows[rows.length-1].id,ck:cs[cs.length-1].key}};
+  touch();render();toast(from.size===1&&from.has(t.d)?`${rows.length} baris dipindah`:`${rows.length} baris dipindah ke tanggal ${t.d}`,"Urungkan",undo)}
 /* row height: drag the line under a row number */
 function startRowResize(e,tr){e.preventDefault();e.stopPropagation();if(!canWrite())return;if(!S.isOwner){toast("Tinggi baris hanya bisa diubah pemilik dashboard");return}const r=rowById(tr.dataset.id);if(!r)return;const bar=e.target.closest(".rrz");bar.classList.add("on");
   const y0=e.clientY,h0=tr.getBoundingClientRect().height,sc=h0/(tr.offsetHeight||h0)||1;let h=null;
@@ -2533,7 +2667,7 @@ function clearRange(quiet){if(!canWrite())return;const R=rect();if(!R)return;con
   for(const rk of R.rows){const r=rowById(rk);if(!r)continue;for(const col of R.cols){if(col.type==="tgl"||col.type==="hari")continue;clearCell(r,col);n++}}
   touch();render();if(!quiet)toast(`Isi ${n} sel dihapus`,"Urungkan",undo)}
 function applyCell(r,col,c,mode,b){if(!col||col.type==="tgl"||col.type==="hari"||col.type==="shot")return;
-  if(mode!=="format"){if(c.type&&c.type===col.type&&c.v!==undefined){if(col.type==="motif"){r.motifs=(c.v||[]).slice(0,3);if(c.pu&&Object.keys(c.pu).length)r.pidUse=JSON.parse(JSON.stringify(c.pu));else delete r.pidUse}else r[col.key]=JSON.parse(JSON.stringify(c.v))}else setCellText(r,col,c.t,b);
+  if(mode!=="format"){if(c.type&&c.type===col.type&&c.v!==undefined){if(col.type==="motif"){r.motifs=(c.v||[]).slice();if(c.pu&&Object.keys(c.pu).length)r.pidUse=JSON.parse(JSON.stringify(c.pu));else delete r.pidUse}else r[col.key]=JSON.parse(JSON.stringify(c.v))}else setCellText(r,col,c.t,b);
     setRt(r,col.key,mode!=="values"&&c.rt&&["text","long"].includes(col.type)?JSON.parse(JSON.stringify(c.rt)):null);
     if(mode==="all"&&c.type!==undefined){r.notes=r.notes||{};r.lk=r.lk||{};c.note?r.notes[col.key]=c.note:delete r.notes[col.key];c.lk?r.lk[col.key]=c.lk:delete r.lk[col.key]}}
   if(mode!=="values"&&(c.type!==undefined||c.ext)){r.fmt=r.fmt||{};c.fmt?r.fmt[col.key]=Object.assign({},c.fmt):delete r.fmt[col.key];if(!Object.keys(r.fmt).length)delete r.fmt}}
@@ -2679,18 +2813,15 @@ function openAddDate(){const b=curB();if(!b)return;if(!S.isOwner){toast("Hanya p
     setTimeout(()=>{const tr=document.querySelector(`.sheet tbody tr[data-date="${list[0]}"]`)||document.querySelector(`.sheet tbody tr[data-sund="${list[0]}"]`);if(tr)tr.scrollIntoView({block:"center"})},60)};
   document.body.append(sc,m);m.querySelector("#adIn").focus()}
 document.addEventListener("click",e=>{if(e.target.closest("[data-adddate]"))openAddDate()});
-/* ---- Export PDF (editors & owner): a month of one brand, or the selected cells, as content cards (A4, no colors) ---- */
+/* ---- Export PDF (editors & owner): a month of one brand, or the selected cells ---- */
 let jsPdfP=null;
 function loadJsPdf(){if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);
   return jsPdfP||(jsPdfP=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=()=>window.jspdf?res(window.jspdf.jsPDF):rej(new Error("jsPDF"));s.onerror=()=>{jsPdfP=null;rej(new Error("Pustaka PDF tidak bisa dimuat. Periksa koneksi internet."))};document.head.appendChild(s)}))}
-function pdfVal(r,col,b){if(!r)return "";const t=cellText(r,col),fm=r.fmt&&r.fmt[col.key]||null;
-  let v=col.type==="check"?(r[col.key]?"Ya":""):col.type==="motif"?(r.motifs||[]).filter(Boolean).join(", "):col.type==="shot"?(r.shot?"(ada screenshot)":""):TEXTY.includes(col.type)&&col.type!=="date"&&(isFml(t)||(fm&&fm.nf))?cellDisplay(t,fm||{}):t;
-  return String(v??"").replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g,c=>({"–":"-","—":"-","‘":"'","’":"'","“":'"',"”":'"',"…":"...","•":"-"}[c]||"")).trim()}
 async function pdfLogo(){try{const id=S.logo&&S.logo.id;if(!id)return null;return await new Promise(res=>{const im=new Image();im.crossOrigin="anonymous";const to=setTimeout(()=>res(null),3000);
   im.onload=()=>{clearTimeout(to);try{const c=document.createElement("canvas"),k=Math.min(1,240/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res({src:c.toDataURL("image/png"),w:c.width,h:c.height})}catch(_){res(null)}};im.onerror=()=>{clearTimeout(to);res(null)};im.src=blobUrl(id)})}catch(_){return null}}
-function pdfColsBox(b){const cols=colsOf(b).filter(c=>!c.hidden&&!["tgl","hari"].includes(c.key));let saved=null;try{saved=JSON.parse(lsGet("cpig-pdfcols-"+b.code,"null"))}catch(_){}
+function pdfColsBox(b){const cols=colsOf(b).filter(c=>!c.hidden&&c.type!=="tgl"&&c.type!=="hari");let saved=null;try{saved=JSON.parse(lsGet("cpig-pdfcols-"+b.code,"null"))}catch(_){}
   return new Promise(res=>{const sc=document.createElement("div");sc.className="scrim";const m=document.createElement("div");m.className="modal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
-    m.innerHTML=`<h2>Export PDF · ${esc(b.name)}</h2><p class="sub" style="margin:0 0 8px">Seluruh konten ${esc(perMonthLabel())}, satu kartu per konten, termasuk tanggal yang belum ada kontennya. Pilih kolom yang ikut dicetak.</p>
+    m.innerHTML=`<h2>Export PDF · ${esc(b.name)}</h2><p class="sub" style="margin:0 0 8px">Seluruh konten ${esc(perMonthLabel())}, dalam bentuk tabel yang sama dengan content plan, satu halaman panjang tanpa terpotong. Pilih kolom yang ikut.</p>
       <div style="display:flex;gap:10px;margin-bottom:6px"><button type="button" class="linkb" data-pa="1">Pilih semua</button><button type="button" class="linkb" data-pa="0">Kosongkan</button></div>
       <div class="pdfcols" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 10px;max-height:46vh;overflow:auto">${cols.map(c=>`<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" value="${esc(c.key)}" ${!saved||saved.includes(c.key)?"checked":""}>${esc(c.label)}</label>`).join("")}</div>
       <div class="acts"><button class="btn" data-x>Batal</button><button class="btn acc" data-pok>Export PDF</button></div>`;
@@ -2699,44 +2830,107 @@ function pdfColsBox(b){const cols=colsOf(b).filter(c=>!c.hidden&&!["tgl","hari"]
       if(e.target.closest("[data-pok]")){const ks=[...m.querySelectorAll(".pdfcols input:checked")].map(x=>x.value);if(!ks.length){toast("Pilih minimal 1 kolom");return}lsSet("cpig-pdfcols-"+b.code,JSON.stringify(ks));done(cols.filter(c=>ks.includes(c.key)))}};
     document.body.append(sc,m)})}
 const perMonthLabel=()=>BULAN[+S.ym.slice(5)-1]+" "+S.ym.slice(0,4);
+/* ===== the PDF is the content plan table itself: same columns and widths, title bar, day colors, option colors, merged cells and text formats,
+   on ONE long page (never cut into sheets). Everything is drawn as text and lines, so zooming in stays sharp. ===== */
+const cMix=(a,k,b)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),p=h(a),q=h(b);return "#"+p.map((v,i)=>Math.round(v*k+q[i]*(1-k)).toString(16).padStart(2,"0")).join("")};
+/* PDF fonts only know Latin letters: other signs (emoji, fancy letters) become small pictures inside the line */
+const pdfMap=c=>({"–":"-","—":"-","‘":"'","’":"'","“":'"',"”":'"',"…":"...","•":"\xB7","\t":" ","\u00A0":" ","\u200B":"","\uFE0F":"","\u200D":""}[c]??c);
+const pdfSegs=(()=>{let sg=null;try{sg=new Intl.Segmenter("id",{granularity:"grapheme"})}catch(_){}return s=>sg?[...sg.segment(s)].map(x=>x.segment):[...s]})();
+function pdfPen(doc){const cv=document.createElement("canvas"),g=cv.getContext("2d"),wc=new Map(),pics=new Map(),face=st=>(st.b?"bold":"")+(st.i?"italic":"")||"normal",gf=st=>`${st.i?"italic ":""}${st.b?"bold ":""}64px Inter,Arial,"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+  const tw=(t,st)=>{const k=face(st)+t;let w=wc.get(k);if(w===undefined){doc.setFont("helvetica",face(st));doc.setFontSize(100);w=doc.getTextWidth(t)/100;wc.set(k,w)}return w};
+  const gw=(t,st)=>{const k="*"+face(st)+t;let w=wc.get(k);if(w===undefined){g.font=gf(st);w=g.measureText(t).width/64;wc.set(k,w)}return w};
+  const pic=(t,st,col)=>{const k=face(st)+col+t;let p=pics.get(k);if(!p){const w=Math.max(4,Math.ceil(gw(t,st)*64));cv.width=w;cv.height=84;g.font=gf(st);g.fillStyle=col;g.textBaseline="alphabetic";g.fillText(t,0,64);p={id:"g"+pics.size,src:cv.toDataURL("image/png"),w:w/64,h:84/64};pics.set(k,p)}return p};
+  /* one word as pieces of plain text (t) or pictures (g) */
+  const parts=(word,st)=>{const out=[];for(const s of pdfSegs(word)){const m=s.length===1?pdfMap(s):s,ok=/^[\x20-\x7E\xA0-\xFF]*$/.test(m);if(!m)continue;const l=out[out.length-1];
+      if(ok){if(l&&l.t!==undefined)l.t+=m;else out.push({t:m})}else out.push({g:m})}
+    out.forEach(p=>{p.st=st;p.w=(p.t!==undefined?tw(p.t,st):gw(p.g,st))*st.z});return out};
+  /* runs [[text, {b,i,u,s,fc,url,z}]] → lines of pieces that fit the width */
+  const lay=(runs,W)=>{const lines=[];let cur=[],x=0;const nl=()=>{lines.push(cur);cur=[];x=0};
+    runs.forEach(([txt,st])=>String(txt).replace(/\r/g,"").split("\n").forEach((ln,i)=>{if(i)nl();
+      (ln.match(/\s+|\S+/g)||[]).forEach(w=>{if(/^\s/.test(w)){const sp=tw(" ",st)*st.z*Math.min(w.length,4);if(x&&x+sp<W){cur.push({t:" ".repeat(Math.min(w.length,4)),st,w:sp});x+=sp}return}
+        const ps=parts(w,st),tot=ps.reduce((a,p)=>a+p.w,0);if(x&&x+tot>W){nl()}
+        if(tot<=W){ps.forEach(p=>{cur.push(p);x+=p.w});return}
+        /* longer than the whole cell: break inside the word */
+        ps.forEach(p=>{if(p.g!==undefined){if(x&&x+p.w>W)nl();cur.push(p);x+=p.w;return}
+          let t="";for(const ch of p.t){if(x+tw(t+ch,st)*st.z>W&&(t||x)){if(t)cur.push({t,st,w:tw(t,st)*st.z});nl();t=""}t+=ch}if(t){const tt=tw(t,st)*st.z;cur.push({t,st,w:tt});x+=tt}})})}));
+    if(cur.length||!lines.length)lines.push(cur);while(lines.length>1&&!lines[lines.length-1].length)lines.pop();
+    return lines.map(l=>{const z=l.reduce((m,p)=>Math.max(m,p.st.z),0)||(runs[0]&&runs[0][1].z)||9;return {p:l,w:l.reduce((a,p)=>a+p.w,0),z,h:z*1.42}})};
+  return {lay,pic,face}}
+/* what a cell shows, as styled runs */
+function pdfRuns(r,col,b,f,ink){const st={b:!!f.b,i:!!f.i,u:!!f.u,s:!!f.s,fc:ink,z:9},O=o=>Object.assign({},st,o);if(!r)return [];
+  if(col.type==="motif"){const br=byCode(r.brand)||(b.ig?null:b),out=[];(r.motifs||[]).filter(Boolean).forEach((n,i)=>{if(i)out.push(["\n",st]);out.push([n,O({b:true})]);const m=!b.ig&&br?findMotif(br.code,n):null;
+      if(m){const use=(r.pidUse&&r.pidUse[m.name])||[];["ih","lv","af","kl"].filter(k=>m[k]).forEach(k=>{const on=use.includes(k);out.push([`\n${on?"✓ ":""}${k.toUpperCase()} ${m[k]}`,O({b:on,z:7.4,fc:on?"#2A7A4C":"#7B756E"})])})}});return out}
+  if(col.type==="shot"){const u=r.shot?blobUrl(r.shot):"";return r.shot?[["Lihat screenshot",O({url:/^https?:/.test(u)?u:"",fc:"#1558B0",u:true})]]:[]}
+  const raw=cellText(r,col);if(!raw)return [];
+  if(col.type==="link"){const L=linkLines(raw);if(linkUrls(raw).length)return L.flatMap((ps,i)=>[...(i?[["\n",st]]:[]),...ps.flatMap((p,j)=>[...(j?[[" ",st]]:[]),p.u?[((chipOf(r,col.key,p.u)||{}).n)||shortUrl(p.u),O({url:p.u,fc:f.fc||"#1558B0",u:true})]:[p.t,st]])])}
+  const rt=(col.type==="text"||col.type==="long")&&!f.nf?rtOf(r,col.key):null;
+  if(rt)return rt.map(([t,s])=>[t,O({b:!!(s&&s.b)||st.b,i:!!(s&&s.i)||st.i,u:!!(s&&s.u)||st.u,s:!!(s&&s.s)||st.s,fc:s&&hexOk(s.fc)&&!isAutoInk(s.fc)?s.fc:ink})]);
+  return [[TEXTY.includes(col.type)&&col.type!=="date"&&(isFml(raw)||f.nf)?String(cellDisplay(raw,f)??""):raw,st]]}
 async function exportPdf(sel){if(S.ro){toast("Export PDF hanya untuk editor dan pemilik");return}const b=curB();if(!b)return;
-  const nd=daysIn(S.ym),[y,mo]=S.ym.split("-").map(Number);let cols,groups;
+  const vis=colsOf(b).filter(c=>!c.hidden),dayCols=vis.filter(c=>c.type==="tgl"||c.type==="hari"),flt=activeFilters(b.code),filtering=Object.keys(flt).length>0;let cols,groups;
+  const {lay,G}=layoutOf(b,rowsOf(b.code));
   if(sel){const R=rect();if(!R){toast("Blok dulu sel yang ingin di-export");return}
-    cols=R.cols.filter(c=>!["tgl","hari"].includes(c.key));if(!cols.length)cols=R.cols;const by=new Map();
-    R.rows.forEach(rk=>{const r=rowById(rk),d=r?r.d:+String(rk).replace(/\D/g,"");if(!d)return;if(!by.has(d))by.set(d,[]);if(r&&hasContent(r))by.get(d).push(r)});
-    groups=[...by.entries()].sort((a,c)=>a[0]-c[0]).map(([d,rs])=>({d,rows:rs}))}
-  else{cols=await pdfColsBox(b);if(!cols)return;const rows=rowsOf(b.code);
-    groups=Array.from({length:nd},(_,i)=>({d:i+1,rows:rows.filter(r=>r.d===i+1&&hasContent(r))}))}
-  if(!groups.length){toast("Tidak ada baris di sel yang dipilih");return}
+    cols=[...dayCols,...R.cols];const by=new Map();R.rows.forEach(rk=>{const r=rowById(rk),d=r?r.d:+String(rk).slice(1);if(!d)return;if(!by.has(d))by.set(d,[]);by.get(d).push({r,num:0})});
+    groups=[...by.entries()].sort((a,c)=>a[0]-c[0]).map(([d,items])=>({d,items}))}
+  else{const pick=await pdfColsBox(b);if(!pick)return;const keep=new Set(pick.map(c=>c.key));cols=vis.filter(c=>dayCols.includes(c)||keep.has(c.key));
+    groups=lay.map(L=>L.sun?{d:L.d,sun:true,items:[{r:null,num:L.num}]}:{d:L.d,items:filtering?L.items.filter(x=>x.r&&passFilter(x.r,flt,vis)):L.items}).filter(g=>g.items.length&&!(filtering&&g.sun))}
+  if(!groups.length){toast("Tidak ada baris untuk di-export");return}
   toast("Menyiapkan PDF…");
   let JsPDF;try{JsPDF=await loadJsPdf()}catch(e){toast(e.message);return}
-  const logo=await pdfLogo(),doc=new JsPDF({unit:"mm",format:"a4",orientation:"portrait"});
-  const W=210,H=297,M=14,LW=38,VW=W-2*M-LW-8,now=new Date(),printed=`Dicetak ${now.getDate()} ${BULAN[now.getMonth()]} ${now.getFullYear()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-  let yy=0;
-  const head=()=>{let x=M;if(logo){const h=12,w=Math.min(30,h*logo.w/logo.h);try{doc.addImage(logo.src,"PNG",M,10,w,h);x=M+w+4}catch(_){}}
-    doc.setFont("helvetica","bold");doc.setFontSize(14);doc.setTextColor(20);doc.text(pdfSafe(b.name),x,15);
-    doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(90);doc.text(pdfSafe(`Content plan ${b.ig?"Instagram":"TikTok"} · ${perMonthLabel()}`+(sel?" · sel terpilih":"")),x,20.5);
-    doc.text(pdfSafe(printed),W-M,15,{align:"right"});doc.text("Indo Group",W-M,20.5,{align:"right"});
-    doc.setDrawColor(180);doc.setLineWidth(.3);doc.line(M,25,W-M,25);yy=32};
-  const room=h=>{if(yy+h>H-16){doc.addPage();head()}};
-  head();
-  groups.forEach(g=>{const wd=new Date(y,mo-1,g.d).getDay();room(16);
-    doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(20);doc.text(pdfSafe(`${HARI[wd]}, ${g.d} ${BULAN[mo-1]} ${y}`),M,yy);
-    doc.setDrawColor(210);doc.line(M,yy+1.6,W-M,yy+1.6);yy+=7;
-    if(!g.rows.length){doc.setFont("helvetica","italic");doc.setFontSize(9);doc.setTextColor(120);doc.text("Belum ada konten",M+2,yy);yy+=8;return}
-    g.rows.forEach((r,ix)=>{const lines=cols.map(c=>({l:c.label,v:doc.setFontSize(9)&&doc.splitTextToSize(pdfVal(r,c,b)||"-",VW)}));
-      const hgt=lines.reduce((s,x)=>s+Math.max(1,x.v.length)*4.1+1.4,0)+6;room(Math.min(hgt,40));
-      const top=yy-3;doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(60);doc.text(`Konten ${ix+1}`,M+3,yy);yy+=5;
-      lines.forEach(x=>{const need=Math.max(1,x.v.length)*4.1+1.4;if(yy+need>H-16){doc.setDrawColor(200);doc.line(M,top,M,yy-2);doc.addPage();head()}
-        doc.setFont("helvetica","bold");doc.setFontSize(8);doc.setTextColor(110);doc.text(pdfSafe(doc.splitTextToSize(x.l,LW)[0]),M+3,yy);
-        doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(25);doc.text(x.v,M+3+LW+2,yy);yy+=need});
-      doc.setDrawColor(200);doc.setLineWidth(.4);doc.line(M,Math.max(top,26),M,yy-2.5);yy+=4})});
-  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(130);doc.text(`Halaman ${i} / ${n}`,W/2,H-8,{align:"center"})}
+  const logo=await pdfLogo(),kind=b.ig?"ig":"tt",PX=.75,PAD=5,M=26,HEAD=62;
+  /* colors as in light mode */
+  const T=S.theme||{},dark=lum(T.raised||"#ffffff")<.3,RAISED=!dark&&hexOk(T.raised)?T.raised:"#ffffff",INK=!dark&&hexOk(T.ink)?T.ink:"#1c1b1a",GRID=!dark&&hexOk(T.grid)?T.grid:"#ddd7d0",SUN="#c8473b",
+    sp=S.stripe[b.code]||{},K=(sp.k>=2&&sp.k<=60?+sp.k:9)/100,cA=hexOk(sp.a)?sp.a:RAISED,cB=hexOk(sp.b)?sp.b:INK,cS=hexOk(sp.sun)?sp.sun:SUN,TH=b.thOn&&hexOk(b.color)?b.color:hexOk(T["th-bg"])?T["th-bg"]:"#4a3527",THI=b.thOn?(lum(b.color)>.55?"#1e1b18":"#ffffff"):hexOk(T["th-ink"])?T["th-ink"]:"#f7efe6";
+  const rowBg=(d,m)=>{const w=dow(d);return w===0?cMix(cS,Math.min(1,K*(m?3:1.5)),RAISED):cMix(d%2===0?cB:cA,Math.min(1,K*(m?1.7:1)),RAISED)};
+  const probe=new JsPDF({unit:"pt",format:[600,600]}),pen0=pdfPen(probe);
+  const W=cols.map(c=>colW(kind,c,false)*PX),X=[M];W.forEach((w,i)=>X.push(X[i]+w));const TW=X[X.length-1]-M;
+  const cfr=(S.cf[b.code]||[]).filter(x=>x&&x.keys&&x.keys.length),oldGrid=S.grid;S.grid=G;
+  /* 1. measure: every cell gets its lines; a row is as high as its highest cell */
+  const heads=cols.map((c,i)=>pen0.lay([[c.label,{b:true,fc:THI,z:8.2}]],W[i]-2*PAD)),HH=Math.max(24,...heads.map(l=>l.reduce((a,x)=>a+x.h,0)+12));
+  const rows=[],cells=[];let n=0;
+  for(const g of groups){const real=g.items.filter(x=>x.r).map(x=>x.r),{cover,spans}=mergesOf(sel||filtering?[]:real,cols),r0=rows.length;
+    for(const x of g.items){const r=x.r,ri=rows.length,c=r&&campOf(r),promo=r&&!c&&/promo/i.test(r.pil||"");rows.push({h:Math.max(20,r&&r.rh?r.rh*PX:0),d:g.d,bar:c?c.color:promo?S.promo:""});
+      if(g.sun){if(cols.length>dayCols.length)cells.push({r0:ri,rs:1,c0:dayCols.length,cs:cols.length-dayCols.length,bg:rowBg(g.d),lines:[],ta:"left",va:"middle"});continue}
+      cols.forEach((col,ci)=>{if(dayCols.includes(col))return;const ck=r?r.id+"|"+col.key:"";if(ck&&cover.has(ck))return;const z=ck&&spans[ck]||[1,1];
+        const cfs=r&&cfr.length?cfHit(cfr,col,r,{b,num:x.num,d:g.d}):null,f=Object.assign(fmtOf(r||{},col.key),cfs||{}),val=r?r[col.key]:"";
+        const oc=cfs&&cfs.bg?"":col.type==="dropdown"?cellColor(colList(col,b),val):col.type==="brand"?cellColor("brand",val):"",occ=hexOk(oc)?oc:"";
+        const bg=hexOk(f.bg)?f.bg:occ?cMix(occ,.32,RAISED):rowBg(g.d),ink=hexOk(f.fc)?f.fc:occ?cMix(occ,.58,"#111111"):INK;if(occ)f.b=true;
+        const w=X[ci+z[1]]-X[ci]-2*PAD,runs=col.type==="check"?[]:pdfRuns(r,col,b,f,ink);if(col.key==="pil"&&(c||promo))runs.push(["\n"+(c?c.name:"Promo"),{b:true,fc:"#7B756E",z:7.2}]);
+        let lines=runs.length?pen0.lay(runs,w):[];if(f.wr==="clip")lines=lines.slice(0,1);
+        cells.push({r0:ri,rs:z[0],c0:ci,cs:z[1],bg,lines,h:lines.reduce((a,l)=>a+l.h,0),ta:f.ta||(col.type==="number"||f.nf&&f.nf!=="text"?"right":"left"),va:f.va||(col.type==="check"||col.type==="dropdown"||col.type==="brand"?"middle":"top"),bd:String(f.bd||""),chk:col.type==="check"&&r?(val?2:1):0,ink})});
+      if(++n%40===0)await new Promise(q=>setTimeout(q))}
+    /* date and day: one cell over all rows of the date */
+    dayCols.forEach(col=>{const ci=cols.indexOf(col),ink=dow(g.d)===0?"#9b2c22":INK,lines=pen0.lay([[col.type==="tgl"?String(g.d):g.sun?"MINGGU":HARI[dow(g.d)],{b:col.type==="tgl"||dow(g.d)===0,fc:ink,z:col.type==="tgl"?11:9}]],W[ci]-4);cells.push({r0,rs:rows.length-r0,c0:ci,cs:1,bg:rowBg(g.d,true),lines,h:lines.reduce((a,l)=>a+l.h,0),ta:"center",va:"middle",day:true})});
+    rows[r0].first=true}
+  S.grid=oldGrid;
+  cells.forEach(c=>{if(c.rs===1&&c.h)rows[c.r0].h=Math.max(rows[c.r0].h,c.h+2*PAD)});
+  cells.forEach(c=>{if(c.rs>1&&c.h){let s=0;for(let i=0;i<c.rs;i++)s+=rows[c.r0+i].h;if(c.h+2*PAD>s)rows[c.r0+c.rs-1].h+=c.h+2*PAD-s}});
+  const Y=[M+HEAD+HH];rows.forEach((r,i)=>Y.push(Y[i]+r.h));
+  /* 2. one page as big as the table. PDF pages stop at 14,400 pt, so a longer table is drawn smaller as a whole (it looks the same, only zoom in further) */
+  const PW=TW+2*M,PH=Y[Y.length-1]+M,k=Math.min(1,14000/Math.max(PW,PH)),doc=new JsPDF({unit:"pt",format:[PW*k,PH*k],orientation:PW>PH?"landscape":"portrait",compress:true}),pen=pdfPen(doc);
+  const box=(x,y,w,h,c)=>{doc.setFillColor(c);doc.rect(x*k,y*k,w*k,h*k,"F")},line=(x1,y1,x2,y2,c,w)=>{doc.setDrawColor(c);doc.setLineWidth(w*k);doc.line(x1*k,y1*k,x2*k,y2*k)};
+  const put=(p,x,base)=>{const z=p.st.z,col=p.st.fc||INK;if(p.g!==undefined){const q=pen.pic(p.g,p.st,col);doc.addImage(q.src,"PNG",x*k,(base-z)*k,q.w*z*k,q.h*z*k,q.id,"FAST")}else if(p.t.trim()){doc.setFont("helvetica",pen.face(p.st));doc.setFontSize(z*k);doc.setTextColor(col);doc.text(p.t,x*k,base*k)}
+    if(p.st.u)line(x,base+1.3,x+p.w,base+1.3,col,.5);if(p.st.s)line(x,base-z*.3,x+p.w,base-z*.3,col,.6);if(p.st.url)doc.link(x*k,(base-z)*k,p.w*k,z*1.3*k,{url:p.st.url})};
+  const text=(lines,x,y,w,ta)=>{lines.forEach(l=>{let xx=ta==="center"?x+(w-l.w)/2:ta==="right"?x+w-l.w:x;const base=y+l.h*.76;l.p.forEach(p=>{put(p,xx,base);xx+=p.w});y+=l.h})};
+  /* title */
+  let hx=M;if(logo){const h=34,w=Math.min(90,h*logo.w/logo.h);try{doc.addImage(logo.src,"PNG",M*k,M*k,w*k,h*k);hx=M+w+12}catch(_){}}
+  const now=new Date(),one=(t,x,y,st)=>text(pen.lay([[t,st]],1e5),x,y,0,"left");
+  one(`${b.ig?"INSTAGRAM · SEMUA BRAND":b.name}`,hx,M,{b:true,fc:INK,z:17});
+  one(`Content plan ${b.ig?"Instagram":"TikTok"} · ${perMonthLabel()}${sel?" · sel terpilih":filtering?" · sesuai filter":""} · dicetak ${now.getDate()} ${BULAN[now.getMonth()]} ${now.getFullYear()} ${pad2(now.getHours())}.${pad2(now.getMinutes())}`,hx,M+24,{fc:"#7b756e",z:10});
+  /* table */
+  const y0=M+HEAD;cols.forEach((c,i)=>{box(X[i],y0,W[i],HH,TH);const h=heads[i].reduce((a,l)=>a+l.h,0);text(heads[i],X[i]+PAD,y0+(HH-h)/2,W[i]-2*PAD,"center");if(i)line(X[i],y0,X[i],y0+HH,cMix(TH,.78,THI),.6)});
+  n=0;for(const c of cells){const x=X[c.c0],y=Y[c.r0],w=X[c.c0+c.cs]-x,h=Y[c.r0+c.rs]-y;box(x,y,w,h,c.bg);line(x+w,y,x+w,y+h,GRID,.6);line(x,y+h,x+w,y+h,GRID,.6);
+    if(c.chk){const q=10,cx=x+(w-q)/2,cy=y+(h-q)/2;doc.setDrawColor(c.chk===2?INK:"#a59d94");doc.setLineWidth(.8*k);if(c.chk===2)doc.setFillColor(INK);else doc.setFillColor("#ffffff");doc.roundedRect(cx*k,cy*k,q*k,q*k,2*k,2*k,"FD");if(c.chk===2){line(cx+2.2,cy+5.2,cx+4.3,cy+7.4,"#ffffff",1.4);line(cx+4.3,cy+7.4,cx+8,cy+2.8,"#ffffff",1.4)}}
+    if(c.lines.length){const free=h-c.h,ty=c.va==="middle"?y+free/2:c.va==="bottom"?y+free-PAD:y+PAD;text(c.lines,x+(c.day?2:PAD),ty,w-(c.day?4:2*PAD),c.ta)}
+    if(++n%400===0)await new Promise(q=>setTimeout(q))}
+  /* borders set by hand, date separators and campaign stripes go on top */
+  cells.forEach(c=>{if(!c.bd)return;const x=X[c.c0],y=Y[c.r0],x2=X[c.c0+c.cs],y2=Y[c.r0+c.rs];if(c.bd.includes("t"))line(x,y,x2,y,INK,.9);if(c.bd.includes("b"))line(x,y2,x2,y2,INK,.9);if(c.bd.includes("l"))line(x,y,x,y2,INK,.9);if(c.bd.includes("r"))line(x2,y,x2,y2,INK,.9)});
+  rows.forEach((r,i)=>{if(r.first&&i)line(M,Y[i],M+TW,Y[i],cMix(INK,.32,RAISED),1.1);if(hexOk(r.bar))box(M-4,Y[i],4,r.h,r.bar)});
+  line(M,y0,M,Y[Y.length-1],GRID,.8);
   const name=`Content Plan ${b.name} ${perMonthLabel()}${sel?" (pilihan)":""}.pdf`.replace(/[\\/:*?"<>|]/g,"");
   const blob=doc.output("blob");
   try{const dl=window.claude&&window.claude.use?await window.claude.use("downloads").catch(()=>null):null;if(dl){await dl.save({filename:name,data:blob});toast("PDF siap: "+name);return}}catch(e){if(e&&/declin|cancel|dismiss/i.test(String(e.code||e.message)))return}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("PDF diunduh: "+name)}
-const pdfSafe=s=>String(s).replace(/[^\x20-\x7E\xA0-\xFF]/g,c=>c==="·"?"\xB7":"");
 document.addEventListener("click",e=>{if(e.target.closest("[data-pdf]"))exportPdf(false)});
 /* content whose date is empty or outside this month never shows in the table: list it so it can be moved */
 const validDay=(r,nd)=>Number.isInteger(r.d)&&r.d>=1&&r.d<=nd;
@@ -3651,7 +3845,7 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&(e.key==="\\"
 document.addEventListener("click",e=>{const n=e.target.closest(".navb");if(!n||calm())return;const i=n.querySelector(".dot,svg");if(i&&i.animate)i.animate([{transform:"scale(1)"},{transform:"scale(.8)"},{transform:"scale(1.14)"},{transform:"scale(1)"}],{duration:380,easing:"ease-out"})});
 /* ---- keep column titles visible: pin the table to the top of the screen while its rows scroll ---- */
 document.addEventListener("wheel",e=>{if(e.ctrlKey)return;const w=e.target.closest&&e.target.closest(".sheet-wrap");if(!w)return;
-  const bar=w.parentElement.querySelector(".gbar"),r=w.getBoundingClientRect(),top=bar?bar.getBoundingClientRect().height+14:10,down=e.deltaY>0,canScroll=down?w.scrollTop+w.clientHeight<w.scrollHeight-1:w.scrollTop>0;if(!canScroll)return;
+  const bar=w.parentElement.querySelector(".gbar"),r=w.getBoundingClientRect(),qn=document.querySelector("#main .qnav"),top=(bar?bar.getBoundingClientRect().height+14:10)+(qn?qn.getBoundingClientRect().height:0),down=e.deltaY>0,canScroll=down?w.scrollTop+w.clientHeight<w.scrollHeight-1:w.scrollTop>0;if(!canScroll)return;
   if(down&&r.top>top+1){e.preventDefault();window.scrollBy(0,Math.min(e.deltaY,r.top-top))}
   else if(r.top<top-1){e.preventDefault();window.scrollBy(0,r.top-top)}},{passive:false});
 /* ---- motif typing with auto-detect ---- */
@@ -3721,7 +3915,7 @@ function syncFl(){if(syncFlEl)return syncFlEl;const src=document.getElementById(
   const chk=()=>{const r=src.getBoundingClientRect(),out=r.bottom<4||r.top>innerHeight||!src.offsetParent;if(out)f.dataset.show="1";else delete f.dataset.show;f.classList.toggle("show",out)};
   addEventListener("scroll",chk,{passive:true,capture:true});addEventListener("resize",chk,{passive:true});setTimeout(chk,0);return f}
 function dbErr(e){const c=e&&e.code||"";if(c==="quota_exceeded")return "Kapasitas database penuh.";if(c==="invalid_argument")return "Perubahan ditolak. Akun Anda mungkin hanya punya akses lihat.";if(c==="resource_exhausted")return "Terlalu banyak perubahan sekaligus, coba lagi sebentar.";return (e&&e.message)||"Terjadi kesalahan."}
-function sheetBusy(){if(S.tzp)return true;const a=document.activeElement;return !!(a&&a.closest&&a.closest(".sheet,.mlt,#actDate,#actWho"))}
+function sheetBusy(){if(S.tzp||S.rmove)return true;const a=document.activeElement;return !!(a&&a.closest&&a.closest(".sheet,.mlt,#actDate,#actWho"))}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(S.needRender&&!sheetBusy()){S.needRender=false;render()}},80));
 
 /* ---- rows: stored per month as months/{ym}/tabs/{TAB}_w{week}; only changed weeks are written ---- */
@@ -3775,8 +3969,10 @@ function diffOps(b,m){const J=JSON.stringify,ops=[],br=(b&&b.rows)||[],mr=(m&&m.
     if(!o){let after=null;for(let j=i-1;j>=0;j--)if(mr[j].d===r.d){after=mr[j].id;break}ops.push({t:"add",row:jclone(r),after});return}
     new Set([...Object.keys(o),...Object.keys(r)]).forEach(f=>{if(f==="id"||J(o[f])===J(r[f]))return;ops.push(r[f]===undefined?{t:"unset",id:r.id,f}:{t:"set",id:r.id,f,v:jclone(r[f])})})});
   br.forEach(r=>{if(r.id&&!M.has(r.id))ops.push({t:"del",id:r.id})});
-  new Set(mr.map(r=>r.d)).forEach(d=>{const mi=mr.filter(r=>r.d===d&&B.has(r.id)&&B.get(r.id).d===d).map(r=>r.id),set=new Set(mi),bi=br.filter(r=>set.has(r.id)).map(r=>r.id);
-    if(J(mi)!==J(bi))ops.push({t:"order",d,ids:mr.filter(r=>r.d===d).map(r=>r.id)})});
+  /* row order: apply the ops so far the way the server does, and send the order of every date that would come out differently
+     (also for rows dragged to another date) */
+  if(mr.length>1){const got=applyOps({rows:br},jclone(ops),{}).rows,by=l=>{const m={};l.forEach(r=>{if(r.id&&M.has(r.id))(m[r.d]=m[r.d]||[]).push(r.id)});return m},g=by(got),w=by(mr);
+    mr.forEach(r=>{const l=w[r.d];if(!l)return;delete w[r.d];if(l.length>1&&J(l)!==J(g[r.d]))ops.push({t:"order",d:r.d,ids:l})})}
   const bm=(b&&b.meta)||{},mm=(m&&m.meta)||{};new Set([...Object.keys(bm),...Object.keys(mm)]).forEach(k=>{if(J(bm[k])!==J(mm[k]))ops.push({t:"meta",k,v:mm[k]===undefined?null:jclone(mm[k])})});
   return ops}
 /* same function as applyOps_ in Code.gs (Apps Script): keep both in step */
@@ -3829,7 +4025,7 @@ async function patchSettings(ops){const ref=DB.db.doc("config/settings");
    every month). Only the changed parts are sent and the server merges them, so two people editing different rows keep both.
    Unsent changes are kept on this device (cpig-od-…) and sent again after a refresh. ---- */
 const OD={};
-function odStart(){if(!DB.db||OD.notes)return;odInit("notes","config/notes");odInit("stock","config/stock");odInit("reads","config/notes-read")}
+function odStart(){if(!DB.db||OD.notes)return;odInit("notes","config/notes");odInit("stock","config/stock");odInit("reads","config/notes-read");odInit("backups","config/backups")}
 function odInit(name,path){const o=OD[name]={name,path,doc:{},base:"{}",loaded:false,pend:null,busy:false,t:null,fail:0};
   try{const j=JSON.parse(lsGet("cpig-od-"+name,"null"));if(j&&typeof j.base==="string"&&typeof j.data==="string")o.pend=j}catch(_){}
   DB.db.doc(path).onSnapshot(s=>{const d=s&&s.exists&&isPlain(s.data())?s.data():{},first=!o.loaded;o.loaded=true;
@@ -3859,6 +4055,7 @@ function odShow(o){
     if(ed){const f=document.activeElement;if((f&&(f===ed||ed.contains(f)||(f.closest&&f.closest(".ntool,.cpal,.mpop,.modal"))))||S.nDirty||nClean(ed.innerHTML)===nDocHtml(o.doc||{})){notesMeta();nReadsDraw();return}}
     render();return}
   if(o.name==="reads"){nBadge();nMarkRead();if(S.view==="catatan")nReadsDraw();return}
+  if(o.name==="backups"){if(S.view==="lama")render();return}
   if(o.name==="stock"&&byCode(S.view)){if(sheetBusy())S.needRender=true;else render()}}
 /* Catatan: one page like a notepad with text formatting. Only the owner writes (the server refuses anybody else), everyone reads.
    "@name" tags an editor: that editor gets a red dot on the Catatan menu until they open the newest version.
@@ -4240,7 +4437,7 @@ async function migrateLegacy(ym){
 /* ---- settings shared by everyone: colors, lists, motif & PID lists, PIC/talent, column widths, font, logos ---- */
 function settingsObj(){return {brands:S.brands.map(b=>({code:b.code,name:b.name,abbr:b.abbr,color:b.color,pics:b.pics||[],talents:b.talents||[],motifLib:b.motifLib||[],logo:b.logo||null,thOn:!!b.thOn})),
   channels:S.channels.map(c=>({code:c.code,name:c.name,abbr:c.abbr,sub:c.sub,color:c.color,pics:c.pics||[],logo:c.logo||null,thOn:!!c.thOn})),
-  lists:S.lists,listDel:S.listDel,oldSheets:S.oldSheets,theme:S.theme,stripe:S.stripe,optColor:S.optColor,campaigns:S.campaigns,promo:S.promo,sideColor:S.sideColor,accent:S.accent,sideCustom:!!S.sideCustom,accentCustom:!!S.accentCustom,
+  lists:S.lists,listDel:S.listDel,oldSheets:S.oldSheets,theme:S.theme,stripe:S.stripe,todayC:S.todayC,stAs:S.stAs,optColor:S.optColor,campaigns:S.campaigns,promo:S.promo,sideColor:S.sideColor,accent:S.accent,sideCustom:!!S.sideCustom,accentCustom:!!S.accentCustom,
   logo:S.logo||null,colW:S.colW,font:S.font,sheet:S.sheet,migrated:S.migrated||{},cols:colsNow(),sharedFilters:S.sharedFilters,frz:S.frz,frzR:S.frzR,cf:S.cf,tpl:S.tpl,theme2:true,theme3:true,aiTone:S.aiTone}}
 let lastSettings="",setT=null;
 /* a change that would wipe many settings at once (same rules as guardSettings_ in Code.gs: keep both in step). Returns the reason, or "" */
@@ -4266,6 +4463,8 @@ function applySettings(d){
   if(d.oldSheets&&typeof d.oldSheets==="object")S.oldSheets=Object.assign({},d.oldSheets);
   if(d.theme&&typeof d.theme==="object")S.theme=Object.assign({},d.theme);
   if(d.stripe&&typeof d.stripe==="object")S.stripe=JSON.parse(JSON.stringify(d.stripe));
+  if(isPlain(d.todayC))S.todayC=Object.assign({},d.todayC);
+  if(isPlain(d.stAs))S.stAs=Object.assign({},d.stAs);
   if(Array.isArray(d.campaigns))S.campaigns=d.campaigns;
   if(d.colW)S.colW=Object.assign({tt:{},ig:{}},d.colW);
   if(d.cols&&typeof d.cols==="object"){S.cols=JSON.parse(JSON.stringify(d.cols));DEFC={}}
@@ -4380,7 +4579,7 @@ function parseMotifCell(txt,code){
   for(const l of lines){const m=l.match(/^(IH|LV|AF)\s*[:=]\s*(.*)$/i);if(m){pid[m[1].toLowerCase()]=m[2].trim();continue}
     if(/^\(?\s*(pid|product id)/i.test(l)||/^cantumkan/i.test(l)||/^\*?\s*kalau/i.test(l)||/^\(/.test(l)||/^spill/i.test(l)||/^yang dibawa/i.test(l))continue;
     let n=l.replace(/^\*+/,"").trim();if(/menyesuaikan/i.test(n))n="(Menyesuaikan)";else n=titleCase(n.replace(/^(yang ?dipakai( motif)?|pakai( motif)?|motif)\s+/i,"").replace(/[,;]+$/,""));
-    if(n&&names.length<3&&!names.some(x=>x.toLowerCase()===n.toLowerCase()))names.push(n)}
+    if(n&&!names.some(x=>x.toLowerCase()===n.toLowerCase()))names.push(n)}
   const nm=names[0];
   if(code&&nm&&nm!=="(Menyesuaikan)"){const b=byCode(code);b.motifLib=b.motifLib||[];let e=b.motifLib.find(x=>x.name.toLowerCase()===nm.toLowerCase());
     if(!e){e={name:nm,ih:"",lv:"",af:""};b.motifLib.push(e)}const dig=v=>/^\d{6,}$/.test(String(v||"").replace(/\s/g,""))?String(v).replace(/\s/g,""):"";
@@ -4425,81 +4624,11 @@ async function importMonth(){
     setBusy("");touch();render();toast("Impor selesai: "+log.join(", "));
   }catch(e){setBusy("");toast(mcpMsg(e))}
 }
-async function backupMonth(){
-  const sid=S.sheet.spreadsheetId;if(!sid){toast("Isi ID spreadsheet dulu");return}
-  const ym=S.ym,tag=BULAN[+ym.slice(5)-1].slice(0,3).toUpperCase()+" "+ym.slice(0,4),n=daysIn(ym);
-  const tabs=all().filter(b=>rowsOf(b.code).some(hasContent));
-  if(!tabs.length){toast("Belum ada konten di "+ymLabel(ym));return}
-  if(!(await confirmBox("Backup "+ymLabel(ym)+"?",`${tabs.length} tab dibuat di spreadsheet: ${tabs.map(b=>b.code+" "+tag).join(", ")}. Tab dengan nama sama diganti dengan data terbaru.`,"Backup sekarang")))return;
-  const rgb=h=>{const x=parseInt(String(h).replace("#",""),16);return {red:((x>>16)&255)/255,green:((x>>8)&255)/255,blue:(x&255)/255}};
-  const T=v=>{v=v==null?"":String(v);return v===""?"":"'"+v};
-  /* formulas go to Google Sheets as real formulas: dashboard row numbers → rows of the backup tab, brand names → tab names */
-  const rowMap={},fcells=[];
-  const titleOf=b=>b.code+" "+tag,qt=s=>"'"+String(s).replace(/'/g,"''")+"'";
-  const mapRow=(code,n,side)=>{const m=rowMap[code];if(!m)return null;if(n===1)return 4;if(m.has(n))return m.get(n);const ks=[...m.keys()].sort((a,c)=>a-c);
-    if(side==="lo"){const k=ks.find(x=>x>=n);return k!=null?m.get(k):null}if(side==="hi"){const k=[...ks].reverse().find(x=>x<=n);return k!=null?m.get(k):null}return null};
-  const toSheetFml=(f,b)=>"="+fmlForSheet(String(f).slice(1)).replace(/("(?:[^"]|"")*")|(?<![A-Za-z0-9_.$'])(?:((?:'(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_.]*))!)?(\$?)([A-Za-z]{1,3})(\$?)(\d+)(?::(\$?)([A-Za-z]{1,3})(\$?)(\d+))?(?![A-Za-z0-9_(!])/g,
-    (m,str,sh,c1d,c1,r1d,r1,c2d,c2,r2d,r2)=>{if(str)return str;const tb=sh?sheetOf(sh):b;if(!tb)return m;const pre=sh||tb!==b?qt(titleOf(tb))+"!":"";
-      if(r2===undefined){const x=mapRow(tb.code,+r1);return pre+c1d+c1+r1d+(x||9999)}
-      const a=mapRow(tb.code,Math.min(+r1,+r2),"lo"),z=mapRow(tb.code,Math.max(+r1,+r2),"hi");return pre+c1d+c1+r1d+(a||9999)+":"+c2d+c2+r2d+(z&&a&&z>=a?z:a||9999)})
-    .replace(/(?<![A-Za-z0-9_.$'])((?:'(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_.]*))!(\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3})(?![A-Za-z0-9_(!])/g,(m,sh,rg)=>{const tb=sheetOf(sh);return tb?qt(titleOf(tb))+"!"+rg:m});
-  const NFP={num:["NUMBER","#,##0"],idr:["CURRENCY",'"Rp" #,##0'],pct:["PERCENT","0%"],date:["DATE","dd/mm/yyyy"],dlong:["DATE","d mmm yyyy"],time:["TIME","HH:mm"],dt:["DATE_TIME","dd/mm/yyyy HH:mm"],text:["TEXT","@"]};
-  const nfPattern=f=>{const p=NFP[f.nf];if(!p)return null;let pat=p[1];if(f.dp&&/^(num|idr|pct)$/.test(f.nf))pat=pat.replace(/0(%?)$/,"0."+"0".repeat(f.dp)+"$1");return {type:p[0],pattern:pat}};
-  const typed=(raw,f)=>{if(!f||!f.nf||f.nf==="text")return null;if(/^(num|idr|pct)$/.test(f.nf)){const n=parseNum(raw);if(n==null)return null;return f.nf==="pct"&&!/%/.test(String(raw))&&Math.abs(n)>1?n/100:n}
-    if(f.nf==="time")return toTime(raw);const d=toDate(raw);if(!d)return null;return ISO(d.getFullYear(),d.getMonth()+1,d.getDate())+(f.nf==="dt"?" "+pad2(d.getHours())+":"+pad2(d.getMinutes()):"")};
-  try{
-    setBusy("Membaca daftar tab…");
-    const meta=await gs("get_spreadsheet",{spreadsheetId:sid,fields:["sheets.properties.sheetId","sheets.properties.title"]});
-    const existing=(meta&&meta.sheets||[]).map(s=>s.properties||{});
-    const reqs=[],fmt=[],sheets=[];
-    for(const b of tabs){
-      const ig=!!b.ig,cols=colsOf(b),head=cols.map(c=>c.label),title=b.code+" "+tag,id=100000+Math.floor(Math.random()*800000000);
-      const ex=existing.find(s=>s.title===title);if(ex)reqs.push({deleteSheet:{sheetId:ex.sheetId}});
-      const rows=[[T("CONTENT PLAN "+(ig?"INSTAGRAM":"TIKTOK")+" "+b.name)],[T(ymLabel(ym).toUpperCase())],[],head.map(T)],merges=[],sun=[];
-      const all_=rowsOf(b.code).filter(hasContent);
-      const lnum={};layoutOf(b,rowsOf(b.code)).lay.forEach(L=>(L.items||[]).forEach(x=>{if(x.r)lnum[x.r.id]=x.num}));rowMap[b.code]=new Map();
-      for(let d=1;d<=n;d++){const its=all_.filter(r=>r.d===d),wd=dow(d);
-        if(!its.length){if(wd===0&&!ig){sun.push(rows.length);rows.push([T(String(d)),T("MINGGU")])}continue}
-        const st=rows.length;
-        its.forEach((r,ix)=>{if(lnum[r.id])rowMap[b.code].set(lnum[r.id],rows.length+1);const line=rows.length;rows.push(cols.map((col,ci)=>{const k=col.key,f=fmtOf(r,k),raw=r[k];
-          if(TEXTY.includes(col.type)&&col.type!=="date"&&isFml(raw)&&f.nf!=="text"){fcells.push({rows,line,ci,f:raw,b});return ""}
-          if(TEXTY.includes(col.type)&&raw!=null&&raw!==""){const tv=typed(raw,f);if(tv!=null)return tv}
-          if(k==="tgl")return ix===0?T(ig?d+" "+BULAN[+ym.slice(5)-1].slice(0,3)+" "+ym.slice(0,4):String(d)):"";
-          if(k==="hari")return ix===0?T(HARI[wd]):"";
-          if(k==="mot")return T((r.motifs||[]).map(x=>{const m=findMotif(ig?(byCode(r.brand)||{}).code:b.code,x);return m?[m.name,m.ih&&"IH : "+m.ih,m.lv&&"LV : "+m.lv,m.af&&"AF : "+m.af,m.kl&&"KL : "+m.kl].filter(Boolean).join("\n"):x}).join("\n\n"));
-          if(col.type==="check")return r[k]?"TRUE":"FALSE";
-          if(k==="shot")return r.shot?T("ada (lihat dashboard)"):"";
-          return T(r[k])}));
-          const ri=rows.length-1;cols.forEach((col,ci)=>{const f=fmtOf(r,col.key),np=nfPattern(f);if(!(f.bg||f.fc||f.b||f.i||f.u||f.s||np))return;
-            const uf={},fl=[];if(f.bg||f.fc||f.b||f.i||f.u||f.s){uf.textFormat=Object.assign({bold:!!f.b,italic:!!f.i,underline:!!f.u,strikethrough:!!f.s},f.fc?{foregroundColor:rgb(f.fc)}:{});fl.push("userEnteredFormat.textFormat")}
-            if(f.bg){uf.backgroundColor=rgb(f.bg);fl.push("userEnteredFormat.backgroundColor")}if(np){uf.numberFormat=np;fl.push("userEnteredFormat.numberFormat")}
-            fmt.push({repeatCell:{range:{sheetId:id,startRowIndex:ri,endRowIndex:ri+1,startColumnIndex:ci,endColumnIndex:ci+1},cell:{userEnteredFormat:uf},fields:fl.join(",")}})})});
-        if(its.length>1&&!ig){merges.push([st,rows.length,0],[st,rows.length,1])}
-        if(wd===0)for(let i=st;i<rows.length;i++)sun.push(i);
-      }
-      reqs.push({addSheet:{properties:{sheetId:id,title,gridProperties:{rowCount:rows.length+20,columnCount:head.length,frozenRowCount:4,frozenColumnCount:2},tabColorStyle:{rgbColor:rgb(b.color)}}}});
-      sheets.push({title,rows});
-      const C=rgb(b.color),W={red:1,green:1,blue:1};
-      fmt.push({repeatCell:{range:{sheetId:id,startRowIndex:0,endRowIndex:2,startColumnIndex:0,endColumnIndex:head.length},cell:{userEnteredFormat:{backgroundColor:C,textFormat:{bold:true,fontSize:12,foregroundColor:W}}},fields:"userEnteredFormat.backgroundColor,userEnteredFormat.textFormat"}});
-      fmt.push({repeatCell:{range:{sheetId:id,startRowIndex:3,endRowIndex:4,startColumnIndex:0,endColumnIndex:head.length},cell:{userEnteredFormat:{backgroundColor:C,textFormat:{bold:true,foregroundColor:W},horizontalAlignment:"CENTER",verticalAlignment:"MIDDLE",wrapStrategy:"WRAP"}},fields:"userEnteredFormat.backgroundColor,userEnteredFormat.textFormat,userEnteredFormat.horizontalAlignment,userEnteredFormat.verticalAlignment,userEnteredFormat.wrapStrategy"}});
-      fmt.push({repeatCell:{range:{sheetId:id,startRowIndex:4,endRowIndex:rows.length,startColumnIndex:0,endColumnIndex:head.length},cell:{userEnteredFormat:{wrapStrategy:"WRAP",verticalAlignment:"TOP"}},fields:"userEnteredFormat.wrapStrategy,userEnteredFormat.verticalAlignment"}});
-      head.forEach((h,ci)=>fmt.push({updateDimensionProperties:{range:{sheetId:id,dimension:"COLUMNS",startIndex:ci,endIndex:ci+1},properties:{pixelSize:/SCRIPT|IDE|CAPTION|HASHTAG|MOTIF|CATATAN|REFERENSI/i.test(h)?240:/LINK/i.test(h)?170:ci<2?60:120},fields:"pixelSize"}}));
-      merges.forEach(([s,e,c])=>fmt.push({mergeCells:{range:{sheetId:id,startRowIndex:s,endRowIndex:e,startColumnIndex:c,endColumnIndex:c+1},mergeType:"MERGE_ALL"}}));
-      sun.forEach(r=>fmt.push({repeatCell:{range:{sheetId:id,startRowIndex:r,endRowIndex:r+1,startColumnIndex:0,endColumnIndex:2},cell:{userEnteredFormat:{textFormat:{bold:true,foregroundColor:{red:.85,green:.19,blue:.15}}}},fields:"userEnteredFormat.textFormat"}}));
-    }
-    fcells.forEach(x=>{x.rows[x.line][x.ci]=toSheetFml(x.f,x.b)});
-    setBusy("Membuat "+sheets.length+" tab…");await gs("update_spreadsheet",{spreadsheetId:sid,requests:reqs});
-    let k=0;for(const s of sheets){k++;setBusy(`Menulis ${s.title} (${k}/${sheets.length})…`);await gs("update_values",{spreadsheetId:sid,range:`'${s.title}'!A1`,values:s.rows})}
-    setBusy("Merapikan format…");try{for(let i=0;i<fmt.length;i+=400)await gs("update_spreadsheet",{spreadsheetId:sid,requests:fmt.slice(i,i+400)})}catch(_){}
-    S.sheet.lastBackup=new Date().toLocaleString("id-ID")+" · "+sheets.map(s=>s.title).join(", ");
-    setBusy("");render();toast("Backup selesai: "+sheets.length+" tab");
-  }catch(e){setBusy("");toast(mcpMsg(e))}
-}
-function sheetCard(){const sh=S.sheet;return `<article class="card" style="display:flex;flex-direction:column;gap:12px"><div class="head" style="margin:0"><div><h2>Google Sheets</h2><p class="sub">Impor content plan ${esc(ymLabel(S.ym))} dari tab lama, atau backup ke tab baru per brand (misalnya "MTR85 ${esc(BULAN[+S.ym.slice(5)-1].slice(0,3).toUpperCase()+" "+S.ym.slice(0,4))}").</p></div></div>
+function sheetCard(){const sh=S.sheet;return `<article class="card" style="display:flex;flex-direction:column;gap:12px"><div class="head" style="margin:0"><div><h2>Google Sheets</h2><p class="sub">Backup: satu file spreadsheet per bulan ("Content Plan ${esc(ymLabel(S.ym))}"), satu tab per brand, isi dan tampilan sama dengan tabel dashboard. Dibuat otomatis tiap malam dan tampil di menu Sheet lama. Impor: membaca content plan ${esc(ymLabel(S.ym))} dari spreadsheet lama di bawah.</p></div></div>
   <label class="field">ID spreadsheet (bagian URL setelah /d/)<input class="cin" id="gsId" value="${esc(sh.spreadsheetId)}" style="border:1px solid var(--line);font-family:var(--mono);font-size:12px"></label>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc press" data-gs="backup">Backup ${esc(ymLabel(S.ym))} ke Google Sheets</button><button class="btn press" data-gs="import">Impor ${esc(ymLabel(S.ym))} dari Google Sheets</button>${sh.spreadsheetId?`<a class="btn" href="https://docs.google.com/spreadsheets/d/${esc(sh.spreadsheetId)}/edit" target="_blank" rel="noopener">Buka spreadsheet ↗</a>`:""}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${S.isOwner&&!S.ro?`<button class="btn acc press" data-sbnow ${S.sbBusy?"disabled":""}>${S.sbBusy?"Membuat backup…":"Backup "+esc(ymLabel(S.ym))+" ke spreadsheet bulanan"}</button>`:""}${sbRec(S.ym)?`<a class="btn" href="${esc(sbRec(S.ym).url)}" target="_blank" rel="noopener">Buka backup ${esc(ymLabel(S.ym))} ↗</a>`:""}<button class="btn press" data-gs="import">Impor ${esc(ymLabel(S.ym))} dari Google Sheets</button>${sh.spreadsheetId?`<a class="btn" href="https://docs.google.com/spreadsheets/d/${esc(sh.spreadsheetId)}/edit" target="_blank" rel="noopener">Buka spreadsheet ↗</a>`:""}</div>
   <p class="note" id="gsProgress">${esc(S.busy||"")}</p>${sh.lastBackup?`<p class="note">Backup terakhir: ${esc(sh.lastBackup)}</p>`:""}${sh.lastImport?`<p class="note">Impor terakhir: ${esc(sh.lastImport)}</p>`:""}</article>`}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-gs]");if(!b)return;if(b.dataset.gs==="backup")backupMonth();else importMonth()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-gs]");if(!b)return;if(b.dataset.gs==="import")importMonth()});
 document.addEventListener("change",e=>{if(e.target.id==="gsId"){S.sheet.spreadsheetId=e.target.value.trim().replace(/^.*\/d\/([^/]+).*$/,"$1");render();toast("ID spreadsheet disimpan")}});
 
 /* ---- campaigns: name, keywords, color ---- */
@@ -4509,7 +4638,7 @@ document.addEventListener("click",e=>{
   const d=e.target.closest("[data-campdel]");if(d){S.campaigns.splice(+d.dataset.campdel,1);render()}});
 /* ---- links: #beranda, #pengaturan, #b-KODE ---- */
 function viewFromHash(){const h=decodeURIComponent(location.hash.slice(1));if(h==="lama")return "lama";if(h==="catatan")return "catatan";if(h==="pengaturan")return S.ro?"beranda":"pengaturan";if(h.startsWith("b-")&&byCode(h.slice(2)))return h.slice(2);return "beranda"}
-window.addEventListener("hashchange",()=>{const v=viewFromHash();if(v!==S.view){S.view=v;S.cs=null;render()}});
+window.addEventListener("hashchange",()=>{const v=viewFromHash();if(v!==S.view){S.view=v;S.cs=null;S.scrolledFor="";S.land=true;render()}});
 
 /* ---- loading the settings. Rule: the built-in defaults are never treated as "my changes".
    - the first load fails: nothing is shown as ready, nothing can be saved, and loading is retried by itself;
@@ -4562,9 +4691,15 @@ async function gotSettings(d,gen){
 }
 /* ---- today marker ---- */
 function isToday(d){const t=new Date();return S.ym===t.getFullYear()+"-"+pad2(t.getMonth()+1)&&d===t.getDate()}
-function scrollToToday(){const key=S.view+"|"+S.ym;if(S.scrolledFor===key)return;S.scrolledFor=key;
-  const w=document.querySelector(".sheet-wrap"),c=document.getElementById("todayCell");if(!w||!c)return;
-  const th=w.querySelector("thead");w.scrollTop=Math.max(0,(c.closest("tr").offsetTop-(th?th.offsetHeight:0))*tabZ(w)-4)}
+const rowTop=(w,tr)=>{const th=w.querySelector("thead");return Math.max(0,(tr.offsetTop-(th?th.offsetHeight:0))*tabZ(w)-4)};
+/* a content plan opens with the table on top of the screen and today's date as its first row (S.land: just opened, or the button "Hari Ini") */
+S.land=true;
+function scrollToToday(){const key=S.view+"|"+S.ym;if(S.scrolledFor===key)return;
+  const w=document.querySelector(".sheet-wrap[data-code]");if(!w)return;S.scrolledFor=key;const land=S.land;S.land=false;
+  const put=()=>{const c=document.getElementById("todayCell");w.scrollTop=c?rowTop(w,c.closest("tr")):0;if(land)sheetToTop(w);return [w.scrollTop,window.scrollY]};
+  const at=put();
+  /* fonts and pictures that arrive a moment later move the rows: line up once more, unless the person already scrolled */
+  if(land)setTimeout(()=>{if(w.isConnected&&S.scrolledFor===key&&Math.abs(w.scrollTop-at[0])<2&&Math.abs(window.scrollY-at[1])<2)put()},450)}
 /* ---- column widths: drag the edge of a header; shared by all TikTok brands (and separately for Instagram) ---- */
 S.colW={tt:{},ig:{}};
 const colStyle=document.createElement("style");document.head.appendChild(colStyle);
