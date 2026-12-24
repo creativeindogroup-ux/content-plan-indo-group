@@ -1004,6 +1004,14 @@ body.ro [data-go="pengaturan"],body.ro [data-newc]{display:none!important}/* ===
 .nysnd{font:inherit;font-size:13px;font-weight:600;background:none;border:0;color:#7A5638;cursor:pointer;padding:6px 10px;border-radius:8px;min-height:32px}.nysnd:hover{background:#F3E9DC}.nysnd:focus-visible{outline:2px solid #C08A5A}
 .modal.nypop .btn:focus-visible{outline:2px solid #C08A5A;outline-offset:3px;box-shadow:none}
 @media (prefers-reduced-motion:no-preference){.modal.nypop{animation:nyin .45s cubic-bezier(.2,.9,.3,1.2)}@keyframes nyin{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}}}
+/* folded Sunday: the whole row opens it, and its button stays in view when the table is scrolled sideways */
+body:not(.ro) .sheet tr.minggu[data-sund]{cursor:pointer}
+body:not(.ro) .sheet tr.minggu[data-sund]:hover td:not(.tgl):not(.hari):not(.rn){filter:brightness(1.12)}
+.sheet tr.minggu [data-opensun]{position:sticky;left:178px}
+/* ==== motif recap split per placement ==== */
+.plgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px 26px;align-items:start}
+@media (min-width:1100px){.recap:has(.plgrid){grid-template-columns:repeat(3,minmax(0,1fr))}}.plgrid section{min-width:0}.plgrid h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}.plgrid h3 small{font-weight:500;color:var(--muted);font-size:12px}
+.plnote{border-left:3px solid var(--warn,#E08A2E);padding:6px 10px;margin:12px 0 0;font-size:12.5px;border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--warn,#E08A2E) 10%,transparent)}
 /* ==== quick menu on top of every brand page ==== */
 .qnav{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:6px;height:44px;margin:0 0 -8px;padding:0 0 0 2px;background:var(--bg);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .qnav::-webkit-scrollbar{display:none}
@@ -1231,7 +1239,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=52; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=54; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1962,7 +1970,16 @@ function sheetTable(b,rows,ctx){
   <div class="tzone">${gbar()}<div class="sheet-wrap ${dense?"dense":""} ${dn==="fit"?"fit":""} ${S.fmlOn?"fml":""} ${b.thOn?"thc":""} stc" tabindex="-1" data-kind="${kind}" data-code="${b.code}" style="--c:${b.color};${todayVars()}${stripeVars(b.code)}${b.thOn?`;--thc:${b.color};--thc-ink:${lum(b.color)>.55?"#1E1B18":"#FFFFFF"}`:""}">${motifDatalists(b.ig?S.brands.map(x=>x.code):[b.code],b.ig)}<table class="sheet" style="width:${tot}px${isTz()&&dn!=="fit"&&S.tz!==1?`;zoom:${S.tz}`:""}"><colgroup><col style="width:${COLRN}px">${cg}</colgroup><thead><tr class="letters"><th class="rn corner" data-all title="Pilih semua sel"></th>${letters}</tr><tr class="labels"><th class="rn" data-all title="Pilih semua sel">1</th>${th}</tr></thead><tbody>${body}</tbody></table></div><div class="hbar" hidden aria-hidden="true"><div></div></div></div>`;
 }
 /* rekap motif TikTok: keranjang kuning vs non keranjang */
-function motifKKTable(b){
+/* a brand with a PLACEMENT dropdown column: percentages and motifs per account (Akun Pemasaran / Akun Utama), each account on its own 100% */
+function motifSplit(b,real){const col=colsOf(b).find(c=>c.type==="dropdown"&&/^\s*placement\b/i.test(c.label||""));if(!col||!real.length)return "";
+  const N=v=>String(v||"").trim().replace(/\s+/g," ").toUpperCase(),names=[...new Set([...getList(colList(col,b)).map(N),...real.map(r=>N(r[col.key]))])].filter(Boolean).sort((a,c)=>/PEMASARAN/.test(c)-/PEMASARAN/.test(a)),none=real.filter(r=>!N(r[col.key])).length;
+  if(!names.length||none===real.length)return "";
+  const nice=n=>n.toLowerCase().replace(/(^|\s)\S/g,x=>x.toUpperCase()),part=n=>{const rs=real.filter(r=>N(r[col.key])===n),t=rs.length,kk=rs.filter(r=>r.kerkun).length,non=t-kk,p=t?Math.round(kk/t*100):0,ms=motifCounts(rs).map(([m,v])=>[m,v.kk,v.n-v.kk,v.n]),sum=ms.reduce((a,r)=>[a[0]+r[1],a[1]+r[2],a[2]+r[3]],[0,0,0]);
+    return `<section data-pl="${esc(n)}"><h3>${esc(nice(n))}<small>${t} konten</small></h3>${t?`<div class="kkbar">${kk?`<span class="kk" style="flex:${kk}">Keranjang kuning <b>${kk}</b> (${p}%)</span>`:""}${non?`<span class="nk" style="flex:${non}">Non <b>${non}</b> (${100-p}%)</span>`:""}</div>
+      ${ms.length?`<table class="mini"><thead><tr><th>Motif</th><th class="n">Keranjang kuning</th><th class="n">Non keranjang</th><th class="n">Total</th></tr></thead><tbody>${ms.map(r=>`<tr><td>${esc(r[0])}</td><td class="n kkc">${r[1]}</td><td class="n">${r[2]}</td><td class="n"><b>${r[3]}</b></td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="n">${sum[0]}</td><td class="n">${sum[1]}</td><td class="n">${sum[2]}</td></tr></tfoot></table>`:`<p class="sub">Motif belum diisi.</p>`}`:`<p class="sub">Belum ada konten di akun ini.</p>`}</section>`};
+  return `<article class="card lift" style="grid-column:1/-1"><div class="head"><div><h2>Rekap motif</h2><p class="sub">Dibagi per placement, persentase dihitung dari total masing-masing akun</p></div></div><div class="plgrid">${names.map(part).join("")}</div>
+    ${none?`<p class="plnote"><b>${none} konten</b> belum diisi ${esc(col.label)}, jadi belum masuk hitungan kedua akun.</p>`:""}<p class="note" style="margin-top:8px">Dihitung dari kolom KERKUN dan ${esc(col.label)}. Satu konten dengan beberapa motif dihitung di setiap motifnya.</p></article>`}
+function motifKKTable(b){const split=motifSplit(b,rowsOf(b.code).filter(counted));if(split)return split;
   const real=rowsOf(b.code).filter(counted), total=real.length, kk=real.filter(r=>r.kerkun).length, non=total-kk, pct=x=>total?Math.round(x/total*100):0;
   const rows=motifCounts(real).map(([m,v])=>[m,v.kk,v.n-v.kk,v.n]);
   const sum=rows.reduce((a,r)=>[a[0]+r[1],a[1]+r[2],a[2]+r[3]],[0,0,0]);
@@ -2344,7 +2361,7 @@ function saveField(el){if(S.ro){canWrite();render();return}
     if(f==="st")el.className=el.className.replace(/st-\w+/,"st-"+stClass(v));
     touch(); if(f==="pil"||f==="brand"||S.hasF||String(v)[0]==="="||el.closest("td.w-link"))render();else syncFx(); if(el.closest("td.w-link"))offerChip(r,f); return}
   if(v===""||v===false)return;
-  pushUndo(true); const nr={id:rid(),d:+tr.dataset.date,[f]:v}; rs.push(nr); remapGhost(nr.d,nr.id);
+  pushUndo(true); const nr={id:rid(),d:+tr.dataset.date,[f]:v}; rs.push(nr); remapGhost(nr.d,nr.id); touch();
   toast("Konten baru ditambahkan di tanggal "+tr.dataset.date); render();
 }
 function confirmBox(title,msg,ok){return new Promise(res=>{const sc=document.createElement("div");sc.className="scrim";const m=document.createElement("div");m.className="modal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
@@ -2365,7 +2382,9 @@ const snapOf=ym=>({ym,snap:JSON.stringify(S.data[ym]||{}),cols:JSON.stringify(co
 /* undo/redo like Google Sheets: only the cells MY action changed are put back, on top of the current data,
    so other people's edits (any brand) and other brands are never reverted. Each entry keeps the state just before
    the action and the state right after it (taken once the action has finished). */
-function pushUndo(quiet){const u=snapOf(S.ym);S.undo.push(u);setTimeout(()=>{if(!u.after)u.after=snapOf(u.ym)},0);if(S.undo.length>60)S.undo.shift();S.redo=[];if(!quiet)touch()}
+function pushUndo(quiet){const u=snapOf(S.ym);S.undo.push(u);const tn=S.tn||0;setTimeout(()=>{if(!u.after)u.after=snapOf(u.ym);
+  /* safety net: whatever changed the content but forgot to save it is saved here */
+  if((S.tn||0)===tn&&!S.ro&&(u.after.snap!==u.snap||u.after.meta!==u.meta))touch(u.ym)},0);if(S.undo.length>60)S.undo.shift();S.redo=[];if(!quiet)touch()}
 function applyDelta(ym,F,T){const P=s=>s?JSON.parse(s):null,J=JSON.stringify;
   const fr=P(F.snap)||{},tr=P(T.snap)||{},m=S.data[ym]||(S.data[ym]={});
   new Set([...Object.keys(fr),...Object.keys(tr)]).forEach(code=>{const a=fr[code]||[],b=tr[code]||[];if(J(a)===J(b))return;const ops=diffOps({rows:a},{rows:b});if(ops.length)m[code]=applyOps({rows:m[code]||[]},ops,{}).rows});
@@ -3227,7 +3246,7 @@ document.addEventListener("click",e=>{
   const sc=e.target.closest("[data-fscope]");if(sc){const was=filterScope(b.code),now=sc.dataset.fscope;if(was===now)return;const cur=activeFilters(b.code);lsSet("cpig-fs-"+b.code,now);
     if(now==="all"&&Object.keys(cur).length&&!Object.keys(S.sharedFilters[b.code]||{}).length)S.sharedFilters[b.code]=JSON.parse(JSON.stringify(cur));
     render();toast(now==="all"?"Filter sekarang berlaku untuk semua anggota tim":"Filter sekarang hanya berlaku untuk Anda");return}
-  const os=e.target.closest("[data-opensun]");if(os){S.openSun.add(os.dataset.opensun);render();return}
+  const os=S.ro?null:e.target.closest(".sheet tr.minggu[data-sund]");if(os){const d=os.dataset.sund,b=curB(),c=selCols()[0];if(b){S.openSun.add(b.code+"|"+S.ym+"|"+d);render();const w=document.querySelector(".sheet-wrap[data-code]");if(c&&trOf("g"+d)){setSel({rk:"g"+d,ck:c.key},{rk:"g"+d,ck:c.key});if(w)w.focus({preventScroll:true})}}return}
   if(e.target.closest("[data-undo]")){undo();return}
   if(e.target.closest("[data-unhide]")){if(S.isOwner)openAddDate();else unhideAll();return}
 });
@@ -3990,7 +4009,7 @@ function pendCount(){let n=0;for(const p of Object.values(S.pend))n+=p.n||0;if(S
 function hasPending(){return !!(persistT||persisting||Object.keys(S.pend).length||S.pendSet||lsGet(JTY,"")||odPend())}
 function offlineMsg(){const n=pendCount();return (navigator.onLine===false?"Offline":"Koneksi terputus")+(n?` · ${n} perubahan aman di perangkat`:"")}
 function syncIdle(){if(!persistT&&!persisting&&!Object.keys(S.pend).length&&!S.pendSet&&!Object.keys(S.jr||{}).length&&!odPend())setSync("ok","Tersimpan")}
-function touch(ym){S.gcache={};if(S.ro)return;ym=typeof ym==="string"?ym:S.ym;
+function touch(ym){S.tn=(S.tn||0)+1;S.gcache={};if(S.ro)return;ym=typeof ym==="string"?ym:S.ym;
   if(DB.db&&!S.srv[ym]){toast("Data bulan ini belum selesai dimuat, jadi perubahan terakhir belum disimpan. Tunggu sebentar, lalu ulangi");return} /* never save against an unknown server version */
   const p=S.pend[ym]||(S.pend[ym]={base:Object.assign({},S.saved[ym]||{}),baseDocs:jclone(S.srv[ym]||{}),n:0,v:0,t0:Date.now()});
   p.n++;p.v++;jSave(ym);
