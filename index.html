@@ -1008,6 +1008,9 @@ body.ro [data-go="pengaturan"],body.ro [data-newc]{display:none!important}/* ===
 body:not(.ro) .sheet tr.minggu[data-sund]{cursor:pointer}
 body:not(.ro) .sheet tr.minggu[data-sund]:hover td:not(.tgl):not(.hari):not(.rn){filter:brightness(1.12)}
 .sheet tr.minggu [data-opensun]{position:sticky;left:178px}
+/* ==== rows of Akun Pemasaran: the same day color, one step deeper (date, day, option colors and hand-picked colors stay as they are) ==== */
+.sheet-wrap.stc .sheet tr.plm{--plT:color-mix(in srgb,color-mix(in srgb,var(--stB) 60%,var(--ink)) 13%,transparent)}
+.sheet-wrap.stc .sheet tr.plm td:not(.tgl):not(.hari):not(.rn):not([data-bg]){background-image:linear-gradient(var(--plT),var(--plT))}
 /* ==== motif recap split per placement ==== */
 .plgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px 26px;align-items:start}
 @media (min-width:1100px){.recap:has(.plgrid){grid-template-columns:repeat(3,minmax(0,1fr))}}.plgrid section{min-width:0}.plgrid h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}.plgrid h3 small{font-weight:500;color:var(--muted);font-size:12px}
@@ -1239,7 +1242,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=54; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=55; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1927,6 +1930,7 @@ function sheetTable(b,rows,ctx){
   const {G,lay,hid}=layoutOf(b,rows);
   S.grid=G;
   let body="";
+  const plc=plCol(b);
   for(const L of lay){const d=L.d,wd=dow(d),alt=wd===0?"sun":(d%2===0)?"alt":"dayA",fz=k=>ctx.frz.has(k)?"stk":"";
     if(L.sun){if(filtering)continue;const td=isToday(d);body+=`<tr class="minggu daystart ${td?"tday tdlast":""}" data-n="${L.num}" data-sund="${d}"><td class="rn">${L.num}</td><td class="tgl ${fz("tgl")} ${td?"today":""}" ${td?'id="todayCell"':""} data-k="tgl">${d}${td?"<small>HARI INI</small>":""}</td><td class="hari ${fz("hari")}" data-k="hari">MINGGU</td><td colspan="${span-2}"><button class="btn sm press" data-opensun="${esc(L.sun)}">+ Isi konten hari Minggu</button></td></tr>`;continue}
     let its=L.items;if(filtering){its=its.filter(x=>x.r&&passFilter(x.r,flt,cols));if(!its.length)continue}
@@ -1935,7 +1939,7 @@ function sheetTable(b,rows,ctx){
     const n2=its.length;
     its.forEach((x,ix)=>{
       const r=x.r,v=r||{_ghost:d},c=r&&campOf(r),promo=r&&!c&&/promo/i.test(v.pil||"");
-      body+=`<tr class="${alt} ${ix===0?"daystart":""} ${isToday(d)?"tday"+(ix===n2-1?" tdlast":""):""} ${r?"":"ghost"} ${c?"camp":""} ${promo?"promo":""}" ${r?`data-id="${r.id}"`:`data-date="${d}"`} data-n="${x.num}" style="${c?`--cc:${c.color};`:""}${r&&r.rh?`height:${+r.rh}px`:""}">`;
+      body+=`<tr class="${alt} ${ix===0?"daystart":""} ${isToday(d)?"tday"+(ix===n2-1?" tdlast":""):""} ${r?"":"ghost"} ${c?"camp":""} ${promo?"promo":""} ${isPlm(r,plc)?"plm":""}" ${r?`data-id="${r.id}"`:`data-date="${d}"`} data-n="${x.num}" style="${c?`--cc:${c.color};`:""}${r&&r.rh?`height:${+r.rh}px`:""}">`;
       body+=`<td class="rn" title="Baris ${x.num}${r&&!S.ro?" · tahan lalu geser untuk memindah":""}">${r&&!S.ro?`<span class="rgrip" title="Tahan lalu geser ke atas / bawah untuk memindah baris" aria-hidden="true">⠿</span>`:""}${x.num}${r&&S.isOwner&&!S.ro?`<span class="rrz" data-rrz title="Tarik untuk mengubah tinggi baris, klik dua kali untuk otomatis"></span>`:""}</td>`;
       for(const col of cols){
         /* the date & day stick under the column titles while the rows of that day scroll by */
@@ -1971,7 +1975,8 @@ function sheetTable(b,rows,ctx){
 }
 /* rekap motif TikTok: keranjang kuning vs non keranjang */
 /* a brand with a PLACEMENT dropdown column: percentages and motifs per account (Akun Pemasaran / Akun Utama), each account on its own 100% */
-function motifSplit(b,real){const col=colsOf(b).find(c=>c.type==="dropdown"&&/^\s*placement\b/i.test(c.label||""));if(!col||!real.length)return "";
+const plCol=b=>colsOf(b).find(c=>c.type==="dropdown"&&/^\s*placement\b/i.test(c.label||"")),isPlm=(r,col)=>!!(r&&col&&/pemasaran/i.test(String(r[col.key]||"")));
+function motifSplit(b,real){const col=plCol(b);if(!col||!real.length)return "";
   const N=v=>String(v||"").trim().replace(/\s+/g," ").toUpperCase(),names=[...new Set([...getList(colList(col,b)).map(N),...real.map(r=>N(r[col.key]))])].filter(Boolean).sort((a,c)=>/PEMASARAN/.test(c)-/PEMASARAN/.test(a)),none=real.filter(r=>!N(r[col.key])).length;
   if(!names.length||none===real.length)return "";
   const nice=n=>n.toLowerCase().replace(/(^|\s)\S/g,x=>x.toUpperCase()),part=n=>{const rs=real.filter(r=>N(r[col.key])===n),t=rs.length,kk=rs.filter(r=>r.kerkun).length,non=t-kk,p=t?Math.round(kk/t*100):0,ms=motifCounts(rs).map(([m,v])=>[m,v.kk,v.n-v.kk,v.n]),sum=ms.reduce((a,r)=>[a[0]+r[1],a[1]+r[2],a[2]+r[3]],[0,0,0]);
@@ -2946,6 +2951,7 @@ async function exportPdf(sel){if(S.ro){toast("Export PDF hanya untuk editor dan 
   const T=S.theme||{},dark=lum(T.raised||"#ffffff")<.3,RAISED=!dark&&hexOk(T.raised)?T.raised:"#ffffff",INK=!dark&&hexOk(T.ink)?T.ink:"#1c1b1a",GRID=!dark&&hexOk(T.grid)?T.grid:"#ddd7d0",SUN="#c8473b",
     sp=S.stripe[b.code]||{},K=(sp.k>=2&&sp.k<=60?+sp.k:9)/100,cA=hexOk(sp.a)?sp.a:RAISED,cB=hexOk(sp.b)?sp.b:INK,cS=hexOk(sp.sun)?sp.sun:SUN,TH=b.thOn&&hexOk(b.color)?b.color:hexOk(T["th-bg"])?T["th-bg"]:"#4a3527",THI=b.thOn?(lum(b.color)>.55?"#1e1b18":"#ffffff"):hexOk(T["th-ink"])?T["th-ink"]:"#f7efe6";
   const rowBg=(d,m)=>{const w=dow(d);return w===0?cMix(cS,Math.min(1,K*(m?3:1.5)),RAISED):cMix(d%2===0?cB:cA,Math.min(1,K*(m?1.7:1)),RAISED)};
+  const plc=plCol(b),plT=cMix(cB,.6,INK);
   const probe=new JsPDF({unit:"pt",format:[600,600]}),pen0=pdfPen(probe);
   const W=cols.map(c=>colW(kind,c,false)*PX),X=[M];W.forEach((w,i)=>X.push(X[i]+w));const TW=X[X.length-1]-M;
   const cfr=(S.cf[b.code]||[]).filter(x=>x&&x.keys&&x.keys.length),oldGrid=S.grid;S.grid=G;
@@ -2958,7 +2964,7 @@ async function exportPdf(sel){if(S.ro){toast("Export PDF hanya untuk editor dan 
       cols.forEach((col,ci)=>{if(dayCols.includes(col))return;const ck=r?r.id+"|"+col.key:"";if(ck&&cover.has(ck))return;const z=ck&&spans[ck]||[1,1];
         const cfs=r&&cfr.length?cfHit(cfr,col,r,{b,num:x.num,d:g.d}):null,f=Object.assign(fmtOf(r||{},col.key),cfs||{}),val=r?r[col.key]:"";
         const oc=cfs&&cfs.bg?"":col.type==="dropdown"?cellColor(colList(col,b),val):col.type==="brand"?cellColor("brand",val):"",occ=hexOk(oc)?oc:"";
-        const bg=hexOk(f.bg)?f.bg:occ?cMix(occ,.32,RAISED):rowBg(g.d),ink=hexOk(f.fc)?f.fc:occ?cMix(occ,.58,"#111111"):INK;if(occ)f.b=true;
+        const bg=hexOk(f.bg)?f.bg:occ?cMix(occ,.32,RAISED):isPlm(r,plc)?cMix(plT,.13,rowBg(g.d)):rowBg(g.d),ink=hexOk(f.fc)?f.fc:occ?cMix(occ,.58,"#111111"):INK;if(occ)f.b=true;
         const w=X[ci+z[1]]-X[ci]-2*PAD,runs=col.type==="check"?[]:pdfRuns(r,col,b,f,ink);if(col.key==="pil"&&(c||promo))runs.push(["\n"+(c?c.name:"Promo"),{b:true,fc:"#7B756E",z:7.2}]);
         let lines=runs.length?pen0.lay(runs,w):[];if(f.wr==="clip")lines=lines.slice(0,1);
         cells.push({r0:ri,rs:z[0],c0:ci,cs:z[1],bg,lines,h:lines.reduce((a,l)=>a+l.h,0),ta:f.ta||(col.type==="number"||f.nf&&f.nf!=="text"?"right":"left"),va:f.va||(col.type==="check"||col.type==="dropdown"||col.type==="brand"?"middle":"top"),bd:String(f.bd||""),chk:col.type==="check"&&r?(val?2:1):0,ink})});
