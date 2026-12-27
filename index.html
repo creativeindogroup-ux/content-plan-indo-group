@@ -1242,7 +1242,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=55; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=56; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1481,7 +1481,7 @@ async function loadMonthOnce(ym){if(S.data[ym]||S.once[ym]||!DB.db)return;S.once
   try{const q=await DB.db.collection(`months/${ym}/tabs`).get();const byTab={},metaM={};q.docs.forEach(d=>{const v=d.data();if(v.meta)metaM[v.code]=v.meta;(byTab[v.code]=byTab[v.code]||[]).push([v.week,v.rows||[]])});
     if(!S.data[ym]){const m={};for(const [c,arr] of Object.entries(byTab))m[c]=JSON.parse(JSON.stringify(arr.sort((a,b)=>a[0]-b[0]).flatMap(x=>x[1])));S.data[ym]=m;S.meta[ym]=metaM;ingest(ym,q.docs);applyJournal(ym)}
     S.once[ym]=true}catch(_){S.once[ym]="err"}
-  if(!sheetBusy())render()}
+  if(sheetBusy())S.needRender=true;else render(true)}
 function itemsIn(range,code){const [a,b]=range,out=[];let ym=a.slice(0,7),g=0;
   while(ym<=b.slice(0,7)&&g++<36){const m=S.data[ym];if(!m&&ym!==S.ym)loadMonthOnce(ym);
     if(m)for(const bb of all()){if(code&&bb.code!==code)continue;(m[bb.code]||[]).forEach(r=>{if(!counted(r))return;const iso=ym+"-"+pad2(r.d);if(iso<a||iso>b)return;out.push({b:bb,r,ym,iso})})}
@@ -2152,7 +2152,7 @@ async function copyText(s){try{await navigator.clipboard.writeText(s);return tru
 document.addEventListener("click",e=>{const b=e.target.closest(".pidcp");if(!b)return;e.preventDefault();e.stopPropagation();copyText(b.dataset.copy).then(ok=>{toast(ok?`PID ${b.dataset.copyk} disalin: ${b.dataset.copy}`:"Tidak bisa menyalin otomatis. Blok angkanya lalu Ctrl+C");if(ok){b.classList.add("done");setTimeout(()=>b.classList.remove("done"),1200)}})});
 /* ---- horizontal scroll bar that stays on screen (like Google Sheets) ---- */
 function syncHbar(){document.querySelectorAll(".hbar").forEach(h=>{const w=h.previousElementSibling;if(!w||!w.classList.contains("sheet-wrap"))return;const over=w.scrollWidth>w.clientWidth+2;h.hidden=!over;h.firstElementChild.style.width=w.scrollWidth+"px";if(Math.abs(h.scrollLeft-w.scrollLeft)>1)h.scrollLeft=w.scrollLeft;h.style.visibility=w.getBoundingClientRect().bottom<=innerHeight+1?"hidden":"visible"})}
-window.addEventListener("scroll",()=>{if(document.querySelector(".hbar:not([hidden])"))syncHbar()},{passive:true});
+let hbT=0;window.addEventListener("scroll",()=>{if(!hbT)hbT=requestAnimationFrame(()=>{hbT=0;if(document.querySelector(".hbar:not([hidden])"))syncHbar()})},{passive:true});
 document.addEventListener("scroll",e=>{const el=e.target;if(!el||!el.classList)return;
   if(el.classList.contains("hbar")){const w=el.previousElementSibling;if(w&&Math.abs(w.scrollLeft-el.scrollLeft)>1)w.scrollLeft=el.scrollLeft}
   else if(el.classList.contains("sheet-wrap")){const h=el.nextElementSibling;if(h&&h.classList.contains("hbar")&&Math.abs(h.scrollLeft-el.scrollLeft)>1)h.scrollLeft=el.scrollLeft}},true);
@@ -2300,8 +2300,35 @@ document.addEventListener("click",e=>{
 /* height of the sticky column titles, so the sticky date/day sit right under them */
 function watchHead(){const w=document.querySelector(".sheet-wrap"),th=w&&w.querySelector("thead");if(!th)return;const set=()=>{const v=th.offsetHeight+"px";if(w.style.getPropertyValue("--thh")!==v)w.style.setProperty("--thh",v)};set();
   if(window.ResizeObserver&&!th._ro){th._ro=new ResizeObserver(set);th._ro.observe(th)}}
-function render(){
-  renderNav();
+/* pictures keep their shape while they load again, so the rows under them do not move */
+const PRAT={};document.addEventListener("load",e=>{const i=e.target;if(i&&i.tagName==="IMG"&&i.naturalWidth&&i.closest(".thumb"))PRAT[i.getAttribute("src")]=i.naturalWidth/i.naturalHeight},true);
+const picShape=n=>n.querySelectorAll(".thumb img").forEach(i=>{const r=PRAT[i.getAttribute("src")];if(r)i.style.aspectRatio=r});
+/* live update: data from the team replaces only the parts of the page that changed (old and new page text are compared),
+   the table itself, its scroll position and its pictures stay. Returns false when a complete redraw is needed. */
+function patchMain(m,H){
+  const A=document.createElement("template"),B=document.createElement("template");A.innerHTML=m._H;B.innerHTML=H;
+  const bare=n=>[...n.childNodes].every(c=>c.nodeType===1||c.nodeType===8||!c.data.trim()),own=(a,b)=>a.cloneNode(false).isEqualNode(b.cloneNode(false)),hasT=n=>n.matches(".sheet-wrap")||!!n.querySelector(".sheet-wrap");
+  const plan=[];let ok=bare(A.content)&&bare(B.content);
+  const walk=(L,a,b)=>{const ac=[...a.children],bc=[...b.children],lc=[...L.children];if(lc.length!==ac.length||lc.some((x,k)=>x.tagName!==ac[k].tagName)){ok=false;return}
+    let i=0,j=0;while(i<ac.length&&i<bc.length&&ac[i].isEqualNode(bc[i]))i++;
+    while(j<ac.length-i&&j<bc.length-i&&ac[ac.length-1-j].isEqualNode(bc[bc.length-1-j]))j++;
+    const am=ac.slice(i,ac.length-j),bm=bc.slice(i,bc.length-j),lm=lc.slice(i,ac.length-j);
+    if(am.length!==bm.length){if(am.some(hasT)||bm.some(hasT)){ok=false;return}plan.push([L,lm,bm,lc[ac.length-j]||null]);return}
+    am.forEach((x,k)=>{const y=bm[k];if(!ok||x.isEqualNode(y))return;
+      if(x.tagName===y.tagName&&x.tagName!=="TR"&&x.children.length&&bare(x)&&bare(y)&&own(x,y)&&lm[k].children.length===x.children.length)walk(lm[k],x,y);
+      else if(hasT(x)||hasT(y))ok=false;else plan.push([L,[lm[k]],[y],lm[k].nextSibling])})};
+  if(ok)walk(m,A.content,B.content);if(!ok)return false;
+  const w=m.querySelector(".sheet-wrap[data-code]"),cut=w?[...w.querySelectorAll("thead th.stkx[data-k]")].map(x=>x.dataset.k):[];
+  const add=y=>{const n=document.importNode(y,true);picShape(n);cut.forEach(k=>n.querySelectorAll(`.stk[data-k="${CSS.escape(k)}"]`).forEach(c=>c.classList.replace("stk","stkx")));return n};
+  plan.forEach(([L,del,ins,ref])=>{const f=document.createDocumentFragment();ins.forEach(y=>f.append(add(y)));L.insertBefore(f,del[0]||ref);del.forEach(x=>x.remove())});
+  /* cells typed here without a redraw: a row that still shows something else than the data is replaced too */
+  const q=".sheet-wrap tbody>tr",lr=m.querySelectorAll(q),br=B.content.querySelectorAll(q);if(lr.length!==br.length)return false;
+  const F="input,select,textarea";lr.forEach((r,i)=>{const a=r.querySelectorAll(F),b=br[i].querySelectorAll(F);if(a.length!==b.length||[...a].some((x,k)=>x.type==="checkbox"?x.checked!==b[k].checked:x.value!==b[k].value))r.replaceWith(add(br[i]))});
+  return true}
+/* first row in view and its distance to the top, to put the table back exactly there after rows above it changed height */
+function rowInView(w){if(!w)return null;const z=tabZ(w),th=w.querySelector("thead"),t=w.scrollTop+(th?th.offsetHeight*z:0);for(const r of w.querySelectorAll("tbody>tr[data-id]"))if((r.offsetTop+r.offsetHeight)*z>t+1)return {id:r.dataset.id,off:r.offsetTop*z-w.scrollTop};return null}
+function render(live){
+  live=live===true;renderNav();
   const m=document.getElementById("main"); const b=byCode(S.view);
   const empty=()=>`<div class="top"><h1>CONTENT PLAN INDO GROUP<small>${esc(ymLabel(S.ym))}${b?" · "+esc(b.name):""}</small></h1></div>
     <section class="card empty"><b>Template ${esc(ymLabel(S.ym))} sudah siap</b><p>Setiap brand dan Instagram otomatis berisi semua tanggal ${esc(ymLabel(S.ym))} dengan nama hari yang benar. Pilih brand di sidebar untuk mulai mengisi. Data setiap bulan tersimpan terpisah, jadi bulan sebelumnya tetap bisa dibuka lagi lewat tombol ‹ ›.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="btn acc press" data-go="${esc(S.brands[0].code)}">Mulai isi ${esc(S.brands[0].name)}</button><button class="btn press" data-go="pengaturan">Impor dari Google Sheets</button></div></section>`;
@@ -2309,17 +2336,25 @@ function render(){
   const w0=m.querySelector(".sheet-wrap"), keep=w0?[w0.scrollTop,w0.scrollLeft,S.lastView===S.view]:null;
   const waiting=()=>`<div class="top"><h1>CONTENT PLAN INDO GROUP<small>${esc(ymLabel(S.ym))}</small></h1></div><section class="card empty"><b>${S.err?"Data belum bisa dimuat":"Memuat content plan…"}</b><p>${esc(S.err||"Mengambil data "+ymLabel(S.ym)+" dari database.")}</p></section>`;
   if(S.ro&&S.view==="pengaturan")S.view="beranda";
-  m.innerHTML=heldBar()+(S.ro?`<div class="robar" role="status"><b>Mode baca saja</b><span>Anda bisa melihat, menyalin dan memfilter. ${window.CP_CONFIG?"Untuk mengedit, masuk dengan akun Google yang terdaftar sebagai Editor di tab AKSES.":"Untuk mengubah content plan, minta pemilik menambahkan email Anda sebagai Editor."}</span>${window.CP_CONFIG&&!(window.CP_AUTH&&window.CP_AUTH.me)?`<div id="roLogin" class="rologin"></div>`:""}</div>`:"")+(S.view==="lama"&&S.settingsReady?oldPage():S.view==="catatan"&&S.settingsReady?notesPage():S.view==="pengaturan"&&S.settingsReady?settings():(S.err||!S.settingsReady||(DB.db&&!S.loaded[S.ym]))?waiting():S.view==="beranda"&&!hasData()?empty():S.view==="beranda"?beranda():b?(b.ig?igPage(b):brandPage(b)):beranda());
+  const H=heldBar()+(S.ro?`<div class="robar" role="status"><b>Mode baca saja</b><span>Anda bisa melihat, menyalin dan memfilter. ${window.CP_CONFIG?"Untuk mengedit, masuk dengan akun Google yang terdaftar sebagai Editor di tab AKSES.":"Untuk mengubah content plan, minta pemilik menambahkan email Anda sebagai Editor."}</span>${window.CP_CONFIG&&!(window.CP_AUTH&&window.CP_AUTH.me)?`<div id="roLogin" class="rologin"></div>`:""}</div>`:"")+(S.view==="lama"&&S.settingsReady?oldPage():S.view==="catatan"&&S.settingsReady?notesPage():S.view==="pengaturan"&&S.settingsReady?settings():(S.err||!S.settingsReady||(DB.db&&!S.loaded[S.ym]))?waiting():S.view==="beranda"&&!hasData()?empty():S.view==="beranda"?beranda():b?(b.ig?igPage(b):brandPage(b)):beranda());
+  const same=live&&!S.jump&&!S.refocus&&m._H&&m._k===S.view+"|"+S.ym&&(!!b||S.view==="beranda")&&S.scrolledFor===(b?S.view+"|"+S.ym:S.scrolledFor);
+  if(same&&m._H===H&&m._tn===S.tn){syncBell();renderOnline();return} /* nothing on this page changed */
+  const view=keep&&keep[2]?rowInView(w0):null,y0=window.scrollY,part=same&&patchMain(m,H);
+  if(!part){m.innerHTML=H;picShape(m)}
+  m._H=H;m._k=S.view+"|"+S.ym;m._tn=S.tn;
   if(S.ro)m.querySelectorAll(".sheet input.cin,.sheet textarea.cin").forEach(x=>x.readOnly=true);
-  S.lastView=S.view;logView();
-  if(keep&&keep[2]){const w=m.querySelector(".sheet-wrap");if(w){w.scrollTop=keep[0];w.scrollLeft=keep[1]}}
+  const stay=keep&&keep[2]&&!S.jump&&!S.refocus&&S.scrolledFor===S.view+"|"+S.ym;S.lastView=S.view;logView();
+  if(!part&&keep&&keep[2]){const w=m.querySelector(".sheet-wrap");if(w){w.scrollTop=keep[0];w.scrollLeft=keep[1]}}
   syncFmtBar();
   const hop=S.jump;if(S.jump){const tr=document.querySelector(`.sheet tr[data-id="${S.jump}"]`);if(tr){const w=tr.closest(".sheet-wrap"),th=w.querySelector("thead");w.scrollTop=Math.max(0,(tr.offsetTop-(th?th.offsetHeight:0))*tabZ(w)-6);tr.classList.add("flash");setTimeout(()=>tr.classList.remove("flash"),2200);S.scrolledFor=S.view+"|"+S.ym;S.land=false;setTimeout(()=>{const r=document.querySelector(`.sheet tr[data-id="${hop}"]`);if(r){const x=r.closest(".sheet-wrap");x.scrollTop=rowTop(x,r);sheetToTop(x)}},0)}S.jump=null}
   maybeSaveSettings();
   paintSel(); if(S.refocus){const rf=S.refocus;S.refocus=null;focusCell(rf.rk,rf.ck,true)}else if(hadF&&S.cs&&rect()){if(rect().n>1){const w=m.querySelector(".sheet-wrap");w&&w.focus({preventScroll:true})}else{const fr=S.fresh;focusCell(S.cs.f.rk,S.cs.f.ck,fr)}}
-  fitTables(); applyFreeze(); autoSize(); if(!hop)scrollToToday(); syncBell(); syncHbar(); renderOnline(); watchHead(); syncTz(); syncRt(); requestAnimationFrame(syncRt); if(S.loaded[S.ym])setTimeout(maybeGreet,400);
-  const rl=document.getElementById("roLogin");if(rl&&window.CP_AUTH&&window.CP_AUTH.mountButton&&!window.CP_AUTH.mountButton(rl))rl.innerHTML="<button class='btn dark' data-cplogin>Masuk dengan Google</button>"; if(document.querySelector(".findp")){if(curB())runFind(false);else closeFind()}
-  m.querySelectorAll(".press[tabindex]").forEach(c=>c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.classList.add("pressed");setTimeout(()=>{c.classList.remove("pressed");go(c.dataset.go)},140)}}));
+  fitTables(); applyFreeze(); autoSize();
+  if(stay){const w=m.querySelector(".sheet-wrap[data-code]");if(w){const r=live&&view&&w.querySelector(`tr[data-id="${CSS.escape(view.id)}"]`),to=r?r.offsetTop*tabZ(w)-view.off:keep[0];if(Math.abs(w.scrollTop-to)>1&&(live||w.scrollTop<to))w.scrollTop=to}
+    if(live&&Math.abs(window.scrollY-y0)>1)window.scrollTo(0,y0)}
+  if(!hop)scrollToToday(); syncBell(); syncHbar(); renderOnline(); watchHead(); syncTz(); syncRt(); requestAnimationFrame(syncRt); if(S.loaded[S.ym])setTimeout(maybeGreet,400);
+  const rl=document.getElementById("roLogin");if(rl&&!rl.firstChild&&window.CP_AUTH&&window.CP_AUTH.mountButton&&!window.CP_AUTH.mountButton(rl))rl.innerHTML="<button class='btn dark' data-cplogin>Masuk dengan Google</button>"; if(document.querySelector(".findp")){if(curB())runFind(false);else closeFind()}
+  m.querySelectorAll(".press[tabindex]").forEach(c=>{if(c._kp)return;c._kp=true;c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.classList.add("pressed");setTimeout(()=>{c.classList.remove("pressed");go(c.dataset.go)},140)}})});
 }
 function go(v){const sc=document.getElementById("selCount");if(sc)sc.hidden=true;if(v==="pengaturan"&&S.ro)v="beranda";const moved=S.view!==v;S.view=v;S.cs=null;closeMenus();const h=v==="beranda"?"beranda":v==="pengaturan"?"pengaturan":v==="lama"?"lama":v==="catatan"?"catatan":"b-"+v;if(location.hash.slice(1)!==h)history.replaceState(null,"","#"+h);const hop=!!S.jump,tab=!!byCode(v);if(tab&&!hop){S.scrolledFor="";S.land=true}render();if(!hop&&!tab)window.scrollTo({top:0,behavior:"smooth"});
   const mn=document.getElementById("main");if(moved&&!calm()&&mn.animate)mn.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:280,easing:"cubic-bezier(.2,.8,.3,1)"})}
@@ -2630,7 +2665,7 @@ document.addEventListener("pointermove",e=>{const M=S.rmove;if(!M||e.pointerId!=
   rmPlace()});
 document.addEventListener("pointerup",e=>{if(!S.rmove||e.pointerId!==S.rmove.pid)return;const M=rmEnd(),cs=selCols();
   if(!M.on){if(cs.length)setSel({rk:M.id,ck:cs[0].key},{rk:M.id,ck:cs[cs.length-1].key})}else if(M.t)dropRows(M.rows.map(r=>r.id),M.t);
-  const w=document.querySelector(".sheet-wrap");if(w)w.focus({preventScroll:true});if(S.needRender&&!sheetBusy()){S.needRender=false;render()}});
+  const w=document.querySelector(".sheet-wrap");if(w)w.focus({preventScroll:true});if(S.needRender&&!sheetBusy()){S.needRender=false;render(true)}});
 document.addEventListener("pointercancel",e=>{if(S.rmove&&e.pointerId===S.rmove.pid)rmEnd()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.rmove){e.preventDefault();e.stopPropagation();rmEnd()}},true);
 document.addEventListener("contextmenu",e=>{if(S.rmove){e.preventDefault();e.stopPropagation()}},true);
@@ -3424,8 +3459,9 @@ function inkOf(t){const td=t.closest("td");const own=getComputedStyle(t).color;i
   const fc=td&&td.style.getPropertyValue("--fc").trim();if(fc)return fc;
   const c=td?getComputedStyle(td).color:"";return c&&!/rgba\([^)]*,\s*0\)|transparent/.test(c)?c:"var(--ink)"}
 /* the styled text layer sits exactly over its (transparent) textarea */
-function syncRt(){document.querySelectorAll(".sheet .rtv").forEach(v=>{const t=v.previousElementSibling;if(!t||t.tagName!=="TEXTAREA")return;const cs=getComputedStyle(t);
-  Object.assign(v.style,{left:t.offsetLeft+"px",top:t.offsetTop+"px",width:t.offsetWidth+"px",minHeight:t.offsetHeight+"px",paddingTop:cs.paddingTop,paddingRight:cs.paddingRight,paddingBottom:cs.paddingBottom,paddingLeft:cs.paddingLeft,fontSize:cs.fontSize,fontFamily:cs.fontFamily,lineHeight:cs.lineHeight,textAlign:cs.textAlign,color:inkOf(t),fontWeight:cs.fontWeight,fontStyle:cs.fontStyle,textDecoration:cs.textDecorationLine})})}
+function syncRt(){const put=[];document.querySelectorAll(".sheet .rtv").forEach(v=>{const t=v.previousElementSibling;if(!t||t.tagName!=="TEXTAREA")return;const cs=getComputedStyle(t);
+  put.push([v,{left:t.offsetLeft+"px",top:t.offsetTop+"px",width:t.offsetWidth+"px",minHeight:t.offsetHeight+"px",paddingTop:cs.paddingTop,paddingRight:cs.paddingRight,paddingBottom:cs.paddingBottom,paddingLeft:cs.paddingLeft,fontSize:cs.fontSize,fontFamily:cs.fontFamily,lineHeight:cs.lineHeight,textAlign:cs.textAlign,color:inkOf(t),fontWeight:cs.fontWeight,fontStyle:cs.fontStyle,textDecoration:cs.textDecorationLine}])});
+  put.forEach(([v,o])=>{const k=JSON.stringify(o);if(v._rt!==k){v._rt=k;Object.assign(v.style,o)}})}
 /* typing over a styled cell (type-to-replace) shows the plain text being typed */
 document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("hasrt")){t.classList.remove("hasrt");const v=t.nextElementSibling;if(v&&v.classList.contains("rtv"))v.remove()}},true);
 /* toolbar drop-down menus */
@@ -3917,7 +3953,8 @@ document.addEventListener("click",e=>{const n=e.target.closest(".navb");if(!n||c
 document.addEventListener("wheel",e=>{if(e.ctrlKey)return;const w=e.target.closest&&e.target.closest(".sheet-wrap");if(!w)return;
   const bar=w.parentElement.querySelector(".gbar"),r=w.getBoundingClientRect(),qn=document.querySelector("#main .qnav"),top=(bar?bar.getBoundingClientRect().height+14:10)+(qn?qn.getBoundingClientRect().height:0),down=e.deltaY>0,canScroll=down?w.scrollTop+w.clientHeight<w.scrollHeight-1:w.scrollTop>0;if(!canScroll)return;
   if(down&&r.top>top+1){e.preventDefault();window.scrollBy(0,Math.min(e.deltaY,r.top-top))}
-  else if(r.top<top-1){e.preventDefault();window.scrollBy(0,r.top-top)}},{passive:false});
+  /* page already past the top of the table: going down never pulls it back, going up follows the wheel instead of jumping */
+  else if(!down&&r.top<top-1){e.preventDefault();window.scrollBy(0,Math.max(e.deltaY,r.top-top))}},{passive:false});
 /* ---- motif typing with auto-detect ---- */
 function motifBrandOf(tr){const b=byCode(S.view);if(!b)return null;if(!b.ig)return b;const r=tr.dataset.id?rowById(tr.dataset.id):null;const sel=tr.querySelector('select[data-f="brand"]');return byCode(r&&r.brand||(sel&&sel.value)||"")}
 document.addEventListener("input",e=>{const el=e.target;if(!el.classList||!el.classList.contains("min"))return;
@@ -3985,8 +4022,12 @@ function syncFl(){if(syncFlEl)return syncFlEl;const src=document.getElementById(
   const chk=()=>{const r=src.getBoundingClientRect(),out=r.bottom<4||r.top>innerHeight||!src.offsetParent;if(out)f.dataset.show="1";else delete f.dataset.show;f.classList.toggle("show",out)};
   addEventListener("scroll",chk,{passive:true,capture:true});addEventListener("resize",chk,{passive:true});setTimeout(chk,0);return f}
 function dbErr(e){const c=e&&e.code||"";if(c==="quota_exceeded")return "Kapasitas database penuh.";if(c==="invalid_argument")return "Perubahan ditolak. Akun Anda mungkin hanya punya akses lihat.";if(c==="resource_exhausted")return "Terlalu banyak perubahan sekaligus, coba lagi sebentar.";return (e&&e.message)||"Terjadi kesalahan."}
-function sheetBusy(){if(S.tzp||S.rmove)return true;const a=document.activeElement;return !!(a&&a.closest&&a.closest(".sheet,.mlt,#actDate,#actWho"))}
-document.addEventListener("focusout",()=>setTimeout(()=>{if(S.needRender&&!sheetBusy()){S.needRender=false;render()}},80));
+/* no redraw while the page or a table is being scrolled: waiting updates are shown as soon as it stands still */
+let scrollEnd=0,scrollTm=null;
+document.addEventListener("scroll",e=>{const t=e.target;if(t!==document&&!(t.classList&&t.classList.contains("sheet-wrap")))return;scrollEnd=performance.now()+400;if(!scrollTm)scrollTm=setTimeout(scrollRest,420)},{passive:true,capture:true});
+function scrollRest(){const l=scrollEnd-performance.now();if(l>0){scrollTm=setTimeout(scrollRest,l+20);return}scrollTm=null;if(S.needRender&&!sheetBusy()){S.needRender=false;render(true)}}
+function sheetBusy(){if(S.tzp||S.rmove||performance.now()<scrollEnd)return true;const a=document.activeElement;return !!(a&&a.closest&&a.closest(".sheet,.mlt,#actDate,#actWho"))}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(S.needRender&&!sheetBusy()){S.needRender=false;render(true)}},80));
 
 /* ---- rows: stored per month as months/{ym}/tabs/{TAB}_w{week}; only changed weeks are written ---- */
 const weekOf=d=>Math.ceil(d/7);
@@ -4126,7 +4167,7 @@ function odShow(o){
     render();return}
   if(o.name==="reads"){nBadge();nMarkRead();if(S.view==="catatan")nReadsDraw();return}
   if(o.name==="backups"){if(S.view==="lama")render();return}
-  if(o.name==="stock"&&byCode(S.view)){if(sheetBusy())S.needRender=true;else render()}}
+  if(o.name==="stock"&&byCode(S.view)){if(sheetBusy())S.needRender=true;else render(true)}}
 /* Catatan: one page like a notepad with text formatting. Only the owner writes (the server refuses anybody else), everyone reads.
    "@name" tags an editor: that editor gets a red dot on the Catatan menu until they open the newest version.
    Who opened which version is kept in config/notes-read (each person writes only their own line); the owner sees that list.
@@ -4385,7 +4426,7 @@ async function persistMonth(ym){
   if(persisting){schedRetry(700);return}
   if(navigator.onLine===false){p.failed=true;setSync("bad",offlineMsg());schedRetry();return}
   persisting=true;S.savingYm=ym;const v0=p.v,retry=!!p.failed;let reRender=false;
-  const show=()=>{if(ym===S.ym){if(sheetBusy())S.needRender=true;else render()}};
+  const show=()=>{if(ym===S.ym){if(sheetBusy())S.needRender=true;else render(true)}};
   const rebase=(id,doc)=>{if(doc){p.base[id]=docSig(doc);p.baseDocs[id]=jclone(doc)}else{delete p.base[id];delete p.baseDocs[id]}};
   try{
     if(p.failed||ym!==S.ym||!S.loaded[ym]){const q=await tmo(DB.db.collection(`months/${ym}/tabs`).get(),20000);if(q.metadata&&q.metadata.fromCache)throw {code:"offline"};ingest(ym,q.docs)}
@@ -4484,7 +4525,7 @@ function subMonth(ym){
     const m={};for(const [code,arr] of Object.entries(byTab))m[code]=JSON.parse(JSON.stringify(arr.sort((a,b)=>a[0]-b[0]).flatMap(x=>x[1])));
     S.data[ym]=m;S.meta[ym]=metaM;applyJournal(ym);if(!S.ro&&!S.roUnknown&&normalizeRows(ym))setTimeout(()=>{if(!S.ro){S.quietLog=true;touch(ym)}},900);
     if(first&&S.loaded[ym]){migrateLegacy(ym);restoreTyping(ym);if(ym===S.ym&&!S.autoMonth){S.autoMonth=true;if(!all().some(b=>(m[b.code]||[]).some(hasContent)))openFilledMonth(ym)}}
-    if(ym===S.ym){if(sheetBusy())S.needRender=true;else render()}
+    if(ym===S.ym){if(sheetBusy())S.needRender=true;else render(true)}
   },err=>{setSync("bad","Tidak tersambung"); /* a month that could not be read is never shown as an empty, editable month */
     if(!S.loaded[ym]&&ym===S.ym){S.monthErr=true;S.err=dbErr(err)+" Mencoba lagi otomatis…";render()}
     S.monthTry=(S.monthTry||0)+1;setTimeout(()=>{if(ym===S.ym)subMonth(ym)},Math.min(30000,4000*S.monthTry))});
@@ -4747,7 +4788,7 @@ async function gotSettings(d,gen){
     if(S.pendSet)setTimeout(persistSettings,1200)}
   if(first&&Object.keys(S.pend).length)setTimeout(retryAll,1500);if(first)setTimeout(kickJournals,2500);if(first)odStart();
   if(first&&!S.subscribed){S.subscribed=true;S.view=viewFromHash();subMonth(S.ym);teamStart()}
-  if(sheetBusy())S.needRender=true;else render()}
+  if(sheetBusy())S.needRender=true;else render(!first)}
 /* ---- start ---- */async function boot(){
   S.view=viewFromHash();
   const use=n=>(window.claude&&typeof window.claude.use==="function")?window.claude.use(n).catch(()=>null):Promise.resolve(null);
@@ -4851,7 +4892,7 @@ function tzCommit(){const p=S.tzp;if(!p)return;S.tzp=null;clearTimeout(p.tm);can
       S.tzNext=z;applyFreeze();S.tzNext=0; /* with the new zoom, while sizes can still be read for free */
       t.style.zoom=z===1?"":z}
     w.scrollLeft=(p.sx+p.x0)*z/p.z0-p.x;w.scrollTop=(p.sy+p.y0)*z/p.z0-p.y;if(z!==p.z0){syncHbar();hidePv()}}
-  syncTz();if(S.needRender&&!sheetBusy()){S.needRender=false;render()}}
+  syncTz();if(S.needRender&&!sheetBusy()){S.needRender=false;render(true)}}
 /* buttons and Ctrl+scroll: quick taps add up, the table is laid out once after the last one */
 function tzNudge(dir,x,y){const w=tzWrap();if(!w)return;let p=S.tzp;if(p&&!p.tm)return; /* fingers are on the table */
   if(!p){p=tzStart(x==null?w.clientWidth/2:x,y==null?Math.min(w.clientHeight,innerHeight)/2:y);if(!p)return}
