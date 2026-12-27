@@ -1342,6 +1342,13 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 :root.mono .sheet-wrap.stc .sheet tbody tr td[data-k="st"] select.cin.has{background-color:var(--bg-2)!important;border-radius:99px;margin:5px;width:calc(100% - 10px)}
 :root.mono .sheet-wrap.stc .sheet tbody tr td[data-k="st"] select.cin.st-done{background-color:var(--mk)!important;color:var(--on-accent)}
 :root.mono .sheet-wrap.stc .sheet tbody tr.pnd td[data-k="st"] select.cin{background-color:transparent!important;color:var(--late);box-shadow:inset 0 0 0 1.3px var(--late);border-radius:99px;margin:5px;width:calc(100% - 10px)}
+/* status in its Pengaturan color */
+:root.mono .sheet-wrap.stc .sheet tbody tr td[data-k] select.cin.stc1{background-color:var(--sc)!important;color:var(--si)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 3px rgba(0,0,0,.35);border-radius:99px;margin:5px;width:calc(100% - 10px)}
+:root.mono .sheet-wrap.stc .sheet tbody tr td[data-k] select.cin.stc1{margin:5px 3px;width:calc(100% - 6px);height:22px;min-height:22px;line-height:20px;padding:0 2px;font-size:10px;text-overflow:clip;background-image:none;text-align:center;text-align-last:center}
+:root.mono .sheet-wrap.stc .sheet tbody tr td[data-k] select.cin.stc1.lg{font-size:9px;letter-spacing:-.02em}
+/* campaign period: dark maroon block, also on today's row and in both themes */
+:root.mono .sheet-wrap.stc .sheet tbody tr td.cmpg:not(.csel):not([data-bg]){--cell:#5a0f1c!important;--cellsh:inset 0 1px 0 rgba(255,255,255,.18),0 1px 1px rgba(0,0,0,.4),0 3px 6px -2px rgba(0,0,0,.45)}
+:root.mono .sheet-wrap.stc .sheet tbody tr td.cmpg:not(.csel):not([data-bg]) select.cin{color:#fff!important}
 :root.mono .sheet option{background:#fff;color:#111}:root.mono[data-dk] .sheet option{background:#262626;color:#f4f4f4}
 /* states drawn on the box: colors picked by hand, selection, search, AI at work */
 :root.mono .sheet-wrap.stc .sheet tbody tr td[data-bg]{--cell:var(--cbg)}
@@ -1398,7 +1405,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=57; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=58; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1998,7 +2005,10 @@ function linkLines(v){return String(v||"").split("\n").map(l=>l.trim()).filter(B
 function shortUrl(u){let s=u;try{const x=new URL(u);s=x.hostname.replace(/^www\./,"")+(x.pathname!=="/"?x.pathname:"")+(x.search?"?…":"")}catch(_){s=u.replace(/^https?:\/\//,"")}return s.length>38?s.slice(0,36)+"…":s}
 const AUTO_COL=["#5B6BD6","#2D8A6E","#C4507A","#C9961E","#2A8FC4","#8A6FB8","#E08A2E","#3D8B8B","#B5523B","#6E8B3D","#7C6A55","#A33B6B"];
 function cellColor(key,v){if(!v)return "";if(key==="brand"){const b=byCode(v);return b?b.color:""}const c=optColor(key,v);if(c)return c;let h=0;for(const ch of String(v))h=(h*31+ch.charCodeAt(0))>>>0;return AUTO_COL[h%AUTO_COL.length]}
-function selHtml(key,val,cls="",f=""){const o=[...new Set([...(val?[val]:[]),...getList(key)])],cc=cellColor(key,val);return `<select class="cin ${cls} ${cc?"oc":""} ${val?"has":""}" ${cc?`style="--oc:${cc}"`:""} ${f?`data-f="${f}"`:""} data-list="${esc(key)}" aria-label="${esc(labelOf(key))}"><option value=""></option>${o.map(x=>`<option ${x===val?"selected":""}>${esc(x)}</option>`).join("")}<option value="__add">+ Tambah pilihan…</option></select>`}
+/* black & white look: a status keeps the color chosen in Pengaturan (none chosen = plain), a CAMPAIGN period turns its cell maroon */
+const stVars=(key,v)=>{const c=/^st:/.test(key||"")?optColor(key,v):"";return hexOk(c)?[c,lum(c)>.22?"#111111":"#ffffff"]:null};
+const isCmpg=(col,v)=>!!col&&col.type==="dropdown"&&(/^\s*campaign\s*$/i.test(v||"")||/periode/i.test(col.label||"")&&/campaign/i.test(v||""));
+function selHtml(key,val,cls="",f=""){const sv=stVars(key,val),o=[...new Set([...(val?[val]:[]),...getList(key)])],cc=cellColor(key,val);return `<select class="cin ${cls} ${cc?"oc":""} ${val?"has":""} ${sv?"stc1":""} ${sv&&val.length>11?"lg":""}" ${cc?`style="--oc:${cc}${sv?`;--sc:${sv[0]};--si:${sv[1]}`:""}"`:""} ${f?`data-f="${f}"`:""} data-list="${esc(key)}" aria-label="${esc(labelOf(key))}"><option value=""></option>${o.map(x=>`<option ${x===val?"selected":""}>${esc(x)}</option>`).join("")}<option value="__add">+ Tambah pilihan…</option></select>`}
 function toast(m,act,fn){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;
   if(act){const b=document.createElement("button");b.textContent=act;b.className="tact";b.onclick=()=>{t.remove();fn()};t.appendChild(b)}
   document.body.appendChild(t);setTimeout(()=>t.remove(),act?5000:2400)}
@@ -2080,6 +2090,7 @@ function cellHtml(col,v,ctx){
   }
   const note=v.notes&&v.notes[key],lk=v.lk&&v.lk[key];
   const cfs=ctx.cfr&&ctx.cfr.length&&v.id?cfHit(ctx.cfr,col,v,ctx):null;
+  if(isCmpg(col,val))cls+=" cmpg";
   const occ=cfs&&cfs.bg?"":col.type==="dropdown"?cellColor(colList(col,b),val):col.type==="brand"?cellColor("brand",val):"";let fa=fmtAttr(v,key,cfs);if(occ){cls+=" occ";fa=fa.includes('style="')?fa.replace('style="','style="--oc:'+occ+';'):fa+' style="--oc:'+occ+'"'}
   return `<td data-col="${key}" data-k="${key}" class="${cls}" ${ctx.span||""} ${fa} ${note?`title="Catatan: ${esc(note)}"`:""}>${inner}${lk?`<a class="celllink" href="${esc(lk)}" target="_blank" rel="noopener" title="${esc(lk)}" aria-label="Buka link sel">↗</a>`:""}${note?`<i class="notetri" aria-hidden="true"></i>`:""}</td>`;
 }
@@ -2601,7 +2612,8 @@ function saveField(el){if(S.ro){canWrite();render();return}
   const tr=el.closest("tr"), rs=curRows(); if(!tr||!rs)return;
   const f=el.dataset.f, v=el.type==="checkbox"?el.checked:el.value;
   if(el.dataset.raw!==undefined&&(el.value===el.dataset.disp||el.value===el.dataset.raw))return;
-  if(el.dataset.list){const c=cellColor(el.dataset.list,v);el.classList.toggle("oc",!!c);el.classList.toggle("has",!!v);c?el.style.setProperty("--oc",c):el.style.removeProperty("--oc");const tdc=el.closest("td");if(tdc){tdc.classList.toggle("occ",!!c);c?tdc.style.setProperty("--oc",c):tdc.style.removeProperty("--oc")}}
+  if(el.dataset.list){const c=cellColor(el.dataset.list,v);el.classList.toggle("oc",!!c);el.classList.toggle("has",!!v);c?el.style.setProperty("--oc",c):el.style.removeProperty("--oc");const tdc=el.closest("td");if(tdc){tdc.classList.toggle("occ",!!c);c?tdc.style.setProperty("--oc",c):tdc.style.removeProperty("--oc");const cb=curB();tdc.classList.toggle("cmpg",isCmpg(cb&&colsOf(cb).find(x=>x.key===tdc.dataset.k),v))}
+    const sv=stVars(el.dataset.list,v);el.classList.toggle("stc1",!!sv);el.classList.toggle("lg",!!sv&&v.length>11);if(sv){el.style.setProperty("--sc",sv[0]);el.style.setProperty("--si",sv[1])}}
   if(tr.dataset.id){const r=rowById(tr.dataset.id);if(!r)return;if((r[f]??"")===v)return;pushUndo(true);const old=String(r[f]??"");r[f]=v;if(r.rt&&r.rt[f])setRt(r,f,rtFix(r.rt[f],old,String(v)));
     if(f==="st")el.className=el.className.replace(/st-\w+/,"st-"+stClass(v));
     touch(); if(f==="pil"||f==="brand"||S.hasF||String(v)[0]==="="||el.closest("td.w-link"))render();else syncFx(); if(el.closest("td.w-link"))offerChip(r,f); return}
