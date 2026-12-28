@@ -919,6 +919,14 @@ body.ro [data-go="pengaturan"],body.ro [data-newc]{display:none!important}/* ===
 .pidcp{border:0;background:transparent;color:var(--muted);width:20px;height:20px;border-radius:5px;font-size:12px;line-height:1;cursor:pointer;flex:none}
 .pidcp:hover{background:var(--surface);color:var(--ink)}
 .pidcp.done{color:var(--ok)}
+/* PIDs line up under the motif name and follow the cell's alignment */
+.pidc b{min-width:14px;text-align:center}
+.sheet .pids{padding-left:8px;padding-right:8px}.sheet .pid{padding:0 8px;white-space:normal;overflow-wrap:anywhere}
+.sheet td[data-ta="center"] .pids{justify-content:center;padding-left:0;padding-right:0}
+.sheet td[data-ta="center"] .pidw::before{content:"";width:20px;min-width:0;flex:0 9999 auto}
+.sheet td[data-ta="center"] .pid{text-align:center}
+.sheet td[data-ta="right"] .pids{justify-content:flex-end}
+.sheet td[data-ta="right"] .pid{text-align:right}
 .sheet input.cin.tpick{cursor:pointer;font-variant-numeric:tabular-nums}
 .tpk{min-width:0;width:230px;padding:6px 0 8px}
 .tpk .mhead b{font-size:15px;font-variant-numeric:tabular-nums}
@@ -1327,13 +1335,13 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 :root.mono .gbar,:root.mono .fbar,:root.mono .guide{border:0;border-radius:18px;box-shadow:var(--sh-card)}
 :root.mono .sheet-wrap.stc .sheet tbody tr td{--cell:var(--raised);background:var(--gap)!important;border-color:var(--gap)!important;isolation:isolate}
 :root.mono .sheet-wrap.stc .sheet tbody tr td::before{content:"";position:absolute;inset:1.5px 1px 1.5px 1.5px;z-index:-1;border-radius:8px;background:var(--cell);box-shadow:var(--cellsh);pointer-events:none}
-:root.mono .sheet-wrap.stc .sheet tbody tr.plm td:not(.tgl):not(.hari):not(.rn){--cell:var(--deep)}
+:root.mono .sheet-wrap.stc .sheet tbody tr.plm td:not(.tgl):not(.hari):not(.rn){--cell:var(--plmc)}:root.mono{--plmc:#c9c9c9}:root.mono[data-dk]{--plmc:#4a4a4a}
 :root.mono .sheet-wrap.stc .sheet tbody tr td.rn{color:var(--muted)!important;font-weight:600}:root.mono .sheet-wrap.stc .sheet tbody tr td.rn::before{background:none;box-shadow:none}
 :root.mono .sheet-wrap.stc .sheet tbody tr td.tgl{font-size:19px;font-weight:700;color:var(--ink)}:root.mono .sheet-wrap.stc .sheet tbody tr td.tgl small{font-size:9px;font-weight:700}:root.mono .sheet-wrap.stc .sheet tbody tr td.hari{font-weight:600;color:var(--ink)}
 :root.mono .sheet-wrap.stc .sheet tbody tr.sun td.tgl,:root.mono .sheet-wrap.stc .sheet tbody tr.sun td.hari,:root.mono .sheet-wrap.stc .sheet tbody tr.minggu td{--cell:var(--hdr);color:var(--sun-ink)}
 /* today: the whole row in reversed colors */
-:root.mono .sheet-wrap.stc .sheet tbody tr.tday{--raised:#2c2c2c;--deep:#0b0b0b;--hdr:#2c2c2c;--surface:#3b3b3b;--bg-2:#444;--ink:#fff;--muted:#bdbdbd;--sun-ink:#fff;--link:#fff;--line:#5a5a5a;--accent:#fff;--on-accent:#0b0b0b;--late:#ff9a90;--ok:#e2e2e2;--mk:#fff;--cellsh:inset 0 1px 0 rgba(255,255,255,.2),0 1px 1px rgba(0,0,0,.3),0 4px 7px -2px rgba(0,0,0,.35);color:#fff;color-scheme:dark}
-:root.mono[data-dk] .sheet-wrap.stc .sheet tbody tr.tday{--raised:#fff;--deep:#d4d4d4;--hdr:#fff;--surface:#ececec;--bg-2:#e4e4e4;--ink:#0b0b0b;--muted:#555;--sun-ink:#0b0b0b;--link:#0b0b0b;--line:#c4c4c4;--accent:#0b0b0b;--on-accent:#fff;--late:#b3261e;--ok:#2b2b2b;--mk:#0b0b0b;--cellsh:inset 0 1px 0 #fff,0 1px 1px #000,0 4px 7px -2px #000;color:#0b0b0b;color-scheme:light}
+:root.mono .sheet-wrap.stc .sheet tbody tr.tday{--raised:#2c2c2c;--deep:#0b0b0b;--plmc:#0b0b0b;--hdr:#2c2c2c;--surface:#3b3b3b;--bg-2:#444;--ink:#fff;--muted:#bdbdbd;--sun-ink:#fff;--link:#fff;--line:#5a5a5a;--accent:#fff;--on-accent:#0b0b0b;--late:#ff9a90;--ok:#e2e2e2;--mk:#fff;--cellsh:inset 0 1px 0 rgba(255,255,255,.2),0 1px 1px rgba(0,0,0,.3),0 4px 7px -2px rgba(0,0,0,.35);color:#fff;color-scheme:dark}
+:root.mono[data-dk] .sheet-wrap.stc .sheet tbody tr.tday{--raised:#fff;--deep:#d4d4d4;--plmc:#c9c9c9;--hdr:#fff;--surface:#ececec;--bg-2:#e4e4e4;--ink:#0b0b0b;--muted:#555;--sun-ink:#0b0b0b;--link:#0b0b0b;--line:#c4c4c4;--accent:#0b0b0b;--on-accent:#fff;--late:#b3261e;--ok:#2b2b2b;--mk:#0b0b0b;--cellsh:inset 0 1px 0 #fff,0 1px 1px #000,0 4px 7px -2px #000;color:#0b0b0b;color-scheme:light}
 :root.mono .sheet-wrap.stc .sheet tbody tr.tday td{color:var(--ink)!important;border-top-width:0;border-bottom-width:1px!important}
 :root.mono .sheet-wrap.stc .sheet tbody tr.tday td.tgl,:root.mono .sheet-wrap.stc .sheet tbody tr.tday td.hari{--cell:var(--deep)}:root.mono[data-dk] .sheet-wrap.stc .sheet tbody tr.tday td.tgl,:root.mono[data-dk] .sheet-wrap.stc .sheet tbody tr.tday td.hari{--cell:#fff}
 :root.mono .sheet-wrap.stc .sheet tbody tr.tday td.rn{color:var(--ink)!important}:root.mono .sheet-wrap.stc .sheet tbody tr.tday td.rn::before{background:var(--raised);box-shadow:var(--cellsh)}
@@ -1410,7 +1418,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=60; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=61; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2013,7 +2021,9 @@ function cellColor(key,v){if(!v)return "";if(key==="brand"){const b=byCode(v);re
 /* black & white look: a status keeps the color chosen in Pengaturan (none chosen = plain), a CAMPAIGN period turns its cell maroon */
 /* every dropdown is a colored pill, except the slot and airing-time ones */
 const plainDrop=key=>key==="slot"||/^cx:/.test(key)&&/\b(slot|jam)\b/i.test(labelOf(key).split(" · ")[0]);
-const stVars=(key,v)=>{if(!key||!v)return null;const c=key==="brand"?cellColor(key,v):optColor(key,v);return hexOk(c)&&!plainDrop(key)?[c,lum(c)>.22?"#111111":"#ffffff"]:null};
+const stVars=(key,v)=>{if(!key||!v)return null;const c=key==="brand"?cellColor(key,v):optColor(key,v)||plcColor(key,v);return hexOk(c)&&!plainDrop(key)?[c,lum(c)>.22?"#111111":"#ffffff"]:null};
+/* placement without a color in Pengaturan: a fixed one, so the accounts are always told apart */
+const plcColor=(key,v)=>!/^cx:/.test(key)||!/^\s*placement\b/i.test(labelOf(key))?"":/pemasaran/i.test(v)?"#c2571a":/utama/i.test(v)?"#2b5c8a":cellColor(key,v);
 const longPill=(key,v)=>v.length>(/^st:/.test(key)?11:14);
 const isCmpg=(col,v)=>!!col&&col.type==="dropdown"&&(/^\s*campaign\s*$/i.test(v||"")||/periode/i.test(col.label||"")&&/campaign/i.test(v||""));
 /* PERIODE column: the whole cell is the color block. CAMPAIGN is maroon, HARI BIASA gray, any other option uses its Pengaturan color */
