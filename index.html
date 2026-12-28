@@ -1349,6 +1349,11 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 /* campaign period: dark maroon block, also on today's row and in both themes */
 :root.mono .sheet-wrap.stc .sheet tbody tr td.cmpg:not(.csel):not([data-bg]){--cell:#5a0f1c!important;--cellsh:inset 0 1px 0 rgba(255,255,255,.18),0 1px 1px rgba(0,0,0,.4),0 3px 6px -2px rgba(0,0,0,.45)}
 :root.mono .sheet-wrap.stc .sheet tbody tr td.cmpg[data-k]:not(.csel):not([data-bg]) select.cin{color:#fff!important;background-color:transparent!important;box-shadow:none}
+:root.mono .sheet-wrap.stc .sheet tbody tr td.pblk:not(.csel):not([data-bg]){--cell:var(--oc)!important}
+:root.mono .sheet-wrap.stc .sheet tbody tr td.pblk.hbs:not(.csel):not([data-bg]){--cell:#6e6e6e!important}
+:root.mono .sheet-wrap.stc .sheet tbody tr td.pblk[data-k]:not(.csel):not([data-bg]) select.cin{background-color:transparent!important;box-shadow:none}
+:root.mono .sheet-wrap.stc .sheet tbody tr td.pblk.pw[data-k]:not(.csel):not([data-bg]) select.cin{color:#fff!important}
+:root.mono .sheet-wrap.stc .sheet tbody tr td.pblk.pk[data-k]:not(.csel):not([data-bg]) select.cin{color:#111!important}
 :root.mono .sheet option{background:#fff;color:#111}:root.mono[data-dk] .sheet option{background:#262626;color:#f4f4f4}
 /* states drawn on the box: colors picked by hand, selection, search, AI at work */
 :root.mono .sheet-wrap.stc .sheet tbody tr td[data-bg]{--cell:var(--cbg)}
@@ -1405,7 +1410,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=59; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=60; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2011,6 +2016,8 @@ const plainDrop=key=>key==="slot"||/^cx:/.test(key)&&/\b(slot|jam)\b/i.test(labe
 const stVars=(key,v)=>{if(!key||!v)return null;const c=key==="brand"?cellColor(key,v):optColor(key,v);return hexOk(c)&&!plainDrop(key)?[c,lum(c)>.22?"#111111":"#ffffff"]:null};
 const longPill=(key,v)=>v.length>(/^st:/.test(key)?11:14);
 const isCmpg=(col,v)=>!!col&&col.type==="dropdown"&&(/^\s*campaign\s*$/i.test(v||"")||/periode/i.test(col.label||"")&&/campaign/i.test(v||""));
+/* PERIODE column: the whole cell is the color block. CAMPAIGN is maroon, HARI BIASA gray, any other option uses its Pengaturan color */
+const perCls=(col,v,key)=>{if(isCmpg(col,v))return "cmpg";if(!col||col.type!=="dropdown"||!/periode/i.test(col.label||""))return "";if(/^\s*hari\s+biasa\s*$/i.test(v||""))return "pblk pw hbs";const sv=stVars(key,v);return sv?"pblk "+(sv[1]==="#ffffff"?"pw":"pk"):""};
 function selHtml(key,val,cls="",f=""){const sv=stVars(key,val),o=[...new Set([...(val?[val]:[]),...getList(key)])],cc=cellColor(key,val);return `<select class="cin ${cls} ${cc?"oc":""} ${val?"has":""} ${sv?"stc1":""} ${sv&&longPill(key,val)?"lg":""}" ${cc?`style="--oc:${cc}${sv?`;--sc:${sv[0]};--si:${sv[1]}`:""}"`:""} ${f?`data-f="${f}"`:""} data-list="${esc(key)}" aria-label="${esc(labelOf(key))}"><option value=""></option>${o.map(x=>`<option ${x===val?"selected":""}>${esc(x)}</option>`).join("")}<option value="__add">+ Tambah pilihan…</option></select>`}
 function toast(m,act,fn){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;
   if(act){const b=document.createElement("button");b.textContent=act;b.className="tact";b.onclick=()=>{t.remove();fn()};t.appendChild(b)}
@@ -2093,7 +2100,7 @@ function cellHtml(col,v,ctx){
   }
   const note=v.notes&&v.notes[key],lk=v.lk&&v.lk[key];
   const cfs=ctx.cfr&&ctx.cfr.length&&v.id?cfHit(ctx.cfr,col,v,ctx):null;
-  if(isCmpg(col,val))cls+=" cmpg";
+  if(col.type==="dropdown"){const pc=perCls(col,val,colList(col,b));if(pc)cls+=" "+pc}
   const occ=cfs&&cfs.bg?"":col.type==="dropdown"?cellColor(colList(col,b),val):col.type==="brand"?cellColor("brand",val):"";let fa=fmtAttr(v,key,cfs);if(occ){cls+=" occ";fa=fa.includes('style="')?fa.replace('style="','style="--oc:'+occ+';'):fa+' style="--oc:'+occ+'"'}
   return `<td data-col="${key}" data-k="${key}" class="${cls}" ${ctx.span||""} ${fa} ${note?`title="Catatan: ${esc(note)}"`:""}>${inner}${lk?`<a class="celllink" href="${esc(lk)}" target="_blank" rel="noopener" title="${esc(lk)}" aria-label="Buka link sel">↗</a>`:""}${note?`<i class="notetri" aria-hidden="true"></i>`:""}</td>`;
 }
@@ -2615,7 +2622,7 @@ function saveField(el){if(S.ro){canWrite();render();return}
   const tr=el.closest("tr"), rs=curRows(); if(!tr||!rs)return;
   const f=el.dataset.f, v=el.type==="checkbox"?el.checked:el.value;
   if(el.dataset.raw!==undefined&&(el.value===el.dataset.disp||el.value===el.dataset.raw))return;
-  if(el.dataset.list){const c=cellColor(el.dataset.list,v);el.classList.toggle("oc",!!c);el.classList.toggle("has",!!v);c?el.style.setProperty("--oc",c):el.style.removeProperty("--oc");const tdc=el.closest("td");if(tdc){tdc.classList.toggle("occ",!!c);c?tdc.style.setProperty("--oc",c):tdc.style.removeProperty("--oc");const cb=curB();tdc.classList.toggle("cmpg",isCmpg(cb&&colsOf(cb).find(x=>x.key===tdc.dataset.k),v))}
+  if(el.dataset.list){const c=cellColor(el.dataset.list,v);el.classList.toggle("oc",!!c);el.classList.toggle("has",!!v);c?el.style.setProperty("--oc",c):el.style.removeProperty("--oc");const tdc=el.closest("td");if(tdc){tdc.classList.toggle("occ",!!c);c?tdc.style.setProperty("--oc",c):tdc.style.removeProperty("--oc");const cb=curB(),pc=perCls(cb&&colsOf(cb).find(x=>x.key===tdc.dataset.k),v,el.dataset.list);tdc.classList.remove("cmpg","pblk","pw","pk","hbs");if(pc)tdc.classList.add(...pc.split(" "))}
     const sv=stVars(el.dataset.list,v);el.classList.toggle("stc1",!!sv);el.classList.toggle("lg",!!sv&&longPill(el.dataset.list,v));if(sv){el.style.setProperty("--sc",sv[0]);el.style.setProperty("--si",sv[1])}}
   if(tr.dataset.id){const r=rowById(tr.dataset.id);if(!r)return;if((r[f]??"")===v)return;pushUndo(true);const old=String(r[f]??"");r[f]=v;if(r.rt&&r.rt[f])setRt(r,f,rtFix(r.rt[f],old,String(v)));
     if(f==="st")el.className=el.className.replace(/st-\w+/,"st-"+stClass(v));
