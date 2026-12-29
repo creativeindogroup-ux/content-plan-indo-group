@@ -834,11 +834,6 @@ body{font-size:13px;letter-spacing:0}
 .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .calh b{font-size:15px;font-weight:500}
 .calh .mnav{display:flex;gap:6px}.calh .mnav button{width:30px;height:30px;border-radius:50%;border:0;background:var(--raised);color:var(--ink);box-shadow:var(--sh-card)}
-.bcard .bsel{border:0;background:var(--raised);border-radius:9px;padding:5px 8px;font-size:12px;color:var(--ink);font-family:inherit}
-.bcard .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin:14px 0}
-.bcard .big strong{display:block;font-size:20px;font-weight:400}.bcard .big small{color:var(--muted);font-size:11.5px}
-.bcard .pchips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
-.bcard .full{width:100%;justify-content:center;background:var(--raised)}
 .bdash{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 @media (max-width:1180px){.dash,.bdash{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){
@@ -1306,17 +1301,20 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   :root.mono .sidetog{right:-14px;top:24px;background:var(--raised);color:var(--ink);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;box-shadow:var(--sh-card)}:root.mono .sidetog:hover{background:var(--raised)}
 }
 @media (max-width:860px){:root.mono .shell .side{background:var(--sdbg)}:root.mono .side .navb{border-radius:16px}:root.mono .side .navb .pd{position:absolute;right:0;top:0;min-width:17px;height:17px;font-size:9.5px;padding:0 3px}}
-/* ---- home: clock, next up, to do, progress, timeline ---- */
+/* ---- home: clock, calendar + to do + PIC, brand progress + activity, bars, timeline ---- */
 .hero{text-align:center;padding:6px 0 10px}.hero time{display:block;font-size:clamp(72px,9vw,124px);font-weight:400;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums}.hero p{font-size:17px;margin:6px 0 0}
 .now2{margin-left:auto;text-align:end;line-height:1.2}.now2 time{display:block;font-size:28px;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.now2 small{color:var(--muted);font-size:13px}
 .hello:has(.now2) .band{flex:1}
 .homex{display:flex;flex-direction:column;gap:20px}
-.nx{background:var(--accent);color:var(--on-accent);border-radius:var(--r);padding:20px 16px 14px;box-shadow:var(--sh-key,var(--sh-card))}
-.nx .nh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 6px 6px}.nx h2{margin:0;font-size:17px;font-weight:600}.nx small{opacity:.74;font-size:12.5px}.nx .dy{display:block;padding:7px 6px 3px}
-.nr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:46px;padding:5px 6px;border:0;border-top:1px solid color-mix(in srgb,var(--on-accent) 16%,transparent);border-radius:10px;background:none;color:inherit;text-align:left;line-height:1.25}
-.nr:not(:disabled):hover{background:color-mix(in srgb,var(--on-accent) 11%,transparent)}.nr:disabled{cursor:default}.nx :focus-visible{outline-color:var(--on-accent)}
-.nr b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}.nr span{font-weight:600;font-size:13.5px;min-width:0}.nr small{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nr em{font-style:normal;font-size:12px;opacity:.78;white-space:nowrap}.nr em.no{opacity:1;font-weight:600;color:#ff9a90}:root[data-dk] .nr em.no{color:#b3261e}
-.duo{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:20px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.homex .calw .dc{aspect-ratio:auto;height:46px}
+.tri>.panel,.pa>.panel{display:flex;flex-direction:column}.hsc{overflow:auto;scrollbar-width:thin;min-height:0}
+.pa .btbl td{padding:6px 8px}.pa .bnm .av{width:28px;height:28px}.pa .pbar{min-width:90px}.pa .bnm b{line-height:1.25}
+:root.mono .pa .btbl:not(.pictbl){border-spacing:0 6px}:root.mono .pa .btbl:not(.pictbl) td{padding:6px 8px}
+.picsum .pich:first-child{margin-top:0}
+/* the calendar and the brand list set the height of their row, the lists beside them scroll inside */
+@media (min-width:1001px){.tri>.panel:not(.calw){height:0;min-height:100%}.tri .hsc{flex:1;max-height:none}}
+@media (min-width:1181px){.pa{grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);align-items:stretch}.pa.one{grid-template-columns:minmax(0,1fr)}.pa>.actw{height:0;min-height:100%}.pa .actb{flex:1}}.pa .alist{margin:0}
 .tdl{display:flex;flex-direction:column;gap:9px;max-height:392px;overflow:auto;margin:0 -8px;padding:2px 8px 8px;scrollbar-width:thin}
 .td{display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;color:var(--ink);background:var(--raised);border-radius:15px;box-shadow:var(--sh-card);padding:10px 14px;min-height:58px;flex:none}.td b{font-weight:600;display:block}.td small{color:var(--muted);font-size:12.5px}
 .td .ck{width:21px;height:21px;border-radius:50%;border:1.6px solid var(--muted);flex:none;display:grid;place-items:center}.td.ok{color:var(--muted)}.td.ok b{text-decoration:line-through;font-weight:500}.td.ok .ck{background:var(--accent);border-color:var(--accent)}.td.ok .ck::after{content:"";width:9px;height:5px;border:solid var(--on-accent);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
@@ -1327,7 +1325,8 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 .tl .r button{position:absolute;height:32px;border:0;border-radius:99px;background:var(--accent);color:var(--on-accent);box-shadow:var(--sh-key,var(--sh-card));padding:0 12px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}.tl .r button.o{background:var(--raised);color:var(--ink);box-shadow:var(--sh-card)}
 .tl .ln{position:absolute;inset:0 0 24px 150px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px var(--hw))}.tl .nowl{position:absolute;top:0;bottom:24px;width:2px;background:var(--ink)}.tl .hr{display:flex;height:24px;align-items:end;color:var(--muted);font-size:12.5px}.tl .hr span{flex:1}
 .datec{white-space:nowrap}.acc2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.acc2 .phead{margin-bottom:4px}.acc2 strong{font-size:32px;font-weight:500;letter-spacing:-.03em;line-height:1.15}.acc2 .pbar{margin-top:10px}
-@media (max-width:1180px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1180px){.pa .actb{max-height:420px}}
+@media (max-width:1000px){.tri{grid-template-columns:minmax(0,1fr)}.tri .hsc{max-height:392px}}
 @media (max-width:560px){.acc2{grid-template-columns:minmax(0,1fr)}.now2{display:none}.pbx .co{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}.co button{grid-template-rows:110px auto 36px}}
 /* ---- table: every cell is a raised box (drawn by ::before, so widths, merges and frozen columns stay exact) ---- */
 :root.mono .sheet-wrap.stc{--stA:var(--raised)!important;--stB:var(--raised)!important;--stK:0%!important;--tdC:var(--mk)!important;background:var(--gap);border:0;border-radius:18px;box-shadow:var(--sh)}
@@ -1418,7 +1417,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=61; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=62; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1688,15 +1687,6 @@ function calHtml(code){const [y,m]=S.ym.split("-").map(Number),nd=daysIn(S.ym),f
   let cells=["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(d=>`<div class="dn">${d}</div>`).join("")+Array.from({length:first},()=>`<span class="dc blank"></span>`).join("");
   for(let d=1;d<=nd;d++){const iso=S.ym+"-"+pad2(d),c=by[d]||[];cells+=`<button class="dc ${c.length?"has":""} ${iso===today?"today":""} ${S.per.mode!=="month"&&iso>=ra&&iso<=rb?"sel":""}" data-calday="${iso}" title="${d} ${esc(BULAN[m-1])}: ${c.length} konten">${pad2(d)}<span class="dots">${c.slice(0,4).map(x=>`<i style="background:${x}"></i>`).join("")}</span></button>`}
   return `<article class="panel calw"><div class="calh"><b>Kalender · ${esc(ymLabel(S.ym))}</b><div class="mnav"><button data-month="-1" aria-label="Bulan sebelumnya">‹</button><button data-month="1" aria-label="Bulan berikutnya">›</button></div></div><div class="cgrid">${cells}</div><p class="sub" style="margin:10px 0 0">Klik tanggal untuk melihat konten hari itu.</p></article>`}
-function brandCard(items){const list=all();if(!S.homeBrand||!byCode(S.homeBrand))S.homeBrand=(list.find(b=>items.some(x=>x.b.code===b.code))||list[0]).code;const b=byCode(S.homeBrand);
-  const its=items.filter(x=>x.b.code===b.code),s=sumOf(its),pm={};its.forEach(x=>{if(x.r.pil)pm[x.r.pil]=(pm[x.r.pil]||0)+1});const nx=its.find(x=>x.iso>=todayISO()&&!isDoneSt(x.r.st));
-  return `<article class="panel bcard"><div class="phead"><div><h2>Kartu brand</h2><p>Ringkasan ${esc(perLabel())}</p></div><select class="bsel" id="homeBrand" aria-label="Pilih brand">${list.map(x=>`<option value="${x.code}" ${x.code===b.code?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
-    <div class="bnm">${av(b)}<div><b>${esc(b.name)}</b><small>${b.pics.length?"PIC "+esc(b.pics.join(", ")):(b.ig?"Instagram":"TikTok")}</small></div>${s.pd?`<span class="pill red" style="margin-left:auto">${s.pd} pending</span>`:s.t?`<span class="pill green" style="margin-left:auto">Lancar</span>`:""}</div>
-    <div class="pbar" style="margin-top:14px"><i><b style="width:${s.pc}%"></b></i><span>${s.pc}%</span></div>
-    <div class="big"><div><strong>${s.t}</strong><small>Total</small></div><div><strong>${s.dn}</strong><small>Selesai</small></div><div><strong>${s.pd}</strong><small>Pending</small></div></div>
-    <div class="pchips">${Object.entries(pm).sort((a,c)=>c[1]-a[1]).slice(0,4).map(([p,n])=>`<span class="pill amber">${esc(p)} ${n}</span>`).join("")||`<span class="sub">Belum ada pilar</span>`}</div>
-    ${nx?`<p class="sub" style="margin:0 0 12px"><span class="datec">${ICS.cal}Berikutnya ${esc(shortISO(nx.iso))} · ${esc(titleOf(nx.r))}</span></p>`:""}
-    <button class="btn full" data-go="${b.code}">Lihat detail →</button></article>`}
 function displayName(){if(S.team&&S.team.nick)return S.team.nick;const me=window.CP_AUTH&&window.CP_AUTH.me;if(me&&me.email)return me.email.split("@")[0].replace(/[._-]+/g," ").replace(/\b\w/g,c=>c.toUpperCase());return "Tim Indo Group"}
 /* ===== home reminders, all read from the rows: clock, next up per brand, to do, progress, today's timeline ===== */
 const mono=()=>document.documentElement.classList.contains("mono");
@@ -1708,11 +1698,6 @@ function timeCol(b){const L=colsOf(b).filter(c=>c.type==="time"||c.key==="jam");
 function timeOf(b,r){const c=timeCol(b),m=c&&/^\s*(\d{1,2})[:.](\d{2})/.exec(String(r[c.key]||""));return m&&+m[1]<24&&+m[2]<60?pad2(+m[1])+":"+m[2]:""}
 const isReady=r=>isDoneSt(r.st)||TODAY_DONE.test(String(r.st||"").trim());
 const dayAdd=n=>{const t=new Date();t.setDate(t.getDate()+n);return isoOf(t)};
-function dayName(iso){return iso===dayAdd(0)?"Hari ini":iso===dayAdd(1)?"Besok":HARI_L[parseISO(iso).getDay()]+", "+shortISO(iso)}
-function nextHtml(){const now=hmNow(),t0=dayAdd(0),its=itemsIn([t0,dayAdd(14)]),L=all().map(b=>{const c=its.filter(x=>x.b.code===b.code).map(x=>Object.assign({h:timeOf(b,x.r)},x)).filter(x=>x.iso>t0||(x.h?x.h>=now:!isDoneSt(x.r.st))).sort((a,z)=>a.iso<z.iso?-1:a.iso>z.iso?1:(a.h||"99")<(z.h||"99")?-1:1)[0];return {b,x:c}});
-  const S1=L.filter(x=>x.x).sort((a,z)=>a.x.iso<z.x.iso?-1:a.x.iso>z.x.iso?1:(a.x.h||"99")<(z.x.h||"99")?-1:1),none=L.filter(x=>!x.x),f=S1.find(x=>x.x.h);
-  let left="";if(f){const [h,m]=f.x.h.split(":").map(Number),d=parseISO(f.x.iso);d.setHours(h,m,0,0);const n=Math.max(0,Math.round((d-Date.now())/6e4)),D=Math.floor(n/1440),J=Math.floor(n%1440/60),M=n%60;left=n?[D&&D+" hari",J&&J+" jam",!D&&M&&M+" menit"].filter(Boolean).join(" ")+" lagi":"Sekarang"}
-  let day="";return `<div class="nh"><h2>Tayang berikutnya</h2><small>${left}</small></div>${S1.map(({b,x})=>{const g=x.iso!==day?`<small class="dy">${esc(dayName(day=x.iso))}</small>`:"",ok=isReady(x.r);return `${g}<button class="nr" data-go="${b.code}" data-jump="${x.r.id}" data-jym="${x.ym}"><b>${x.h||"–"}</b><span>${esc(niceName(b.name))}<small>${esc([x.r.pil,x.h?"":"Jam belum diisi"].filter(Boolean).join(" · ")||titleOf(x.r))}</small></span><em class="${ok?"":"no"}">${ok?"Siap":"Belum siap"}</em></button>`}).join("")}${none.map(({b})=>`<button class="nr" data-go="${b.code}"><b>–</b><span>${esc(niceName(b.name))}<small>Belum ada jadwal 14 hari ke depan</small></span><em></em></button>`).join("")}`}
 /* to do: one line per brand and kind; it ticks itself once the cells are filled */
 function todoList(){const ahead=itemsIn([dayAdd(0),dayAdd(2)]).filter(x=>!isDoneSt(x.r.st)),past=itemsIn([dayAdd(-7),dayAdd(0)]).filter(x=>isDoneSt(x.r.st)),out=[];
   all().forEach(b=>{const cs=colsOf(b),br=x=>b.ig?byCode(x.r.brand):b,add=(its,bad,open,done)=>{const own=its.filter(x=>x.b.code===b.code);if(!own.length)return;const miss=own.filter(bad),L=miss.length?miss:own,a=L[0].iso,z=L[L.length-1].iso;out.push({b,x:L[0],ok:!miss.length,iso:a,t:miss.length?miss.length+" "+open:done,d:a===z?shortISO(a):shortISO(a)+" – "+shortISO(z)})};
@@ -1721,7 +1706,7 @@ function todoList(){const ahead=itemsIn([dayAdd(0),dayAdd(2)]).filter(x=>!isDone
     if(!b.ig&&cs.some(c=>c.type==="motif"))add(ahead.filter(x=>(x.r.motifs||[]).filter(Boolean).length),x=>x.r.motifs.filter(Boolean).some(n=>{const m=findMotif(b.code,n);return !m||!(m.ih||m.lv||m.af||m.kl)}),"konten dengan motif tanpa PID","PID motif sudah lengkap");
     const sh=cs.find(c=>c.type==="shot");if(sh)add(past,x=>!x.r.shot,"screenshot belum diunggah","Screenshot sudah lengkap")});
   return out.sort((a,z)=>a.ok-z.ok||(a.iso<z.iso?-1:a.iso>z.iso?1:0))}
-function todoHtml(){const L=todoList(),n=L.filter(x=>x.ok).length;return `<article class="panel"><div class="phead"><div><h2>Perlu dikerjakan</h2><p>Konten 3 hari ke depan, screenshot 7 hari terakhir</p></div><p style="white-space:nowrap">${n} dari ${L.length} selesai</p></div><div class="tdl">${L.map(x=>`<button class="td ${x.ok?"ok":""}" data-go="${x.b.code}" data-jump="${x.x.r.id}" data-jym="${x.x.ym}"><span class="ck" aria-hidden="true"></span><span><b>${esc(x.t)}</b><small>${esc(niceName(x.b.name))}, ${esc(x.d)}${x.ok?" · selesai":""}</small></span></button>`).join("")||`<p class="sub" style="margin:0">Belum ada konten di rentang ini.</p>`}</div></article>`}
+function todoHtml(){const L=todoList(),n=L.filter(x=>x.ok).length;return `<article class="panel"><div class="phead"><div><h2>Perlu dikerjakan</h2><p>Konten 3 hari ke depan, screenshot 7 hari terakhir</p></div><p style="white-space:nowrap">${n} dari ${L.length} selesai</p></div><div class="tdl hsc" data-hs="todo">${L.map(x=>`<button class="td ${x.ok?"ok":""}" data-go="${x.b.code}" data-jump="${x.x.r.id}" data-jym="${x.x.ym}"><span class="ck" aria-hidden="true"></span><span><b>${esc(x.t)}</b><small>${esc(niceName(x.b.name))}, ${esc(x.d)}${x.ok?" · selesai":""}</small></span></button>`).join("")||`<p class="sub" style="margin:0">Belum ada konten di rentang ini.</p>`}</div></article>`}
 function progHtml(){const [y,m]=S.ym.split("-").map(Number),its=itemsIn([ISO(y,m,1),ISO(y,m,daysIn(S.ym))]);return `<section class="pbx"><div class="phead"><div><h2>Progress brand</h2><p>${esc(ymLabel(S.ym))}</p></div></div><div class="co">${all().map(b=>{const s=sumOf(its.filter(x=>x.b.code===b.code)),k=s.pc===100?12:Math.min(11,Math.round(s.pc*.12));return `<button data-go="${b.code}" aria-label="${esc(b.name)}, ${s.pc} persen selesai"><span class="ba">${Array.from({length:12},(_,n)=>`<i class="${n<k?"on":""}"></i>`).join("")}</span><b>${s.pc}%</b><small>${esc(niceName(b.name))}</small></button>`}).join("")}</div></section>`}
 function lineHtml(){const t0=dayAdd(0),its=itemsIn([t0,t0]).map(x=>Object.assign({h:timeOf(x.b,x.r)},x)),T=its.filter(x=>x.h),no=its.length-T.length,mn=h=>+h.slice(0,2)+(+h.slice(3))/60;
   const a=Math.min(8,...T.map(x=>Math.floor(mn(x.h)))),z=Math.max(20,...T.map(x=>Math.min(24,Math.floor(mn(x.h))+2))),w=z-a,W=1.7;
@@ -1730,9 +1715,8 @@ function lineHtml(){const t0=dayAdd(0),its=itemsIn([t0,t0]).map(x=>Object.assign
 /* placement accounts on top of a brand page */
 function acctHtml(b,items){const col=plCol(b);if(!col)return "";const N=r=>String(r[col.key]||"").trim().replace(/\s+/g," ").toUpperCase(),g={};items.forEach(x=>{const k=N(x.r);if(k)(g[k]=g[k]||[]).push(x.r)});const ks=Object.keys(g).sort((p,q)=>/PEMASARAN/.test(q)-/PEMASARAN/.test(p));
   return ks.length?`<div class="acc2">${ks.map(k=>{const t=g[k].length,n=g[k].filter(r=>r.kerkun).length,p=Math.round(n/t*100);return `<article class="panel"><div class="phead"><h2>${esc(niceName(k))}</h2><p>${t} konten</p></div><strong>${p}%</strong> <span class="sub">keranjang kuning, ${n} konten</span><div class="pbar"><i><b style="width:${p}%"></b></i></div></article>`}).join("")}</div>`:""}
-/* the clock and "next up" are filled after each draw and once a minute, so they never cause a redraw of the page */
-function syncClock(){const t=hmNow(),d=dateLong();document.querySelectorAll("#main .clk").forEach(x=>{if(x.textContent!==t)x.textContent=t});document.querySelectorAll("#main .clkd").forEach(x=>{if(x.textContent!==d)x.textContent=d});
-  const n=document.getElementById("nx");if(n&&!n.contains(document.activeElement)){const h=nextHtml();if(n._h!==h){n._h=h;n.innerHTML=h}}}
+/* the clock is filled after each draw and once a minute, so it never causes a redraw of the page */
+function syncClock(){const t=hmNow(),d=dateLong();document.querySelectorAll("#main .clk").forEach(x=>{if(x.textContent!==t)x.textContent=t});document.querySelectorAll("#main .clkd").forEach(x=>{if(x.textContent!==d)x.textContent=d})}
 let clkM="";setInterval(()=>{const t=hmNow();if(t!==clkM&&!document.hidden){clkM=t;syncClock()}},1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncClock()});
 /* screenshot in a large view (Ctrl+click still opens it in a new tab) */
 document.addEventListener("click",e=>{const a=e.target.closest(".sheet td.shot a.thumb");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||!a.querySelector("img")||typeof HTMLDialogElement!=="function")return;e.preventDefault();
@@ -1746,9 +1730,9 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyLook);
 function beranda(){const items=itemsIn(perRange());
   return `<section class="hello"><div><h1>Selamat datang, ${esc(displayName())}${S.team&&S.team.nick?` <button class="linkb chn" data-chnick title="Ubah nama panggilan">ubah</button>`:""}</h1><p>Ringkasan content plan ${esc(perLabel())}.</p></div><div class="hello-act">${perCtl()}<button class="btn dark" data-newc="">+ Konten baru</button></div></section>
   <div class="homex"><div class="hero"><time class="clk"></time><p class="clkd"></p></div>${statsHtml(items)}
-  <div class="dash"><div class="dcol">${brandTable(items)}</div><div class="dcol">${calHtml()}<section class="nx" id="nx" aria-label="Tayang berikutnya"></section></div></div>
-  <div class="duo">${todoHtml()}${progHtml()}</div>${lineHtml()}
-  <div class="dash"><div class="dcol">${picPanel()}${boardHtml(items)}</div><div class="dcol">${brandCard(items)}${S.ro?"":actCard()}</div></div></div>`}
+  <div class="tri">${calHtml()}${todoHtml()}${picPanel()}</div>
+  <div class="dash pa${S.ro?" one":""}">${brandTable(items)}${S.ro?"":actCard()}</div>
+  ${progHtml()}${lineHtml()}${boardHtml(items)}</div>`}
 function brandDash(b){const items=itemsIn(perRange(),b.code);
   return `<section class="hello"><div class="band" style="--c:${b.color}">${av(b)}<div class="tt"><div class="lbl">${b.ig?"CONTENT PLAN INSTAGRAM · SEMUA BRAND":"CONTENT PLAN TIKTOK"}</div><h2>${esc(b.ig?"Instagram":b.name)}</h2><div class="pics">${b.pics.length?b.pics.map(p=>`<span>PIC ${esc(p)}</span>`).join(""):`<span>PIC belum diisi</span>`}</div></div></div><div class="now2"><time class="clk"></time><small class="clkd"></small></div><div class="hello-act">${perCtl()}<button class="btn dark" data-newc="${b.code}">+ Konten baru</button></div></section>
   <div class="bdash"><div class="dcol">${statsHtml(items,true)}${acctHtml(b,items)}${boardHtml(items)}</div><div class="dcol">${calHtml(b.code)}</div></div>
@@ -1773,7 +1757,7 @@ document.addEventListener("click",e=>{
   const cd=e.target.closest("[data-calday]");if(cd){S.per={mode:"custom",from:cd.dataset.calday,to:cd.dataset.calday};savePer();render();return}});
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="perFrom"||t.id==="perTo"){if(!/^\d{4}-\d{2}-\d{2}$/.test(t.value))return;S.per=Object.assign({mode:"custom"},S.per,{mode:"custom",[t.id==="perFrom"?"from":"to"]:t.value});savePer();render();return}
-  if(t.id==="homeBrand"){S.homeBrand=t.value;render()}});
+});
 /* ---- top bar: search across brands, reminders bell ---- */
 function searchHits(q){q=q.trim().toLowerCase();if(q.length<2)return [];const out=[];
   for(const b of all())for(const r of rowsOf(b.code)){if(!hasContent(r))continue;const hay=[r.pil,r.brief,r.ide,r.scr,r.judul,r.hook,r.cap,r.note,r.pic,r.brand,(r.motifs||[]).join(" ")].filter(Boolean).join(" · ");const i=hay.toLowerCase().indexOf(q);if(i<0)continue;
@@ -1896,7 +1880,7 @@ function actCard(){const f=S.af;setTimeout(loadActPeople,1500);
     <div class="actf"><div class="seg" role="group" aria-label="Tanggal aktivitas">${[["","Semua"],[actDay(0),"Hari ini"],[actDay(-1),"Kemarin"]].map(([v,l])=>`<button data-actday="${v}" aria-pressed="${f.day===v}">${l}</button>`).join("")}</div>
       <div class="actd"><button data-actstep="-1" aria-label="Hari sebelumnya" ${f.day&&f.day<=actDay(1-ACT_DAYS)?"disabled":""}>‹</button><input type="date" id="actDate" value="${f.day}" min="${actDay(1-ACT_DAYS)}" max="${actDay(0)}" aria-label="Pilih tanggal aktivitas"><button data-actstep="1" aria-label="Hari berikutnya" ${!f.day||f.day>=actDay(0)?"disabled":""}>›</button></div>
       <select id="actWho" aria-label="Pilih nama">${actOpts()}</select></div>
-    <div class="actb" aria-live="polite">${actBody()}</div></article>`}
+    <div class="actb hsc" data-hs="act" aria-live="polite">${actBody()}</div></article>`}
 /* redraw only this card, and leave a date or name that is being chosen alone */
 function drawAct(){const w=document.querySelector(".actw");if(!w)return;const a=document.activeElement,f=S.af,keep=a&&w.contains(a)?["actmore","actless"].find(k=>a.dataset[k]!==undefined):"";
   w.querySelector(".actb").innerHTML=actBody();if(keep){const n=w.querySelector("[data-"+keep+"]");if(n)n.focus({preventScroll:true})}
@@ -1906,7 +1890,7 @@ function drawAct(){const w=document.querySelector(".actw");if(!w)return;const a=
   w.querySelector('[data-actstep="-1"]').disabled=!!f.day&&f.day<=d.min;w.querySelector('[data-actstep="1"]').disabled=!f.day||f.day>=d.max}
 document.addEventListener("click",e=>{const x=e.target.closest(".actw [data-actmore],.actw [data-actless],.actw [data-actday],.actw [data-actstep]");if(!x)return;
   if(x.dataset.actmore!==undefined)return actMore();
-  if(x.dataset.actless!==undefined){S.af.n=ACT_N;drawAct();const w=document.querySelector(".actw");if(w)w.scrollIntoView({block:"nearest"});return}
+  if(x.dataset.actless!==undefined){S.af.n=ACT_N;drawAct();const w=document.querySelector(".actw");if(w){w.querySelector(".actb").scrollTop=0;w.scrollIntoView({block:"nearest"})}return}
   if(x.dataset.actday!==undefined)return setActF({day:x.dataset.actday});
   const d=parseISO(S.af.day||actDay(0)),n=isoOf(new Date(d.getFullYear(),d.getMonth(),d.getDate()+ +x.dataset.actstep));if(n>=actDay(1-ACT_DAYS)&&n<=actDay(0))setActF({day:n})});
 document.addEventListener("change",e=>{const t=e.target;
@@ -2299,9 +2283,9 @@ function picCard(b){const m=picCount(rowsOf(b.code)),L=picSorted(m),tot=L.reduce
   ${L.length?`<table class="btbl pictbl"><thead><tr><th>PIC</th><th class="num">Jumlah konten</th></tr></thead><tbody>${L.map(([k,n])=>`<tr><td>${picName(k)}</td><td class="num">${n}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="num">${tot}</td></tr></tfoot></table>`:`<p class="sub" style="margin:0">Belum ada konten bulan ini.</p>`}</article>`}
 function picPanel(){const per=all().map(b=>[b,picSorted(picCount(rowsOf(b.code)))]).filter(x=>x[1].length),g=new Map();per.forEach(([,L])=>L.forEach(([k,n])=>g.set(k,(g.get(k)||0)+n)));const G=picSorted(g),tot=G.reduce((s,x)=>s+x[1],0);
   const body=per.map(([b,L])=>L.map(([k,n],i)=>`<tr${i?"":` class="pgrp"`}>${i?"":`<td rowspan="${L.length}" data-go="${b.code}" style="cursor:pointer"><div class="bnm">${av(b)}<div><b>${esc(b.ig?"Instagram":b.name)}</b><small>${L.reduce((s,x)=>s+x[1],0)} konten</small></div></div></td>`}<td>${picName(k)}</td><td class="num">${n}</td></tr>`).join("")).join("");
-  return `<article class="panel picsum"><div class="phead"><div><h2>Konten per PIC</h2><p>Jumlah konten tiap PIC per brand · ${esc(ymLabel(S.ym))} · tanpa TERMINATED</p></div></div>
-  ${per.length?`<div style="overflow-x:auto"><table class="btbl pictbl"><thead><tr><th>Brand</th><th>PIC</th><th class="num">Jumlah</th></tr></thead><tbody>${body}</tbody></table></div>
-  <h3 class="pich">Total per PIC · semua brand</h3><table class="btbl pictbl"><tbody>${G.map(([k,n])=>`<tr><td>${picName(k)}</td><td class="num">${n}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="num">${tot}</td></tr></tfoot></table>`:`<p class="sub" style="margin:0">Belum ada konten bulan ini.</p>`}</article>`}
+  return `<article class="panel picsum"><div class="phead"><div><h2>Jumlah konten per PIC</h2><p>${esc(ymLabel(S.ym))} · tanpa TERMINATED</p></div></div>
+  ${per.length?`<div class="hsc" data-hs="pic" tabindex="0" aria-label="Jumlah konten per PIC"><h3 class="pich">Total semua brand</h3><table class="btbl pictbl"><tbody>${G.map(([k,n])=>`<tr><td>${picName(k)}</td><td class="num">${n}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="num">${tot}</td></tr></tfoot></table>
+  <h3 class="pich">Per brand</h3><table class="btbl pictbl"><thead><tr><th>Brand</th><th>PIC</th><th class="num">Jumlah</th></tr></thead><tbody>${body}</tbody></table></div>`:`<p class="sub" style="margin:0">Belum ada konten bulan ini.</p>`}</article>`}
 function emptyRecap(){return `<section class="card" style="border-left:5px solid var(--line)"><h2>Rekap ${esc(ymLabel(S.ym))}</h2><p class="sub">Rekap motif, pilar, campaign dan grafik harian muncul setelah konten bulan ini diisi.</p></section>`}
 /* quick menu: always on top of a brand page, jumps straight to a part of it */
 function quickNav(b){const pd=stats(b)[2],B=(k,t)=>`<button type="button" class="btn sm press" data-qn="${k}">${t}</button>`;
@@ -2576,7 +2560,7 @@ function render(live){
   const same=live&&!S.jump&&!S.refocus&&m._H&&m._k===S.view+"|"+S.ym&&(!!b||S.view==="beranda")&&S.scrolledFor===(b?S.view+"|"+S.ym:S.scrolledFor);
   if(same&&m._H===H&&m._tn===S.tn){syncClock();syncBell();renderOnline();return} /* nothing on this page changed */
   const view=keep&&keep[2]?rowInView(w0):null,y0=window.scrollY,part=same&&patchMain(m,H);
-  if(!part){m.innerHTML=H;picShape(m)}
+  if(!part){const hs=S.lastView===S.view?[...m.querySelectorAll("[data-hs]")].map(x=>[x.dataset.hs,x.scrollTop]):[];m.innerHTML=H;picShape(m);hs.forEach(([k,y])=>{const x=y&&m.querySelector(`[data-hs="${k}"]`);if(x)x.scrollTop=y})}
   m._H=H;m._k=S.view+"|"+S.ym;m._tn=S.tn;
   if(S.ro)m.querySelectorAll(".sheet input.cin,.sheet textarea.cin").forEach(x=>x.readOnly=true);
   const stay=keep&&keep[2]&&!S.jump&&!S.refocus&&S.scrolledFor===S.view+"|"+S.ym;S.lastView=S.view;logView();
