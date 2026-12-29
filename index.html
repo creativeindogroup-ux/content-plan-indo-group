@@ -1259,11 +1259,11 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 :root.mono .stat:first-child{background:var(--mk);color:var(--on-accent);box-shadow:var(--sh-key)}:root.mono .stat:first-child small{color:inherit;opacity:.8}:root.mono .stat:first-child svg{stroke:currentColor;opacity:.75}
 :root.mono .hello h1,:root.mono .band h2{font-size:clamp(28px,3vw,40px);font-weight:500;letter-spacing:-.035em;line-height:1.08}
 /* brand list: every row is its own raised box */
-:root.mono .dash .btbl:not(.pictbl){border-collapse:separate;border-spacing:0 9px;margin-top:-6px}
-:root.mono .dash .btbl:not(.pictbl) td{border:0;background:var(--raised);padding:12px 10px}
-:root.mono .dash .btbl:not(.pictbl) tbody tr{box-shadow:var(--sh-card);border-radius:15px;transition:transform .15s}
-:root.mono .dash .btbl:not(.pictbl) td:first-child{border-radius:15px 0 0 15px;padding-left:14px}:root.mono .dash .btbl:not(.pictbl) td:last-child{border-radius:0 15px 15px 0}
-@media (hover:hover){:root.mono .dash .btbl:not(.pictbl) tbody tr:hover{transform:translateY(-2px)}}
+:root.mono .prg .btbl{border-collapse:separate;border-spacing:0 9px;margin-top:-6px}
+:root.mono .prg .btbl td{border:0;background:var(--raised)}
+:root.mono .prg .btbl tbody tr{box-shadow:var(--sh-card);border-radius:15px;transition:transform .15s}
+:root.mono .prg .btbl td:first-child{border-radius:15px 0 0 15px}:root.mono .prg .btbl td:last-child{border-radius:0 15px 15px 0}
+@media (hover:hover){:root.mono .prg .btbl tbody tr:hover{transform:translateY(-2px)}}
 :root.mono .kcard,:root.mono .bcol>header{border-radius:15px;box-shadow:var(--sh-card)}
 :root.mono .calw .dc{background:var(--raised);box-shadow:var(--sh-card);border-radius:11px}
 :root.mono .calw .dc.today{background:var(--mk);color:var(--on-accent);box-shadow:var(--sh-key)}:root.mono .calw .dc.today .dots i{background:var(--on-accent)!important}
@@ -1301,19 +1301,22 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   :root.mono .sidetog{right:-14px;top:24px;background:var(--raised);color:var(--ink);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;box-shadow:var(--sh-card)}:root.mono .sidetog:hover{background:var(--raised)}
 }
 @media (max-width:860px){:root.mono .shell .side{background:var(--sdbg)}:root.mono .side .navb{border-radius:16px}:root.mono .side .navb .pd{position:absolute;right:0;top:0;min-width:17px;height:17px;font-size:9.5px;padding:0 3px}}
-/* ---- home: clock, calendar + to do + PIC, brand progress + activity, bars, timeline ---- */
+/* ---- home: clock, calendar + to do + brand progress, PIC + activity, bars, timeline ---- */
 .hero{text-align:center;padding:6px 0 10px}.hero time{display:block;font-size:clamp(72px,9vw,124px);font-weight:400;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums}.hero p{font-size:17px;margin:6px 0 0}
 .now2{margin-left:auto;text-align:end;line-height:1.2}.now2 time{display:block;font-size:28px;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.now2 small{color:var(--muted);font-size:13px}
 .hello:has(.now2) .band{flex:1}
 .homex{display:flex;flex-direction:column;gap:20px}
-.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.homex .calw .dc{aspect-ratio:auto;height:46px}
+.tri{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:20px}
+.homex .calw .dc{aspect-ratio:auto;min-height:46px}.homex .calw .dots{flex-wrap:nowrap;width:100%}.homex .calw .dots i{flex:0 1 5px;width:auto;height:auto;aspect-ratio:1}.homex .calw .cgrid{flex:1;grid-template-rows:auto;grid-auto-rows:minmax(46px,1fr)}
 .tri>.panel,.pa>.panel{display:flex;flex-direction:column}.hsc{overflow:auto;scrollbar-width:thin;min-height:0}
-.pa .btbl td{padding:6px 8px}.pa .bnm .av{width:28px;height:28px}.pa .pbar{min-width:90px}.pa .bnm b{line-height:1.25}
-:root.mono .pa .btbl:not(.pictbl){border-spacing:0 6px}:root.mono .pa .btbl:not(.pictbl) td{padding:6px 8px}
-.picsum .pich:first-child{margin-top:0}
-/* the calendar and the brand list set the height of their row, the lists beside them scroll inside */
-@media (min-width:1001px){.tri>.panel:not(.calw){height:0;min-height:100%}.tri .hsc{flex:1;max-height:none}}
+.prg{container-type:inline-size}.prg .btbl th{padding:4px 6px}.prg .btbl td{padding:4px 6px}.prg .bnm{gap:8px}.prg .bnm .av{width:26px;height:26px;flex:none}.prg .bnm b{line-height:1.2;font-size:12.5px}.prg .bnm small{font-size:11px;white-space:nowrap}.prg .pbar{min-width:76px;gap:6px}
+:root.mono .prg .btbl{border-spacing:0 5px}:root.mono .prg .btbl td{padding:4px 6px}
+@container (max-width:699px){.prg .cn{display:none}}@container (max-width:589px){.prg .cp{display:none}}@container (max-width:419px){.prg .go{display:none}.prg .bnm{gap:6px}.prg .bnm b{font-size:12px;letter-spacing:-.01em}:root.mono .prg .btbl td:nth-child(3){border-radius:0 15px 15px 0}}
+/* every PIC in view: per brand on the left, the totals on the right */
+.pics2{display:flex;flex-wrap:wrap;gap:4px 30px;align-items:flex-start}.pics2>div{flex:1 1 200px;min-width:0}.pics2>div:first-child{flex:2 1 330px}
+.pa .pictbl td{padding:5px 8px}.pa .pictbl th{padding:4px 8px}.pa .pictbl .bnm .av{width:28px;height:28px}.pics2 .pich{margin-top:0}
+/* the calendar and the brand progress set the height of the first row, the PIC table that of the second; the lists beside them scroll inside */
+@media (min-width:1001px){.tri>.panel:not(.calw):not(.prg){height:0;min-height:100%}.tri .hsc{flex:1;max-height:none}}
 @media (min-width:1181px){.pa{grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);align-items:stretch}.pa.one{grid-template-columns:minmax(0,1fr)}.pa>.actw{height:0;min-height:100%}.pa .actb{flex:1}}.pa .alist{margin:0}
 .tdl{display:flex;flex-direction:column;gap:9px;max-height:392px;overflow:auto;margin:0 -8px;padding:2px 8px 8px;scrollbar-width:thin}
 .td{display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;color:var(--ink);background:var(--raised);border-radius:15px;box-shadow:var(--sh-card);padding:10px 14px;min-height:58px;flex:none}.td b{font-weight:600;display:block}.td small{color:var(--muted);font-size:12.5px}
@@ -1417,7 +1420,7 @@ tr[data-go]:active td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
   </div>
 </div>
 <script>
-window.CP_CV=62; /* save version: the server refuses saves from dashboards older than its own minimum */
+window.CP_CV=63; /* save version: the server refuses saves from dashboards older than its own minimum */
 (() => {
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1677,8 +1680,8 @@ function brandTable(items){const today=todayISO();
   const rows=all().map(b=>{const its=items.filter(x=>x.b.code===b.code),s=sumOf(its);const pm={};its.forEach(x=>{if(x.r.pil)pm[x.r.pil]=(pm[x.r.pil]||0)+1});const top=Object.entries(pm).sort((a,c)=>c[1]-a[1])[0];
     const nx=its.find(x=>x.iso>=today&&!isDoneSt(x.r.st));
     const st=!s.t?`<span class="pill gray">Belum ada</span>`:s.pd?`<span class="pill red">${s.pd} pending</span>`:s.dn===s.t?`<span class="pill green">Selesai</span>`:`<span class="pill blue">Berjalan</span>`;
-    return `<tr data-go="${b.code}"><td><div class="bnm">${av(b)}<div><b>${esc(b.name)}</b><small>${b.ig?"Instagram":"TikTok"} · ${s.t} konten</small></div></div></td><td>${st}</td><td><div class="pbar"><i><b style="width:${s.pc}%"></b></i><span>${s.pc}%</span></div></td><td class="hide-s">${top?`<span class="pill amber">${esc(top[0])}</span>`:`<span class="sub">–</span>`}</td><td class="hide-s">${nx?`<span class="datec">${ICS.cal}${esc(shortISO(nx.iso))}</span>`:`<span class="sub">–</span>`}</td><td class="go">Buka ›</td></tr>`}).join("");
-  return `<article class="panel"><div class="phead"><div><h2>Brand</h2><p>Progress konten ${esc(perLabel())}</p></div></div><div style="overflow-x:auto"><table class="btbl"><thead><tr><th>Brand</th><th>Status</th><th>Progress</th><th class="hide-s">Pilar teratas</th><th class="hide-s">Berikutnya</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></article>`}
+    return `<tr data-go="${b.code}"><td><div class="bnm">${av(b)}<div><b>${esc(b.name)}</b><small>${b.ig?"Instagram":"TikTok"} · ${s.t} konten</small></div></div></td><td>${st}</td><td><div class="pbar"><i><b style="width:${s.pc}%"></b></i><span>${s.pc}%</span></div></td><td class="hide-s cp">${top?`<span class="pill amber">${esc(top[0])}</span>`:`<span class="sub">–</span>`}</td><td class="hide-s cn">${nx?`<span class="datec">${ICS.cal}${esc(shortISO(nx.iso))}</span>`:`<span class="sub">–</span>`}</td><td class="go">Buka ›</td></tr>`}).join("");
+  return `<article class="panel prg"><div class="phead"><div><h2>Brand</h2><p>Progress konten ${esc(perLabel())}</p></div></div><div style="overflow-x:auto"><table class="btbl"><thead><tr><th>Brand</th><th>Status</th><th>Progress</th><th class="hide-s cp">Pilar teratas</th><th class="hide-s cn">Berikutnya</th><th class="go"></th></tr></thead><tbody>${rows}</tbody></table></div></article>`}
 function boardHtml(items){const cols=[[],[],[],[]];items.forEach(x=>{const s=stageOf(x.r);if(s>=0)cols[s].push(x)});
   const card=x=>{const r=x.r,b=x.b,bb=b.ig?(byCode(r.brand)||b):b,pd=isPendingRow(r,x.ym);return `<button class="kcard" data-go="${b.code}" data-jump="${r.id}" data-jym="${x.ym}"><b>${esc(titleOf(r))}</b><small>${esc(bb.name)}${b.ig?" · Instagram":""}</small><div class="km">${r.pil?`<span class="pill blue">${esc(r.pil)}</span>`:""}<span class="datec">${ICS.cal}${esc(shortISO(x.iso))}</span>${pd?`<span class="pill red">Pending</span>`:""}${r.pic?`<span class="kav" title="PIC ${esc(r.pic)}">${esc(String(r.pic).slice(0,2).toUpperCase())}</span>`:""}</div></button>`};
   return `<section><div class="phead"><div><h2>Papan status</h2><p>Konten ${esc(perLabel())} per tahap produksi</p></div></div><div class="board">${cols.map((c,i)=>`<div class="bcol"><header>${STAGES[i]}<span>${c.length}</span></header>${c.slice(0,6).map(card).join("")}${c.length>6?`<div class="kmore">+${c.length-6} lainnya</div>`:""}</div>`).join("")}</div></section>`}
@@ -1730,8 +1733,8 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyLook);
 function beranda(){const items=itemsIn(perRange());
   return `<section class="hello"><div><h1>Selamat datang, ${esc(displayName())}${S.team&&S.team.nick?` <button class="linkb chn" data-chnick title="Ubah nama panggilan">ubah</button>`:""}</h1><p>Ringkasan content plan ${esc(perLabel())}.</p></div><div class="hello-act">${perCtl()}<button class="btn dark" data-newc="">+ Konten baru</button></div></section>
   <div class="homex"><div class="hero"><time class="clk"></time><p class="clkd"></p></div>${statsHtml(items)}
-  <div class="tri">${calHtml()}${todoHtml()}${picPanel()}</div>
-  <div class="dash pa${S.ro?" one":""}">${brandTable(items)}${S.ro?"":actCard()}</div>
+  <div class="tri">${calHtml()}${todoHtml()}${brandTable(items)}</div>
+  <div class="dash pa${S.ro?" one":""}">${picPanel()}${S.ro?"":actCard()}</div>
   ${progHtml()}${lineHtml()}${boardHtml(items)}</div>`}
 function brandDash(b){const items=itemsIn(perRange(),b.code);
   return `<section class="hello"><div class="band" style="--c:${b.color}">${av(b)}<div class="tt"><div class="lbl">${b.ig?"CONTENT PLAN INSTAGRAM · SEMUA BRAND":"CONTENT PLAN TIKTOK"}</div><h2>${esc(b.ig?"Instagram":b.name)}</h2><div class="pics">${b.pics.length?b.pics.map(p=>`<span>PIC ${esc(p)}</span>`).join(""):`<span>PIC belum diisi</span>`}</div></div></div><div class="now2"><time class="clk"></time><small class="clkd"></small></div><div class="hello-act">${perCtl()}<button class="btn dark" data-newc="${b.code}">+ Konten baru</button></div></section>
@@ -2284,8 +2287,8 @@ function picCard(b){const m=picCount(rowsOf(b.code)),L=picSorted(m),tot=L.reduce
 function picPanel(){const per=all().map(b=>[b,picSorted(picCount(rowsOf(b.code)))]).filter(x=>x[1].length),g=new Map();per.forEach(([,L])=>L.forEach(([k,n])=>g.set(k,(g.get(k)||0)+n)));const G=picSorted(g),tot=G.reduce((s,x)=>s+x[1],0);
   const body=per.map(([b,L])=>L.map(([k,n],i)=>`<tr${i?"":` class="pgrp"`}>${i?"":`<td rowspan="${L.length}" data-go="${b.code}" style="cursor:pointer"><div class="bnm">${av(b)}<div><b>${esc(b.ig?"Instagram":b.name)}</b><small>${L.reduce((s,x)=>s+x[1],0)} konten</small></div></div></td>`}<td>${picName(k)}</td><td class="num">${n}</td></tr>`).join("")).join("");
   return `<article class="panel picsum"><div class="phead"><div><h2>Jumlah konten per PIC</h2><p>${esc(ymLabel(S.ym))} · tanpa TERMINATED</p></div></div>
-  ${per.length?`<div class="hsc" data-hs="pic" tabindex="0" aria-label="Jumlah konten per PIC"><h3 class="pich">Total semua brand</h3><table class="btbl pictbl"><tbody>${G.map(([k,n])=>`<tr><td>${picName(k)}</td><td class="num">${n}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="num">${tot}</td></tr></tfoot></table>
-  <h3 class="pich">Per brand</h3><table class="btbl pictbl"><thead><tr><th>Brand</th><th>PIC</th><th class="num">Jumlah</th></tr></thead><tbody>${body}</tbody></table></div>`:`<p class="sub" style="margin:0">Belum ada konten bulan ini.</p>`}</article>`}
+  ${per.length?`<div class="pics2"><div><h3 class="pich">Per brand</h3><table class="btbl pictbl"><thead><tr><th>Brand</th><th>PIC</th><th class="num">Jumlah</th></tr></thead><tbody>${body}</tbody></table></div>
+  <div><h3 class="pich">Total semua brand</h3><table class="btbl pictbl"><thead><tr><th>PIC</th><th class="num">Jumlah</th></tr></thead><tbody>${G.map(([k,n])=>`<tr><td>${picName(k)}</td><td class="num">${n}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="num">${tot}</td></tr></tfoot></table></div></div>`:`<p class="sub" style="margin:0">Belum ada konten bulan ini.</p>`}</article>`}
 function emptyRecap(){return `<section class="card" style="border-left:5px solid var(--line)"><h2>Rekap ${esc(ymLabel(S.ym))}</h2><p class="sub">Rekap motif, pilar, campaign dan grafik harian muncul setelah konten bulan ini diisi.</p></section>`}
 /* quick menu: always on top of a brand page, jumps straight to a part of it */
 function quickNav(b){const pd=stats(b)[2],B=(k,t)=>`<button type="button" class="btn sm press" data-qn="${k}">${t}</button>`;
